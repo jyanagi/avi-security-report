@@ -1,0 +1,7 @@
+# Top-level dependencies. requirements.txt is the hash-pinned lock generated from this file.
+requests
+urllib3
+reportlab
+rich          # live progress display (falls back to plain log lines if missing)
+cryptography  # optional: certificate PEM fallback parsing
+PyYAML        # optional: YAML OpenAPI specs

@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info: {title: ACME SCM API, version: "2.0"}
+servers:
+  - url: https://scm.demo.lab/api
+paths:
+  /v2/orders: {get: {summary: List orders}, post: {summary: Create order}}
+  /v2/orders/{orderId}: {get: {summary: Get order}}
+  /v1/orders: {get: {summary: Legacy list, deprecated: true}}
+  /v2/inventory: {get: {summary: Inventory}}
+  /v2/suppliers: {get: {summary: Suppliers}}

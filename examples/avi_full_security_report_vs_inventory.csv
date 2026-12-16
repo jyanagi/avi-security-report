@@ -1,0 +1,7 @@
+virtual_service,tenant,cloud,vip,ports,app_type,posture_score,posture_level,tls_versions,pqc_readiness,waf_mode,bot,api_endpoints
+gslb-dns,admin,Default-Cloud,10.10.20.16,53,DNS,100,High,,n/a,n/a,none,n/a
+legacy-intranet,admin,Default-Cloud,10.10.20.14,443/ssl 80,HTTP,4,Low,TLSv1.0 TLSv1.1 TLSv1.2,Not Ready (no TLS 1.3),none,none,0
+acme-scm-web,engineering,vcenter-prod,10.10.20.11,443/ssl 80,HTTP,84,High,TLSv1.2 TLSv1.3,PQC Key Exchange at CNSA 2.0 level (ML-KEM-1024),ENFORCEMENT,scm-bot-policy,6
+k3s-ingress-gw,engineering,nsx-overlay,10.10.20.15,443/ssl,HTTP,64,Medium,TLSv1.2 TLSv1.3,"PQC-Capable (TLS 1.3, no ML-KEM configured)",none,none,3
+payments-api,finance,nsx-overlay,10.10.20.13,443/ssl,HTTP,75,Medium,TLSv1.3,CNSA 2.0 Aligned (ML-KEM-1024 + ML-DSA-87),ENFORCEMENT,payments-bot-policy,6
+patient-portal,healthcare,vcenter-prod,10.10.20.12,443/ssl 80,HTTP,47,Low,TLSv1.2 TLSv1.3,"PQC-Capable (TLS 1.3, no ML-KEM configured)",DETECTION_ONLY,none,2

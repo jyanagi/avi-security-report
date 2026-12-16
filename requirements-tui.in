@@ -1,0 +1,6 @@
+# Everything in requirements.in plus the optional full-screen terminal UI (--tui).
+# requirements-tui.txt is the hash-pinned lock generated from this file; shared packages
+# are held to the versions in requirements.txt.
+-r requirements.in
+-c requirements.txt
+textual

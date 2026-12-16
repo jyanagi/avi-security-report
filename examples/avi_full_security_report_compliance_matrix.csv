@@ -1,0 +1,184 @@
+framework,status,alignment_pct,passed,failed,gap_check,control,severity,affected_vs
+CNSA 1.0,Partial,70.0,21,9,CRY-01,TLS 1.2+,Critical,legacy-intranet
+CNSA 1.0,Partial,70.0,21,9,CRY-04,TLS 1.2+,High,k3s-ingress-gw legacy-intranet patient-portal
+CNSA 1.0,Partial,70.0,21,9,CRY-08,TLS 1.2+,High,legacy-intranet
+CNSA 1.0,Partial,70.0,21,9,CRY-06,"AES-256, SHA-384, ECDH/ECDSA P-384, RSA 3072",Low,legacy-intranet patient-portal
+CNSA 1.0,Partial,70.0,21,9,CRT-05,RSA 3072+ or ECDSA P-384,Low,legacy-intranet patient-portal
+CNSA 2.0,Partial,65.0,26,14,CRY-01,TLS 1.3,Critical,legacy-intranet
+CNSA 2.0,Partial,65.0,26,14,CRY-04,TLS 1.3,High,k3s-ingress-gw legacy-intranet patient-portal
+CNSA 2.0,Partial,65.0,26,14,CRY-08,TLS 1.3,High,legacy-intranet
+CNSA 2.0,Partial,65.0,26,14,CRY-02,TLS 1.3 required,Medium,legacy-intranet
+CNSA 2.0,Partial,65.0,26,14,PQC-01,ML-KEM-1024 key establishment,Medium,k3s-ingress-gw legacy-intranet patient-portal
+CNSA 2.0,Partial,65.0,26,14,PQC-03,ML-DSA-87 signatures,Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal
+CNSA 2.0,Partial,65.0,26,14,PQC-04,Transition monitoring,Info,patient-portal
+FIPS 140-3,Partial,64.4,29,16,CRY-01,SP 800-52r2 3.1,Critical,legacy-intranet
+FIPS 140-3,Partial,64.4,29,16,CRT-02,"SP 800-131A (RSA >= 2048, ECC >= P-256)",Critical,legacy-intranet
+FIPS 140-3,Partial,64.4,29,16,CRY-04,SP 800-52r2 3.1,High,k3s-ingress-gw legacy-intranet patient-portal
+FIPS 140-3,Partial,64.4,29,16,CRY-08,SP 800-52r2 3.1,High,legacy-intranet
+FIPS 140-3,Partial,64.4,29,16,CRT-03,SP 800-131A (SHA-1 signatures disallowed),High,legacy-intranet
+FIPS 140-3,Partial,64.4,29,16,CRY-02,SP 800-52r2 3.1 (TLS 1.3 support),Medium,legacy-intranet
+FIPS 140-3,Partial,64.4,29,16,CRY-05,"Approved algorithms (SP 800-140C, SP 800-131A)",Medium,k3s-ingress-gw legacy-intranet patient-portal
+FIPS 140-3,Partial,64.4,29,16,PLT-01,FIPS-validated module operation,Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal payments-api
+FIPS 140-2,Partial,62.5,25,15,CRY-01,SP 800-52r2 3.1,Critical,legacy-intranet
+FIPS 140-2,Partial,62.5,25,15,CRT-02,SP 800-131A,Critical,legacy-intranet
+FIPS 140-2,Partial,62.5,25,15,CRY-04,SP 800-52r2 3.1,High,k3s-ingress-gw legacy-intranet patient-portal
+FIPS 140-2,Partial,62.5,25,15,CRY-08,SP 800-52r2 3.1,High,legacy-intranet
+FIPS 140-2,Partial,62.5,25,15,CRY-02,SP 800-52r2 3.1,Medium,legacy-intranet
+FIPS 140-2,Partial,62.5,25,15,CRY-05,Annex A approved algorithms,Medium,k3s-ingress-gw legacy-intranet patient-portal
+FIPS 140-2,Partial,62.5,25,15,PLT-01,FIPS-validated module operation,Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal payments-api
+GDPR,Partial,63.3,57,33,CRY-01,Art. 32(1)(a),Critical,legacy-intranet
+GDPR,Partial,63.3,57,33,CRT-01,Art. 32(1)(a),Critical,legacy-intranet patient-portal
+GDPR,Partial,63.3,57,33,CRT-02,Art. 32(1)(a),Critical,legacy-intranet
+GDPR,Partial,63.3,57,33,WAF-01,Art. 32(1)(b),Critical,k3s-ingress-gw legacy-intranet
+GDPR,Partial,63.3,57,33,API-01,"Art. 25, Art. 32",Critical,acme-scm-web k3s-ingress-gw patient-portal payments-api
+GDPR,Partial,63.3,57,33,CRY-04,Art. 32(1)(a),High,k3s-ingress-gw legacy-intranet patient-portal
+GDPR,Partial,63.3,57,33,CRY-08,Art. 32(1)(a),High,legacy-intranet
+GDPR,Partial,63.3,57,33,CRT-03,Art. 32(1)(a),High,legacy-intranet
+GDPR,Partial,63.3,57,33,TRN-01,Art. 32(1)(a),High,legacy-intranet patient-portal
+GDPR,Partial,63.3,57,33,API-02,"Art. 25, Art. 32",High,acme-scm-web payments-api
+GDPR,Partial,63.3,57,33,WAF-02,Art. 32(1)(b),High,patient-portal
+GDPR,Partial,63.3,57,33,WAF-03,Art. 32(1)(b),High,patient-portal
+GDPR,Partial,63.3,57,33,CRT-04,Art. 32(1)(a),Medium,legacy-intranet
+GDPR,Partial,63.3,57,33,TRN-02,Art. 32(1)(a),Medium,legacy-intranet patient-portal
+GDPR,Partial,63.3,57,33,LOG-01,Art. 30 / Art. 32(1)(d),Medium,k3s-ingress-gw legacy-intranet
+GDPR,Partial,63.3,57,33,LOG-02,Art. 30 / Art. 32(1)(d),Medium,k3s-ingress-gw legacy-intranet patient-portal
+GDPR,Partial,63.3,57,33,WAF-04,Art. 32(1)(b),Medium,patient-portal
+GDPR,Partial,63.3,57,33,GDP-01,"Art. 5(1)(c) data minimisation, Art. 25",Medium,patient-portal
+GDPR,Partial,63.3,57,33,TRN-03,Art. 32,Low,legacy-intranet patient-portal
+HIPAA,Partial,60.0,63,42,CRY-01,164.312(e)(1),Critical,legacy-intranet
+HIPAA,Partial,60.0,63,42,CRT-01,164.312(e)(1),Critical,legacy-intranet patient-portal
+HIPAA,Partial,60.0,63,42,CRT-02,164.312(e)(1),Critical,legacy-intranet
+HIPAA,Partial,60.0,63,42,WAF-01,164.308(a)(1)(ii)(B),Critical,k3s-ingress-gw legacy-intranet
+HIPAA,Partial,60.0,63,42,API-01,164.312(d) entity authentication,Critical,acme-scm-web k3s-ingress-gw patient-portal payments-api
+HIPAA,Partial,60.0,63,42,CRY-04,164.312(e)(1),High,k3s-ingress-gw legacy-intranet patient-portal
+HIPAA,Partial,60.0,63,42,CRY-08,164.312(e)(1),High,legacy-intranet
+HIPAA,Partial,60.0,63,42,CRT-03,164.312(e)(1),High,legacy-intranet
+HIPAA,Partial,60.0,63,42,TRN-01,164.312(e)(1),High,legacy-intranet patient-portal
+HIPAA,Partial,60.0,63,42,API-02,164.312(d) entity authentication,High,acme-scm-web payments-api
+HIPAA,Partial,60.0,63,42,WAF-02,164.308(a)(1)(ii)(B),High,patient-portal
+HIPAA,Partial,60.0,63,42,WAF-03,164.308(a)(1)(ii)(B),High,patient-portal
+HIPAA,Partial,60.0,63,42,CRY-05,164.312(e)(2)(ii),Medium,k3s-ingress-gw legacy-intranet patient-portal
+HIPAA,Partial,60.0,63,42,CRT-04,164.312(e)(1),Medium,legacy-intranet
+HIPAA,Partial,60.0,63,42,DOS-01,164.308(a)(7) (availability),Medium,legacy-intranet patient-portal
+HIPAA,Partial,60.0,63,42,TRN-02,164.312(e)(1),Medium,legacy-intranet patient-portal
+HIPAA,Partial,60.0,63,42,LOG-01,164.312(b) audit controls,Medium,k3s-ingress-gw legacy-intranet
+HIPAA,Partial,60.0,63,42,LOG-02,164.312(b) audit controls,Medium,k3s-ingress-gw legacy-intranet patient-portal
+HIPAA,Partial,60.0,63,42,BKD-01,164.312(e)(1) (PHI in transit),Medium,legacy-intranet patient-portal
+HIPAA,Partial,60.0,63,42,WAF-04,164.308(a)(1)(ii)(B),Medium,patient-portal
+HIPAA,Partial,60.0,63,42,GDP-01,164.502(b) minimum necessary,Medium,patient-portal
+HIPAA,Partial,60.0,63,42,AUT-01,164.312(d),Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-01,4.2.1,Critical,legacy-intranet
+PCI-DSS 4.0,Gap,58.5,76,54,CRT-01,"4.2.1 (valid certificates), 4.2.1.1",Critical,legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,CRT-02,"4.2.1 (valid certificates), 4.2.1.1",Critical,legacy-intranet
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-01,6.4.2 (automated attack detection for public web apps),Critical,k3s-ingress-gw legacy-intranet
+PCI-DSS 4.0,Gap,58.5,76,54,API-01,"6.3.2 (software inventory), 6.4.2",Critical,acme-scm-web k3s-ingress-gw patient-portal payments-api
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-04,4.2.1,High,k3s-ingress-gw legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-08,4.2.1,High,legacy-intranet
+PCI-DSS 4.0,Gap,58.5,76,54,CRT-03,"4.2.1 (valid certificates), 4.2.1.1",High,legacy-intranet
+PCI-DSS 4.0,Gap,58.5,76,54,TRN-01,4.2.1,High,legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,API-02,"6.3.2 (software inventory), 6.4.2",High,acme-scm-web payments-api
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-02,6.4.2 (automated attack detection for public web apps),High,patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-03,6.4.2 (automated attack detection for public web apps),High,patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-05,4.2.1 (strong cryptography),Medium,k3s-ingress-gw legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,PQC-01,12.3.3 (cipher suite inventory and review),Medium,k3s-ingress-gw legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,CRT-04,"4.2.1 (valid certificates), 4.2.1.1",Medium,legacy-intranet
+PCI-DSS 4.0,Gap,58.5,76,54,BOT-01,6.4.2,Medium,k3s-ingress-gw legacy-intranet patient-portal payments-api
+PCI-DSS 4.0,Gap,58.5,76,54,DOS-01,6.4.2,Medium,legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,TRN-02,4.2.1,Medium,legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,LOG-01,"10.2.1, 10.5.1 (12-month retention)",Medium,k3s-ingress-gw legacy-intranet
+PCI-DSS 4.0,Gap,58.5,76,54,LOG-02,"10.2.1, 10.5.1 (12-month retention)",Medium,k3s-ingress-gw legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,BKD-01,4.2.1 (where in scope),Medium,legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-04,6.4.2 (automated attack detection for public web apps),Medium,patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,GDP-01,3.3 / 3.5 (no SAD/PAN in logs),Medium,patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,TRN-03,6.2.4,Low,legacy-intranet patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,API-04,6.3.2,Low,acme-scm-web k3s-ingress-gw patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-07,6.2.4,Low,k3s-ingress-gw patient-portal
+PCI-DSS 4.0,Gap,58.5,76,54,API-03,6.3.2,Low,payments-api
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-05,6.4.2,Low,patient-portal
+NIST SP 800-207,Gap,59.1,65,45,CRY-01,Tenet 2: All communication is secured regardless of network location,Critical,legacy-intranet
+NIST SP 800-207,Gap,59.1,65,45,CRT-01,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Critical,legacy-intranet patient-portal
+NIST SP 800-207,Gap,59.1,65,45,CRT-02,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Critical,legacy-intranet
+NIST SP 800-207,Gap,59.1,65,45,WAF-01,Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets,Critical,k3s-ingress-gw legacy-intranet
+NIST SP 800-207,Gap,59.1,65,45,API-01,Tenet 1: All data sources and computing services are considered resources; Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Critical,acme-scm-web k3s-ingress-gw patient-portal payments-api
+NIST SP 800-207,Gap,59.1,65,45,CRY-04,Tenet 2: All communication is secured regardless of network location,High,k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-207,Gap,59.1,65,45,CRY-08,Tenet 2: All communication is secured regardless of network location,High,legacy-intranet
+NIST SP 800-207,Gap,59.1,65,45,CRT-03,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,High,legacy-intranet
+NIST SP 800-207,Gap,59.1,65,45,TRN-01,Tenet 2: All communication is secured regardless of network location,High,legacy-intranet patient-portal
+NIST SP 800-207,Gap,59.1,65,45,API-02,Tenet 1: All data sources and computing services are considered resources; Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,High,acme-scm-web payments-api
+NIST SP 800-207,Gap,59.1,65,45,WAF-02,Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets,High,patient-portal
+NIST SP 800-207,Gap,59.1,65,45,WAF-03,Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets,High,patient-portal
+NIST SP 800-207,Gap,59.1,65,45,CRY-02,Tenet 2: All communication is secured regardless of network location,Medium,legacy-intranet
+NIST SP 800-207,Gap,59.1,65,45,PQC-01,Tenet 2: All communication is secured regardless of network location,Medium,k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-207,Gap,59.1,65,45,CRT-04,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Medium,legacy-intranet
+NIST SP 800-207,Gap,59.1,65,45,BOT-01,"Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",Medium,k3s-ingress-gw legacy-intranet patient-portal payments-api
+NIST SP 800-207,Gap,59.1,65,45,TRN-02,Tenet 2: All communication is secured regardless of network location,Medium,legacy-intranet patient-portal
+NIST SP 800-207,Gap,59.1,65,45,LOG-01,"Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",Medium,k3s-ingress-gw legacy-intranet
+NIST SP 800-207,Gap,59.1,65,45,LOG-02,"Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",Medium,k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-207,Gap,59.1,65,45,BKD-01,Tenet 2: All communication is secured regardless of network location,Medium,legacy-intranet patient-portal
+NIST SP 800-207,Gap,59.1,65,45,WAF-04,Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets,Medium,patient-portal
+NIST SP 800-207,Gap,59.1,65,45,AUT-01,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-207,Gap,59.1,65,45,WAF-06,Tenet 4: Access to resources is determined by dynamic policy,Low,patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Critical,legacy-intranet
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Critical,legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-02,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Critical,legacy-intranet
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-01,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",Critical,k3s-ingress-gw legacy-intranet
+DoD ZT RA 2.0,Gap,55.6,84,67,API-01,"1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",Critical,acme-scm-web k3s-ingress-gw patient-portal payments-api
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-04,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",High,k3s-ingress-gw legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-08,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar); 7.1.3 Log Analysis (Target, Visibility & Analytics pillar)",High,legacy-intranet
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-03,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",High,legacy-intranet
+DoD ZT RA 2.0,Gap,55.6,84,67,TRN-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",High,legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,API-02,"3.1.1 Application/Code Identification (Target, Application & Workload pillar)",High,acme-scm-web payments-api
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-02,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",High,patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-03,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)",High,patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-02,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,legacy-intranet
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-05,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,k3s-ingress-gw legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,PQC-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,k3s-ingress-gw legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-04,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar); 1.9.1 Enterprise PKI/IDP Pt1 (Target, User pillar)",Medium,legacy-intranet
+DoD ZT RA 2.0,Gap,55.6,84,67,BOT-01,"7.5.1 Cyber Threat Intelligence Program Pt1 (Target, Visibility & Analytics pillar)",Medium,k3s-ingress-gw legacy-intranet patient-portal payments-api
+DoD ZT RA 2.0,Gap,55.6,84,67,TRN-02,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,LOG-01,"7.1.2 Log Parsing (Target, Visibility & Analytics pillar)",Medium,k3s-ingress-gw legacy-intranet
+DoD ZT RA 2.0,Gap,55.6,84,67,LOG-02,"7.2.1 Threat Alerting Pt1 (Target, Visibility & Analytics pillar)",Medium,k3s-ingress-gw legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,BKD-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-04,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)",Medium,patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,GDP-01,"4.6.1 Implement Enforcement Points (Target, Data pillar)",Medium,patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-06,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Low,legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,PQC-03,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-05,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Low,legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,AUT-01,"1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 1.8.1 Single Authentication (Target, User pillar)",Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,PLT-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal payments-api
+DoD ZT RA 2.0,Gap,55.6,84,67,API-04,"3.1.1 Application/Code Identification (Target, Application & Workload pillar); 3.4.7 REST API Micro-Segments (Advanced, Application & Workload pillar)",Low,acme-scm-web k3s-ingress-gw patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,API-03,"3.1.1 Application/Code Identification (Target, Application & Workload pillar)",Low,payments-api
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-05,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)",Low,patient-portal
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-06,"3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",Low,patient-portal
+NIST SP 800-53,Gap,54.7,82,68,CRY-01,"SC-8, SC-13",Critical,legacy-intranet
+NIST SP 800-53,Gap,54.7,82,68,CRT-01,"SC-17, SC-12",Critical,legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,CRT-02,"SC-17, SC-12",Critical,legacy-intranet
+NIST SP 800-53,Gap,54.7,82,68,WAF-01,"SI-10, SC-7, SI-4",Critical,k3s-ingress-gw legacy-intranet
+NIST SP 800-53,Gap,54.7,82,68,API-01,"CM-8, AC-3, IA-2",Critical,acme-scm-web k3s-ingress-gw patient-portal payments-api
+NIST SP 800-53,Gap,54.7,82,68,CRY-04,"SC-8, SC-13",High,k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,CRY-08,"SC-8, SC-13",High,legacy-intranet
+NIST SP 800-53,Gap,54.7,82,68,CRT-03,"SC-17, SC-12",High,legacy-intranet
+NIST SP 800-53,Gap,54.7,82,68,TRN-01,SC-8,High,legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,API-02,"CM-8, AC-3, IA-2",High,acme-scm-web payments-api
+NIST SP 800-53,Gap,54.7,82,68,WAF-02,"SI-10, SC-7, SI-4",High,patient-portal
+NIST SP 800-53,Gap,54.7,82,68,WAF-03,"SI-10, SC-7, SI-4",High,patient-portal
+NIST SP 800-53,Gap,54.7,82,68,CRY-02,SC-13,Medium,legacy-intranet
+NIST SP 800-53,Gap,54.7,82,68,CRY-05,SC-13,Medium,k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,PQC-01,"SC-13, SC-12",Medium,k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,CRT-04,"SC-17, SC-12",Medium,legacy-intranet
+NIST SP 800-53,Gap,54.7,82,68,BOT-01,"SI-4, SC-5",Medium,k3s-ingress-gw legacy-intranet patient-portal payments-api
+NIST SP 800-53,Gap,54.7,82,68,DOS-01,SC-5 (denial-of-service protection),Medium,legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,TRN-02,SC-8,Medium,legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,LOG-01,"AU-2, AU-11, AU-12",Medium,k3s-ingress-gw legacy-intranet
+NIST SP 800-53,Gap,54.7,82,68,LOG-02,"AU-2, AU-11, AU-12",Medium,k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,BKD-01,SC-8,Medium,legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,WAF-04,"SI-10, SC-7, SI-4",Medium,patient-portal
+NIST SP 800-53,Gap,54.7,82,68,PQC-03,SC-17 (PKI certificates),Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,TRN-03,SC-23,Low,legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,AUT-01,"IA-2, AC-3",Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal
+NIST SP 800-53,Gap,54.7,82,68,PLT-01,SC-13,Low,acme-scm-web k3s-ingress-gw legacy-intranet patient-portal payments-api
+NIST SP 800-53,Gap,54.7,82,68,API-04,CM-8,Low,acme-scm-web k3s-ingress-gw patient-portal
+NIST SP 800-53,Gap,54.7,82,68,CRY-07,SC-23 (session authenticity),Low,k3s-ingress-gw patient-portal
+NIST SP 800-53,Gap,54.7,82,68,API-03,"CM-7, CM-8",Low,payments-api
+NIST SP 800-53,Gap,54.7,82,68,WAF-05,SI-10,Low,patient-portal
+NIST SP 800-53,Gap,54.7,82,68,WAF-06,"SI-10, CM-7",Low,patient-portal

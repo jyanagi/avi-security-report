@@ -1,0 +1,184 @@
+framework,status,alignment_pct,passed,failed,gap_check,control,severity,affected_vs
+CNSA 1.0,Partial,70.0,21,9,CRY-01,TLS 1.2+,Critical,vs-02
+CNSA 1.0,Partial,70.0,21,9,CRY-04,TLS 1.2+,High,vs-02 vs-04 vs-06
+CNSA 1.0,Partial,70.0,21,9,CRY-08,TLS 1.2+,High,vs-02
+CNSA 1.0,Partial,70.0,21,9,CRY-06,"AES-256, SHA-384, ECDH/ECDSA P-384, RSA 3072",Low,vs-02 vs-06
+CNSA 1.0,Partial,70.0,21,9,CRT-05,RSA 3072+ or ECDSA P-384,Low,vs-02 vs-06
+CNSA 2.0,Partial,65.0,26,14,CRY-01,TLS 1.3,Critical,vs-02
+CNSA 2.0,Partial,65.0,26,14,CRY-04,TLS 1.3,High,vs-02 vs-04 vs-06
+CNSA 2.0,Partial,65.0,26,14,CRY-08,TLS 1.3,High,vs-02
+CNSA 2.0,Partial,65.0,26,14,CRY-02,TLS 1.3 required,Medium,vs-02
+CNSA 2.0,Partial,65.0,26,14,PQC-01,ML-KEM-1024 key establishment,Medium,vs-02 vs-04 vs-06
+CNSA 2.0,Partial,65.0,26,14,PQC-03,ML-DSA-87 signatures,Low,vs-02 vs-03 vs-04 vs-06
+CNSA 2.0,Partial,65.0,26,14,PQC-04,Transition monitoring,Info,vs-06
+FIPS 140-3,Partial,64.4,29,16,CRY-01,SP 800-52r2 3.1,Critical,vs-02
+FIPS 140-3,Partial,64.4,29,16,CRT-02,"SP 800-131A (RSA >= 2048, ECC >= P-256)",Critical,vs-02
+FIPS 140-3,Partial,64.4,29,16,CRY-04,SP 800-52r2 3.1,High,vs-02 vs-04 vs-06
+FIPS 140-3,Partial,64.4,29,16,CRY-08,SP 800-52r2 3.1,High,vs-02
+FIPS 140-3,Partial,64.4,29,16,CRT-03,SP 800-131A (SHA-1 signatures disallowed),High,vs-02
+FIPS 140-3,Partial,64.4,29,16,CRY-02,SP 800-52r2 3.1 (TLS 1.3 support),Medium,vs-02
+FIPS 140-3,Partial,64.4,29,16,CRY-05,"Approved algorithms (SP 800-140C, SP 800-131A)",Medium,vs-02 vs-04 vs-06
+FIPS 140-3,Partial,64.4,29,16,PLT-01,FIPS-validated module operation,Low,vs-02 vs-03 vs-04 vs-05 vs-06
+FIPS 140-2,Partial,62.5,25,15,CRY-01,SP 800-52r2 3.1,Critical,vs-02
+FIPS 140-2,Partial,62.5,25,15,CRT-02,SP 800-131A,Critical,vs-02
+FIPS 140-2,Partial,62.5,25,15,CRY-04,SP 800-52r2 3.1,High,vs-02 vs-04 vs-06
+FIPS 140-2,Partial,62.5,25,15,CRY-08,SP 800-52r2 3.1,High,vs-02
+FIPS 140-2,Partial,62.5,25,15,CRY-02,SP 800-52r2 3.1,Medium,vs-02
+FIPS 140-2,Partial,62.5,25,15,CRY-05,Annex A approved algorithms,Medium,vs-02 vs-04 vs-06
+FIPS 140-2,Partial,62.5,25,15,PLT-01,FIPS-validated module operation,Low,vs-02 vs-03 vs-04 vs-05 vs-06
+GDPR,Partial,63.3,57,33,CRY-01,Art. 32(1)(a),Critical,vs-02
+GDPR,Partial,63.3,57,33,CRT-01,Art. 32(1)(a),Critical,vs-02 vs-06
+GDPR,Partial,63.3,57,33,CRT-02,Art. 32(1)(a),Critical,vs-02
+GDPR,Partial,63.3,57,33,WAF-01,Art. 32(1)(b),Critical,vs-02 vs-04
+GDPR,Partial,63.3,57,33,API-01,"Art. 25, Art. 32",Critical,vs-03 vs-04 vs-05 vs-06
+GDPR,Partial,63.3,57,33,CRY-04,Art. 32(1)(a),High,vs-02 vs-04 vs-06
+GDPR,Partial,63.3,57,33,CRY-08,Art. 32(1)(a),High,vs-02
+GDPR,Partial,63.3,57,33,CRT-03,Art. 32(1)(a),High,vs-02
+GDPR,Partial,63.3,57,33,TRN-01,Art. 32(1)(a),High,vs-02 vs-06
+GDPR,Partial,63.3,57,33,API-02,"Art. 25, Art. 32",High,vs-03 vs-05
+GDPR,Partial,63.3,57,33,WAF-02,Art. 32(1)(b),High,vs-06
+GDPR,Partial,63.3,57,33,WAF-03,Art. 32(1)(b),High,vs-06
+GDPR,Partial,63.3,57,33,CRT-04,Art. 32(1)(a),Medium,vs-02
+GDPR,Partial,63.3,57,33,TRN-02,Art. 32(1)(a),Medium,vs-02 vs-06
+GDPR,Partial,63.3,57,33,LOG-01,Art. 30 / Art. 32(1)(d),Medium,vs-02 vs-04
+GDPR,Partial,63.3,57,33,LOG-02,Art. 30 / Art. 32(1)(d),Medium,vs-02 vs-04 vs-06
+GDPR,Partial,63.3,57,33,WAF-04,Art. 32(1)(b),Medium,vs-06
+GDPR,Partial,63.3,57,33,GDP-01,"Art. 5(1)(c) data minimisation, Art. 25",Medium,vs-06
+GDPR,Partial,63.3,57,33,TRN-03,Art. 32,Low,vs-02 vs-06
+HIPAA,Partial,60.0,63,42,CRY-01,164.312(e)(1),Critical,vs-02
+HIPAA,Partial,60.0,63,42,CRT-01,164.312(e)(1),Critical,vs-02 vs-06
+HIPAA,Partial,60.0,63,42,CRT-02,164.312(e)(1),Critical,vs-02
+HIPAA,Partial,60.0,63,42,WAF-01,164.308(a)(1)(ii)(B),Critical,vs-02 vs-04
+HIPAA,Partial,60.0,63,42,API-01,164.312(d) entity authentication,Critical,vs-03 vs-04 vs-05 vs-06
+HIPAA,Partial,60.0,63,42,CRY-04,164.312(e)(1),High,vs-02 vs-04 vs-06
+HIPAA,Partial,60.0,63,42,CRY-08,164.312(e)(1),High,vs-02
+HIPAA,Partial,60.0,63,42,CRT-03,164.312(e)(1),High,vs-02
+HIPAA,Partial,60.0,63,42,TRN-01,164.312(e)(1),High,vs-02 vs-06
+HIPAA,Partial,60.0,63,42,API-02,164.312(d) entity authentication,High,vs-03 vs-05
+HIPAA,Partial,60.0,63,42,WAF-02,164.308(a)(1)(ii)(B),High,vs-06
+HIPAA,Partial,60.0,63,42,WAF-03,164.308(a)(1)(ii)(B),High,vs-06
+HIPAA,Partial,60.0,63,42,CRY-05,164.312(e)(2)(ii),Medium,vs-02 vs-04 vs-06
+HIPAA,Partial,60.0,63,42,CRT-04,164.312(e)(1),Medium,vs-02
+HIPAA,Partial,60.0,63,42,DOS-01,164.308(a)(7) (availability),Medium,vs-02 vs-06
+HIPAA,Partial,60.0,63,42,TRN-02,164.312(e)(1),Medium,vs-02 vs-06
+HIPAA,Partial,60.0,63,42,LOG-01,164.312(b) audit controls,Medium,vs-02 vs-04
+HIPAA,Partial,60.0,63,42,LOG-02,164.312(b) audit controls,Medium,vs-02 vs-04 vs-06
+HIPAA,Partial,60.0,63,42,BKD-01,164.312(e)(1) (PHI in transit),Medium,vs-02 vs-06
+HIPAA,Partial,60.0,63,42,WAF-04,164.308(a)(1)(ii)(B),Medium,vs-06
+HIPAA,Partial,60.0,63,42,GDP-01,164.502(b) minimum necessary,Medium,vs-06
+HIPAA,Partial,60.0,63,42,AUT-01,164.312(d),Low,vs-02 vs-03 vs-04 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-01,4.2.1,Critical,vs-02
+PCI-DSS 4.0,Gap,58.5,76,54,CRT-01,"4.2.1 (valid certificates), ip-public-01",Critical,vs-02 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,CRT-02,"4.2.1 (valid certificates), ip-public-01",Critical,vs-02
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-01,6.4.2 (automated attack detection for public web apps),Critical,vs-02 vs-04
+PCI-DSS 4.0,Gap,58.5,76,54,API-01,"6.3.2 (software inventory), 6.4.2",Critical,vs-03 vs-04 vs-05 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-04,4.2.1,High,vs-02 vs-04 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-08,4.2.1,High,vs-02
+PCI-DSS 4.0,Gap,58.5,76,54,CRT-03,"4.2.1 (valid certificates), ip-public-01",High,vs-02
+PCI-DSS 4.0,Gap,58.5,76,54,TRN-01,4.2.1,High,vs-02 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,API-02,"6.3.2 (software inventory), 6.4.2",High,vs-03 vs-05
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-02,6.4.2 (automated attack detection for public web apps),High,vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-03,6.4.2 (automated attack detection for public web apps),High,vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-05,4.2.1 (strong cryptography),Medium,vs-02 vs-04 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,PQC-01,12.3.3 (cipher suite inventory and review),Medium,vs-02 vs-04 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,CRT-04,"4.2.1 (valid certificates), ip-public-01",Medium,vs-02
+PCI-DSS 4.0,Gap,58.5,76,54,BOT-01,6.4.2,Medium,vs-02 vs-04 vs-05 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,DOS-01,6.4.2,Medium,vs-02 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,TRN-02,4.2.1,Medium,vs-02 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,LOG-01,"10.2.1, 10.5.1 (12-month retention)",Medium,vs-02 vs-04
+PCI-DSS 4.0,Gap,58.5,76,54,LOG-02,"10.2.1, 10.5.1 (12-month retention)",Medium,vs-02 vs-04 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,BKD-01,4.2.1 (where in scope),Medium,vs-02 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-04,6.4.2 (automated attack detection for public web apps),Medium,vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,GDP-01,3.3 / 3.5 (no SAD/PAN in logs),Medium,vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,TRN-03,6.2.4,Low,vs-02 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,API-04,6.3.2,Low,vs-03 vs-04 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,CRY-07,6.2.4,Low,vs-04 vs-06
+PCI-DSS 4.0,Gap,58.5,76,54,API-03,6.3.2,Low,vs-05
+PCI-DSS 4.0,Gap,58.5,76,54,WAF-05,6.4.2,Low,vs-06
+NIST SP 800-207,Gap,59.1,65,45,CRY-01,Tenet 2: All communication is secured regardless of network location,Critical,vs-02
+NIST SP 800-207,Gap,59.1,65,45,CRT-01,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Critical,vs-02 vs-06
+NIST SP 800-207,Gap,59.1,65,45,CRT-02,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Critical,vs-02
+NIST SP 800-207,Gap,59.1,65,45,WAF-01,Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets,Critical,vs-02 vs-04
+NIST SP 800-207,Gap,59.1,65,45,API-01,Tenet 1: All data sources and computing services are considered resources; Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Critical,vs-03 vs-04 vs-05 vs-06
+NIST SP 800-207,Gap,59.1,65,45,CRY-04,Tenet 2: All communication is secured regardless of network location,High,vs-02 vs-04 vs-06
+NIST SP 800-207,Gap,59.1,65,45,CRY-08,Tenet 2: All communication is secured regardless of network location,High,vs-02
+NIST SP 800-207,Gap,59.1,65,45,CRT-03,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,High,vs-02
+NIST SP 800-207,Gap,59.1,65,45,TRN-01,Tenet 2: All communication is secured regardless of network location,High,vs-02 vs-06
+NIST SP 800-207,Gap,59.1,65,45,API-02,Tenet 1: All data sources and computing services are considered resources; Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,High,vs-03 vs-05
+NIST SP 800-207,Gap,59.1,65,45,WAF-02,Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets,High,vs-06
+NIST SP 800-207,Gap,59.1,65,45,WAF-03,Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets,High,vs-06
+NIST SP 800-207,Gap,59.1,65,45,CRY-02,Tenet 2: All communication is secured regardless of network location,Medium,vs-02
+NIST SP 800-207,Gap,59.1,65,45,PQC-01,Tenet 2: All communication is secured regardless of network location,Medium,vs-02 vs-04 vs-06
+NIST SP 800-207,Gap,59.1,65,45,CRT-04,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Medium,vs-02
+NIST SP 800-207,Gap,59.1,65,45,BOT-01,"Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",Medium,vs-02 vs-04 vs-05 vs-06
+NIST SP 800-207,Gap,59.1,65,45,TRN-02,Tenet 2: All communication is secured regardless of network location,Medium,vs-02 vs-06
+NIST SP 800-207,Gap,59.1,65,45,LOG-01,"Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",Medium,vs-02 vs-04
+NIST SP 800-207,Gap,59.1,65,45,LOG-02,"Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",Medium,vs-02 vs-04 vs-06
+NIST SP 800-207,Gap,59.1,65,45,BKD-01,Tenet 2: All communication is secured regardless of network location,Medium,vs-02 vs-06
+NIST SP 800-207,Gap,59.1,65,45,WAF-04,Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets,Medium,vs-06
+NIST SP 800-207,Gap,59.1,65,45,AUT-01,Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed,Low,vs-02 vs-03 vs-04 vs-06
+NIST SP 800-207,Gap,59.1,65,45,WAF-06,Tenet 4: Access to resources is determined by dynamic policy,Low,vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Critical,vs-02
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Critical,vs-02 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-02,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Critical,vs-02
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-01,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",Critical,vs-02 vs-04
+DoD ZT RA 2.0,Gap,55.6,84,67,API-01,"1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",Critical,vs-03 vs-04 vs-05 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-04,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",High,vs-02 vs-04 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-08,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar); 7.1.3 Log Analysis (Target, Visibility & Analytics pillar)",High,vs-02
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-03,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",High,vs-02
+DoD ZT RA 2.0,Gap,55.6,84,67,TRN-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",High,vs-02 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,API-02,"3.1.1 Application/Code Identification (Target, Application & Workload pillar)",High,vs-03 vs-05
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-02,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",High,vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-03,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)",High,vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-02,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,vs-02
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-05,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,vs-02 vs-04 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,PQC-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,vs-02 vs-04 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-04,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar); 1.9.1 Enterprise PKI/IDP Pt1 (Target, User pillar)",Medium,vs-02
+DoD ZT RA 2.0,Gap,55.6,84,67,BOT-01,"7.5.1 Cyber Threat Intelligence Program Pt1 (Target, Visibility & Analytics pillar)",Medium,vs-02 vs-04 vs-05 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,TRN-02,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,vs-02 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,LOG-01,"7.1.2 Log Parsing (Target, Visibility & Analytics pillar)",Medium,vs-02 vs-04
+DoD ZT RA 2.0,Gap,55.6,84,67,LOG-02,"7.2.1 Threat Alerting Pt1 (Target, Visibility & Analytics pillar)",Medium,vs-02 vs-04 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,BKD-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Medium,vs-02 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-04,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)",Medium,vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,GDP-01,"4.6.1 Implement Enforcement Points (Target, Data pillar)",Medium,vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,CRY-06,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Low,vs-02 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,PQC-03,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Low,vs-02 vs-03 vs-04 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,CRT-05,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Low,vs-02 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,AUT-01,"1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 1.8.1 Single Authentication (Target, User pillar)",Low,vs-02 vs-03 vs-04 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,PLT-01,"5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",Low,vs-02 vs-03 vs-04 vs-05 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,API-04,"3.1.1 Application/Code Identification (Target, Application & Workload pillar); 3.4.7 REST API Micro-Segments (Advanced, Application & Workload pillar)",Low,vs-03 vs-04 vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,API-03,"3.1.1 Application/Code Identification (Target, Application & Workload pillar)",Low,vs-05
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-05,"3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)",Low,vs-06
+DoD ZT RA 2.0,Gap,55.6,84,67,WAF-06,"3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",Low,vs-06
+NIST SP 800-53,Gap,54.7,82,68,CRY-01,"SC-8, SC-13",Critical,vs-02
+NIST SP 800-53,Gap,54.7,82,68,CRT-01,"SC-17, SC-12",Critical,vs-02 vs-06
+NIST SP 800-53,Gap,54.7,82,68,CRT-02,"SC-17, SC-12",Critical,vs-02
+NIST SP 800-53,Gap,54.7,82,68,WAF-01,"SI-10, SC-7, SI-4",Critical,vs-02 vs-04
+NIST SP 800-53,Gap,54.7,82,68,API-01,"CM-8, AC-3, IA-2",Critical,vs-03 vs-04 vs-05 vs-06
+NIST SP 800-53,Gap,54.7,82,68,CRY-04,"SC-8, SC-13",High,vs-02 vs-04 vs-06
+NIST SP 800-53,Gap,54.7,82,68,CRY-08,"SC-8, SC-13",High,vs-02
+NIST SP 800-53,Gap,54.7,82,68,CRT-03,"SC-17, SC-12",High,vs-02
+NIST SP 800-53,Gap,54.7,82,68,TRN-01,SC-8,High,vs-02 vs-06
+NIST SP 800-53,Gap,54.7,82,68,API-02,"CM-8, AC-3, IA-2",High,vs-03 vs-05
+NIST SP 800-53,Gap,54.7,82,68,WAF-02,"SI-10, SC-7, SI-4",High,vs-06
+NIST SP 800-53,Gap,54.7,82,68,WAF-03,"SI-10, SC-7, SI-4",High,vs-06
+NIST SP 800-53,Gap,54.7,82,68,CRY-02,SC-13,Medium,vs-02
+NIST SP 800-53,Gap,54.7,82,68,CRY-05,SC-13,Medium,vs-02 vs-04 vs-06
+NIST SP 800-53,Gap,54.7,82,68,PQC-01,"SC-13, SC-12",Medium,vs-02 vs-04 vs-06
+NIST SP 800-53,Gap,54.7,82,68,CRT-04,"SC-17, SC-12",Medium,vs-02
+NIST SP 800-53,Gap,54.7,82,68,BOT-01,"SI-4, SC-5",Medium,vs-02 vs-04 vs-05 vs-06
+NIST SP 800-53,Gap,54.7,82,68,DOS-01,SC-5 (denial-of-service protection),Medium,vs-02 vs-06
+NIST SP 800-53,Gap,54.7,82,68,TRN-02,SC-8,Medium,vs-02 vs-06
+NIST SP 800-53,Gap,54.7,82,68,LOG-01,"AU-2, AU-11, AU-12",Medium,vs-02 vs-04
+NIST SP 800-53,Gap,54.7,82,68,LOG-02,"AU-2, AU-11, AU-12",Medium,vs-02 vs-04 vs-06
+NIST SP 800-53,Gap,54.7,82,68,BKD-01,SC-8,Medium,vs-02 vs-06
+NIST SP 800-53,Gap,54.7,82,68,WAF-04,"SI-10, SC-7, SI-4",Medium,vs-06
+NIST SP 800-53,Gap,54.7,82,68,PQC-03,SC-17 (PKI certificates),Low,vs-02 vs-03 vs-04 vs-06
+NIST SP 800-53,Gap,54.7,82,68,TRN-03,SC-23,Low,vs-02 vs-06
+NIST SP 800-53,Gap,54.7,82,68,AUT-01,"IA-2, AC-3",Low,vs-02 vs-03 vs-04 vs-06
+NIST SP 800-53,Gap,54.7,82,68,PLT-01,SC-13,Low,vs-02 vs-03 vs-04 vs-05 vs-06
+NIST SP 800-53,Gap,54.7,82,68,API-04,CM-8,Low,vs-03 vs-04 vs-06
+NIST SP 800-53,Gap,54.7,82,68,CRY-07,SC-23 (session authenticity),Low,vs-04 vs-06
+NIST SP 800-53,Gap,54.7,82,68,API-03,"CM-7, CM-8",Low,vs-05
+NIST SP 800-53,Gap,54.7,82,68,WAF-05,SI-10,Low,vs-06
+NIST SP 800-53,Gap,54.7,82,68,WAF-06,"SI-10, CM-7",Low,vs-06

@@ -1,0 +1,35 @@
+virtual_service,ssl_profile,cipher,protocol,key_exchange,encryption,strength,fips_approved,cnsa1,cnsa2_suite,forward_secrecy,notes
+vs-02,sslprofile-01,ECDHE-RSA-AES256-SHA,TLS1.2-,ECDHE,AES256-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+vs-02,sslprofile-01,AES128-SHA,TLS1.2-,RSA,AES128-CBC,weak,False,False,False,False,no forward secrecy (static RSA/DH key exchange); RSA key transport not FIPS-approved after 2023 (SP 800-131A)
+vs-02,sslprofile-01,AES256-SHA,TLS1.2-,RSA,AES256-CBC,weak,False,False,False,False,no forward secrecy (static RSA/DH key exchange); RSA key transport not FIPS-approved after 2023 (SP 800-131A)
+vs-02,sslprofile-01,DES-CBC3-SHA,TLS1.2-,RSA,3DES,weak,False,False,False,False,3DES (SWEET32)
+vs-02,sslprofile-01,ECDHE-RSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+vs-03,sslprofile-02,ECDHE-ECDSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+vs-03,sslprofile-02,ECDHE-RSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+vs-03,sslprofile-02,ECDHE-ECDSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+vs-03,sslprofile-02,ECDHE-RSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+vs-03,sslprofile-02,TLS_AES_256_GCM_SHA384,TLS1.3,TLS13,AES256-GCM,strong,True,True,True,True,
+vs-03,sslprofile-02,TLS_AES_128_GCM_SHA256,TLS1.3,TLS13,AES128-GCM,strong,True,False,False,True,
+vs-04,System-Standard,ECDHE-ECDSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+vs-04,System-Standard,ECDHE-ECDSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+vs-04,System-Standard,ECDHE-RSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+vs-04,System-Standard,ECDHE-RSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+vs-04,System-Standard,ECDHE-ECDSA-AES128-SHA256,TLS1.2-,ECDHE,AES128-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+vs-04,System-Standard,ECDHE-RSA-AES128-SHA256,TLS1.2-,ECDHE,AES128-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+vs-04,System-Standard,ECDHE-ECDSA-CHACHA20-POLY1305,TLS1.2-,ECDHE,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+vs-04,System-Standard,ECDHE-RSA-CHACHA20-POLY1305,TLS1.2-,ECDHE,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+vs-04,System-Standard,TLS_AES_256_GCM_SHA384,TLS1.3,TLS13,AES256-GCM,strong,True,True,True,True,
+vs-04,System-Standard,TLS_CHACHA20_POLY1305_SHA256,TLS1.3,TLS13,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+vs-04,System-Standard,TLS_AES_128_GCM_SHA256,TLS1.3,TLS13,AES128-GCM,strong,True,False,False,True,
+vs-05,sslprofile-03,TLS_AES_256_GCM_SHA384,TLS1.3,TLS13,AES256-GCM,strong,True,True,True,True,
+vs-06,System-Standard,ECDHE-ECDSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+vs-06,System-Standard,ECDHE-ECDSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+vs-06,System-Standard,ECDHE-RSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+vs-06,System-Standard,ECDHE-RSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+vs-06,System-Standard,ECDHE-ECDSA-AES128-SHA256,TLS1.2-,ECDHE,AES128-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+vs-06,System-Standard,ECDHE-RSA-AES128-SHA256,TLS1.2-,ECDHE,AES128-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+vs-06,System-Standard,ECDHE-ECDSA-CHACHA20-POLY1305,TLS1.2-,ECDHE,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+vs-06,System-Standard,ECDHE-RSA-CHACHA20-POLY1305,TLS1.2-,ECDHE,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+vs-06,System-Standard,TLS_AES_256_GCM_SHA384,TLS1.3,TLS13,AES256-GCM,strong,True,True,True,True,
+vs-06,System-Standard,TLS_CHACHA20_POLY1305_SHA256,TLS1.3,TLS13,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+vs-06,System-Standard,TLS_AES_128_GCM_SHA256,TLS1.3,TLS13,AES128-GCM,strong,True,False,False,True,

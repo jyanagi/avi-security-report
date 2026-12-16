@@ -1,0 +1,7 @@
+virtual_service,tenant,cloud,vip,ports,app_type,posture_score,posture_level,tls_versions,pqc_readiness,waf_mode,bot,api_endpoints
+vs-01,admin,Default-Cloud,ip-private-01,53,DNS,100,High,,n/a,n/a,none,n/a
+vs-02,admin,Default-Cloud,ip-private-02,443/ssl 80,HTTP,4,Low,TLSv1.0 TLSv1.1 TLSv1.2,Not Ready (no TLS 1.3),none,none,0
+vs-03,tenant-01,cloud-01,ip-private-03,443/ssl 80,HTTP,84,High,TLSv1.2 TLSv1.3,PQC Key Exchange at CNSA 2.0 level (ML-KEM-1024),ENFORCEMENT,botpolicy-01,6
+vs-04,tenant-01,cloud-02,ip-private-04,443/ssl,HTTP,64,Medium,TLSv1.2 TLSv1.3,"PQC-Capable (TLS 1.3, no ML-KEM configured)",none,none,3
+vs-05,tenant-02,cloud-02,ip-private-05,443/ssl,HTTP,75,Medium,TLSv1.3,CNSA 2.0 Aligned (ML-KEM-1024 + ML-DSA-87),ENFORCEMENT,botpolicy-02,6
+vs-06,tenant-03,cloud-01,ip-private-06,443/ssl 80,HTTP,47,Low,TLSv1.2 TLSv1.3,"PQC-Capable (TLS 1.3, no ML-KEM configured)",DETECTION_ONLY,none,2

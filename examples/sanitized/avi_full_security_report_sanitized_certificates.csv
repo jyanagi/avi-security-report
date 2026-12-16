@@ -1,0 +1,7 @@
+name,common_name,issuer,algorithm,key_size,curve,mldsa,signature,not_after,days_to_expiry,expiry_status,cnsa1_key,cnsa2_key,self_signed,used_by
+cert-01,host-01.example,host-01.example,RSA,1024,,,sha1WithRSAEncryption,2026-12-11,-6,expired,False,False,True,vs-02
+cert-06,host-05.example,issuer-01,RSA,2048,,,sha256WithRSAEncryption,2026-12-28,11,warning,False,False,False,vs-06
+cert-03,*.domain-01.example,issuer-01,RSA,3072,,,sha384WithRSAEncryption,2027-01-30,44,ok,True,False,False,vs-04
+cert-02,host-02.example,issuer-01,EC,384,P-384,,ecdsa-with-SHA384,2027-07-15,210,ok,True,False,False,vs-03
+cert-04,host-04.example,issuer-02,ML-DSA,,,87,ML-DSA-87,2027-10-12,299,ok,False,True,False,vs-05
+cert-05,host-04.example,issuer-01,EC,384,P-384,,ecdsa-with-SHA384,2027-10-12,299,ok,True,False,False,vs-05

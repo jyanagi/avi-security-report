@@ -1,0 +1,7 @@
+name,common_name,issuer,algorithm,key_size,curve,mldsa,signature,not_after,days_to_expiry,expiry_status,cnsa1_key,cnsa2_key,self_signed,used_by
+legacy-intranet-rsa1024,intranet.demo.lab,intranet.demo.lab,RSA,1024,,,sha1WithRSAEncryption,2026-12-11,-6,expired,False,False,True,legacy-intranet
+patient-portal-rsa2048,portal.demo.lab,demo-lab Issuing CA,RSA,2048,,,sha256WithRSAEncryption,2026-12-28,11,warning,False,False,False,patient-portal
+k3s-wildcard-rsa3072,*.k3s.demo.lab,demo-lab Issuing CA,RSA,3072,,,sha384WithRSAEncryption,2027-01-30,44,ok,True,False,False,k3s-ingress-gw
+scm-web-ec384,scm.demo.lab,demo-lab Issuing CA,EC,384,P-384,,ecdsa-with-SHA384,2027-07-15,210,ok,True,False,False,acme-scm-web
+payments-mldsa87,pay.demo.lab,demo-lab PQC CA,ML-DSA,,,87,ML-DSA-87,2027-10-12,299,ok,False,True,False,payments-api
+payments-ec384-fallback,pay.demo.lab,demo-lab Issuing CA,EC,384,P-384,,ecdsa-with-SHA384,2027-10-12,299,ok,True,False,False,payments-api

@@ -1,0 +1,35 @@
+virtual_service,ssl_profile,cipher,protocol,key_exchange,encryption,strength,fips_approved,cnsa1,cnsa2_suite,forward_secrecy,notes
+legacy-intranet,Legacy-Compat,ECDHE-RSA-AES256-SHA,TLS1.2-,ECDHE,AES256-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+legacy-intranet,Legacy-Compat,AES128-SHA,TLS1.2-,RSA,AES128-CBC,weak,False,False,False,False,no forward secrecy (static RSA/DH key exchange); RSA key transport not FIPS-approved after 2023 (SP 800-131A)
+legacy-intranet,Legacy-Compat,AES256-SHA,TLS1.2-,RSA,AES256-CBC,weak,False,False,False,False,no forward secrecy (static RSA/DH key exchange); RSA key transport not FIPS-approved after 2023 (SP 800-131A)
+legacy-intranet,Legacy-Compat,DES-CBC3-SHA,TLS1.2-,RSA,3DES,weak,False,False,False,False,3DES (SWEET32)
+legacy-intranet,Legacy-Compat,ECDHE-RSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+acme-scm-web,PQC-Hybrid-Standard,ECDHE-ECDSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+acme-scm-web,PQC-Hybrid-Standard,ECDHE-RSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+acme-scm-web,PQC-Hybrid-Standard,ECDHE-ECDSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+acme-scm-web,PQC-Hybrid-Standard,ECDHE-RSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+acme-scm-web,PQC-Hybrid-Standard,TLS_AES_256_GCM_SHA384,TLS1.3,TLS13,AES256-GCM,strong,True,True,True,True,
+acme-scm-web,PQC-Hybrid-Standard,TLS_AES_128_GCM_SHA256,TLS1.3,TLS13,AES128-GCM,strong,True,False,False,True,
+k3s-ingress-gw,System-Standard,ECDHE-ECDSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+k3s-ingress-gw,System-Standard,ECDHE-ECDSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+k3s-ingress-gw,System-Standard,ECDHE-RSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+k3s-ingress-gw,System-Standard,ECDHE-RSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+k3s-ingress-gw,System-Standard,ECDHE-ECDSA-AES128-SHA256,TLS1.2-,ECDHE,AES128-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+k3s-ingress-gw,System-Standard,ECDHE-RSA-AES128-SHA256,TLS1.2-,ECDHE,AES128-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+k3s-ingress-gw,System-Standard,ECDHE-ECDSA-CHACHA20-POLY1305,TLS1.2-,ECDHE,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+k3s-ingress-gw,System-Standard,ECDHE-RSA-CHACHA20-POLY1305,TLS1.2-,ECDHE,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+k3s-ingress-gw,System-Standard,TLS_AES_256_GCM_SHA384,TLS1.3,TLS13,AES256-GCM,strong,True,True,True,True,
+k3s-ingress-gw,System-Standard,TLS_CHACHA20_POLY1305_SHA256,TLS1.3,TLS13,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+k3s-ingress-gw,System-Standard,TLS_AES_128_GCM_SHA256,TLS1.3,TLS13,AES128-GCM,strong,True,False,False,True,
+payments-api,CNSA2-Strict,TLS_AES_256_GCM_SHA384,TLS1.3,TLS13,AES256-GCM,strong,True,True,True,True,
+patient-portal,System-Standard,ECDHE-ECDSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+patient-portal,System-Standard,ECDHE-ECDSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+patient-portal,System-Standard,ECDHE-RSA-AES128-GCM-SHA256,TLS1.2-,ECDHE,AES128-GCM,strong,True,False,False,True,
+patient-portal,System-Standard,ECDHE-RSA-AES256-GCM-SHA384,TLS1.2-,ECDHE,AES256-GCM,strong,True,True,False,True,
+patient-portal,System-Standard,ECDHE-ECDSA-AES128-SHA256,TLS1.2-,ECDHE,AES128-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+patient-portal,System-Standard,ECDHE-RSA-AES128-SHA256,TLS1.2-,ECDHE,AES128-CBC,legacy,True,False,False,True,CBC mode (not AEAD)
+patient-portal,System-Standard,ECDHE-ECDSA-CHACHA20-POLY1305,TLS1.2-,ECDHE,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+patient-portal,System-Standard,ECDHE-RSA-CHACHA20-POLY1305,TLS1.2-,ECDHE,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+patient-portal,System-Standard,TLS_AES_256_GCM_SHA384,TLS1.3,TLS13,AES256-GCM,strong,True,True,True,True,
+patient-portal,System-Standard,TLS_CHACHA20_POLY1305_SHA256,TLS1.3,TLS13,CHACHA20-POLY1305,strong,False,False,False,True,ChaCha20-Poly1305 is not FIPS-approved
+patient-portal,System-Standard,TLS_AES_128_GCM_SHA256,TLS1.3,TLS13,AES128-GCM,strong,True,False,False,True,
