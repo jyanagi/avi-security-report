@@ -149,7 +149,7 @@ The same report as a US Letter PDF, with a table of contents, PDF bookmarks, a r
 ```bash
 git clone https://github.com/jyanagi/avi-security-report.git
 cd avi-security-report
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate # Windows: .venv\Scripts\activate
 pip install --require-hashes -r requirements.txt
 
 # Try it with built-in sample data (no controller needed)
