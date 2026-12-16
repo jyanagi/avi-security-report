@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Generated reports (examples/ is committed intentionally)
+avi_reports/
+
+# Credentials and local trust material
+*.pem
+*.cer
+*.key
+.env
