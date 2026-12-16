@@ -1,4 +1,4 @@
-# Avi Load Balancer Security and PQC Compliance Report
+# VMware Avi Security and PQC Compliance Report
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Avi](https://img.shields.io/badge/Avi%20Load%20Balancer-31.2.1%2B%20%7C%2032.1.x-0091da)
