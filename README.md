@@ -410,14 +410,6 @@ Most of the run time is analytics queries, so a few hundred virtual services can
 | Shared objects | Profiles and policies used by many virtual services are fetched once (cached by UUID). |
 | Parallel workers | Scale with the selection, as above. |
 
-Measured against the bundled mock controller with 300 virtual services, 20 ms per configuration request and 150 ms per analytics query:
-
-| Version | Time | Requests |
-|---|---|---|
-| 1.1.0 (4 workers) | 78.7 s | 2,854 |
-| 1.2.0, 4 workers | 66.6 s | 1,743 |
-| 1.2.0, automatic (12 workers) | 23.4 s | 1,795 |
-
 The report contents were identical in all three runs. Real controllers answer analytics queries more slowly, so absolute times will be longer, but the ratios hold.
 
 Other ways to shorten a run:
@@ -626,7 +618,7 @@ The script recognizes these EC Named Curve values:
 | 4 CNSA 2.0 Aligned | ML-KEM-1024 plus an ML-DSA-87 certificate |
 
 The script also flags:
-- **FIPS mode enabled:** Avi 32.1 does not support PQC key exchange or ML-DSA in FIPS mode, so the configured PQC groups are never negotiated.
+- **FIPS mode enabled:** Avi 32.1 currently does not support PQC key exchange or ML-DSA in FIPS mode, so the configured PQC groups are never negotiated.
 - **Controllers older than 31.2.1:** PQC is not available.
 - **Unrecognized group strings:** these put the VS in a fault state.
 - **Mixed HSM and non-HSM group names** in one profile.
