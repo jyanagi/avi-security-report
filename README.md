@@ -1,4 +1,4 @@
-# VMware Avi Security and PQC Compliance Report
+# Avi Load Balancer Security and PQC Compliance Report
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Avi](https://img.shields.io/badge/Avi%20Load%20Balancer-31.2.1%2B%20%7C%2032.1.x-0091da)
@@ -149,7 +149,7 @@ The same report as a US Letter PDF, with a table of contents, PDF bookmarks, a r
 ```bash
 git clone https://github.com/jyanagi/avi-security-report.git
 cd avi-security-report
-python3 -m venv .venv && source .venv/bin/activate # Windows: .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install --require-hashes -r requirements.txt
 
 # Try it with built-in sample data (no controller needed)
@@ -263,7 +263,7 @@ The report type and framework menus only offer choices that produce checks:
 | Both | All 10 |
 | Application Security | GDPR, HIPAA, PCI-DSS 4.0, NIST SP 800-207, DoD ZT RA 2.0, NIST SP 800-53 |
 
-CNSA 1.0, CNSA 2.0, FIPS 140-3 and FIPS 140-2 cover only cryptographic controls (TLS, ciphers, PQC, certificates). Those checks do not run in an Application Security report, so the menu leaves these four frameworks out and prints a note explaining why. Each framework in the menu shows how many checks it will run for the chosen report type.
+CNSA 1.0, CNSA 2.0, FIPS 140-3 and FIPS 140-2 cover only cryptographic controls (TLS, ciphers, PQC, certificates). Those checks do not run in an Application Security report, so the menu leaves these four frameworks out and prints a note explaining why. Each framework in the menu shows how many checks it will run for the chosen report type. See [Report type scope](#report-type-scope) for exactly which checks each report type runs.
 
 If you pass `--framework` without `--report-type`, the report type menu offers only the types that cover every framework you named. For example, `--framework cnsa2` offers Web Security and Both.
 
@@ -409,6 +409,14 @@ Most of the run time is analytics queries, so a few hundred virtual services can
 | Key-exchange log field | Learned once per run. Field names the controller rejects are never asked again. |
 | Shared objects | Profiles and policies used by many virtual services are fetched once (cached by UUID). |
 | Parallel workers | Scale with the selection, as above. |
+
+Measured against the bundled mock controller with 300 virtual services, 20 ms per configuration request and 150 ms per analytics query:
+
+| Configuration | Time | Requests |
+|---|---|---|
+| Optimizations off (per-object lookups, field probing per VS, 4 workers) | 78.7 s | 2,854 |
+| Optimizations on, 4 workers | 66.6 s | 1,743 |
+| Optimizations on, automatic (12 workers) | 23.4 s | 1,795 |
 
 The report contents were identical in all three runs. Real controllers answer analytics queries more slowly, so absolute times will be longer, but the ratios hold.
 
@@ -618,7 +626,7 @@ The script recognizes these EC Named Curve values:
 | 4 CNSA 2.0 Aligned | ML-KEM-1024 plus an ML-DSA-87 certificate |
 
 The script also flags:
-- **FIPS mode enabled:** Avi 32.1 currently does not support PQC key exchange or ML-DSA in FIPS mode, so the configured PQC groups are never negotiated.
+- **FIPS mode enabled:** Avi 32.1 does not support PQC key exchange or ML-DSA in FIPS mode, so the configured PQC groups are never negotiated.
 - **Controllers older than 31.2.1:** PQC is not available.
 - **Unrecognized group strings:** these put the VS in a fault state.
 - **Mixed HSM and non-HSM group names** in one profile.
@@ -849,13 +857,33 @@ To change these mappings, edit `DODZT_ACTIVITIES` and `DODZT_MAP` in the script.
 
 ### Report type scope
 
-| Category | Web Security | Application Security |
-|---|---|---|
-| Crypto, PQC, certificates, backend encryption, FIPS mode | Yes | |
-| WAF presence and mode, HTTP transport hardening, logging | Yes | Yes |
-| WAF depth, API discovery, bot/DDoS, VS authentication | | Yes |
+The report type decides which checks run. **Web Security** looks at how traffic to the service is protected in transit: TLS, ciphers, PQC and certificates. **Application Security** looks at how the application itself is protected: WAF depth, APIs, bots and authentication. **Both** runs all 38 checks.
 
-"Both" runs every check.
+| Area | Checks | Web Security | Application Security | Both |
+|---|---|:---:|:---:|:---:|
+| TLS versions and cipher suites | CRY-01 to CRY-08 | ☑ | ☐ | ☑ |
+| PQC readiness (ML-KEM, ML-DSA) | PQC-01 to PQC-04 | ☑ | ☐ | ☑ |
+| Certificates | CRT-01 to CRT-05 | ☑ | ☐ | ☑ |
+| Backend encryption (Service Engine to pool) | BKD-01 | ☑ | ☐ | ☑ |
+| Controller FIPS mode | PLT-01 | ☑ | ☐ | ☑ |
+| WAF present and enforcing | WAF-01, WAF-02 | ☑ | ☑ | ☑ |
+| WAF depth (rule groups, CRS age, paranoia, positive security model) | WAF-03 to WAF-06 | ☐ | ☑ | ☑ |
+| API discovery and inventory (Shadow, Zombie, Orphan, unauthenticated endpoints) | API-01 to API-04 | ☐ | ☑ | ☑ |
+| Bot management and rate limiting / DDoS | BOT-01, DOS-01 | ☐ | ☑ | ☑ |
+| VS-level authentication | AUT-01 | ☐ | ☑ | ☑ |
+| Transport hardening (HTTPS redirect, HSTS, cookie flags) | TRN-01 to TRN-03 | ☑ | ☑ | ☑ |
+| Logging and privacy | LOG-01, LOG-02, GDP-01 | ☑ | ☑ | ☑ |
+
+☑ = checks run, ☐ = checks not run.
+
+What else changes with the report type:
+
+- **Frameworks.** CNSA 1.0, CNSA 2.0, FIPS 140-3 and FIPS 140-2 cover only cryptography, so they are not offered for Application Security. PCI-DSS, HIPAA, GDPR, NIST SP 800-53, NIST SP 800-207 and DoD ZT RA 2.0 apply to all three report types.
+- **PQC Readiness Score.** Shown only when PQC checks are in scope (Web Security or Both).
+- **Security Posture Score and projects.** The score is based only on the checks in scope, so the same virtual service can score differently in a Web Security report and an Application Security report. Recommended Projects with no checks in scope are left out; for example, *Adopt Post-Quantum Cryptography* does not appear in an Application Security report.
+- **Inventory is always complete.** TLS, certificate, WAF and API tables appear in every report type; only findings, scores and compliance results are narrowed.
+
+Choosing a type: Web Security suits a cryptographic or PQC readiness review (CNSA 2.0, FIPS). Application Security suits a WAF and API protection review (OWASP, PCI-DSS 6.4.2). For a customer-facing assessment, run Both.
 
 ## Security considerations
 
