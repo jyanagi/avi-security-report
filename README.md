@@ -5,6 +5,8 @@
 ![Mode](https://img.shields.io/badge/API%20access-read--only-success)
 ![Sanitize](https://img.shields.io/badge/reports-sanitize%20for%20sharing-6f42c1)
 
+> **Unofficial project.** This is an independent, community-built tool. It is not an official VMware or Broadcom product and is not supported, endorsed or certified by VMware or Broadcom. See [Disclaimer](#disclaimer).
+
 A single Python script that generates a **Web Security** or **Application Security** report for virtual services on **VMware Avi Load Balancer**. It focuses on **post-quantum cryptography (PQC) readiness**, and checks each virtual service against 10 compliance frameworks:
 
 | | | |
@@ -38,6 +40,7 @@ It collects configuration and traffic analytics from the Avi REST API and writes
 - [Troubleshooting](#troubleshooting)
 - [Limitations](#limitations)
 - [Repository layout](#repository-layout)
+- [Disclaimer](#disclaimer)
 
 ## Features
 
@@ -1057,3 +1060,11 @@ avi-security-report/
 ```
 
 All names, addresses and data in `examples/` and `docs/images/` are fictional demo data. The report design and cover artwork are original to this project; the repository contains no third-party logos.
+
+## Disclaimer
+
+This project is an independent, community-built tool. It is **not an official VMware or Broadcom product**, and it is not supported, endorsed, certified or warranted by VMware, Broadcom or any of their affiliates. Do not open VMware or Broadcom support cases for issues with this tool; use this repository's issue tracker instead.
+
+VMware, VMware Avi Load Balancer, NSX and related names are trademarks of Broadcom Inc. and/or its subsidiaries. They are used here only to identify the product this tool works with. All other trademarks belong to their respective owners.
+
+The tool and its reports are provided "as is", without warranty of any kind. Findings, scores and compliance mappings support an assessment but are not an audit, a certification or a guarantee of compliance with CNSA, FIPS, PCI-DSS, HIPAA, GDPR, NIST, DoD Zero Trust or any other framework. Review the results with your security and compliance teams, and test against a non-production controller before running in production.
