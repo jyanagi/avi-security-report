@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//avi-security-report//risk decisions//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:bc1915c1863aab53423e87de3018f761@avi-security-report
+DTSTAMP:20261223T205529Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Review: WAF-01 on k3s-ingress-gw
+DESCRIPTION:No WAF policy on HTTP virtual service. Decision: residual ris
+ k set to Low.\nThe decision stays in effect after this date.\nReason: All
+  traffic passes an upstream WAF in blocking mode.\nApprover: Dana Reyes
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Review: WAF-01 on k3s-ingress-gw
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

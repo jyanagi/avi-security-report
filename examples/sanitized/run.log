@@ -1,21 +1,22 @@
-2026-12-15 20:55:46,188 INFO    Analyzing 6 virtual service(s) with 4 worker(s)
-2026-12-15 20:55:46,189 DEBUG   Analyzing vs-01 (tenant admin)
-2026-12-15 20:55:46,189 DEBUG   Analyzing vs-03 (tenant tenant-01)
-2026-12-15 20:55:46,189 DEBUG   Analyzing vs-02 (tenant admin)
-2026-12-15 20:55:46,192 DEBUG   Analyzing vs-04 (tenant tenant-01)
-2026-12-15 20:55:46,192 DEBUG   Analyzing vs-05 (tenant tenant-02)
-2026-12-15 20:55:46,196 DEBUG   Analyzing vs-06 (tenant tenant-03)
-2026-12-15 20:55:46,197 INFO    Analyzing VS: 6/6 (100%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:46,228 INFO    Sanitized report: 97 identifiers replaced
-2026-12-15 20:55:46,228 INFO    Evaluating: 1/1 (100%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:46,232 INFO    Writing report: 1/13 (7%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:46,233 INFO    Writing report: 2/13 (15%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:46,233 INFO    Writing report: 3/13 (23%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:46,233 INFO    Writing report: 4/13 (30%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:46,233 INFO    Writing report: 6/13 (46%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:46,233 INFO    Writing report: 7/13 (53%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:46,236 INFO    Writing report: 8/13 (61%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:47,056 INFO    Writing report: 10/13 (76%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:47,057 INFO    Writing report: 11/13 (84%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:47,058 INFO    Writing report: 12/13 (92%), elapsed 0:00, ETA 0:00
-2026-12-15 20:55:47,121 INFO    Writing report: 13/13 (100%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:32,702 INFO    Analyzing 6 virtual service(s) with 4 worker(s)
+2026-12-23 15:55:32,702 DEBUG   Analyzing vs-01 (tenant admin)
+2026-12-23 15:55:32,703 DEBUG   Analyzing vs-03 (tenant tenant-01)
+2026-12-23 15:55:32,704 DEBUG   Analyzing vs-05 (tenant tenant-02)
+2026-12-23 15:55:32,703 DEBUG   Analyzing vs-04 (tenant tenant-01)
+2026-12-23 15:55:32,703 DEBUG   Analyzing vs-02 (tenant admin)
+2026-12-23 15:55:32,709 DEBUG   Analyzing vs-06 (tenant tenant-03)
+2026-12-23 15:55:32,710 INFO    Analyzing VS: 6/6 (100%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:32,719 INFO    History: compared with 0 earlier report(s)
+2026-12-23 15:55:32,767 INFO    Sanitized report: 97 identifiers replaced
+2026-12-23 15:55:32,767 INFO    Evaluating: 1/1 (100%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:32,773 INFO    Writing report: 1/13 (7%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:32,775 INFO    Writing report: 2/13 (15%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:32,775 INFO    Writing report: 3/13 (23%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:32,775 INFO    Writing report: 4/13 (30%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:32,775 INFO    Writing report: 6/13 (46%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:32,775 INFO    Writing report: 7/13 (53%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:32,778 INFO    Writing report: 8/13 (61%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:33,746 INFO    Writing report: 10/13 (76%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:33,748 INFO    Writing report: 11/13 (84%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:33,751 INFO    Writing report: 12/13 (92%), elapsed 0:00, ETA 0:00
+2026-12-23 15:55:33,844 INFO    Writing report: 13/13 (100%), elapsed 0:01, ETA 0:00

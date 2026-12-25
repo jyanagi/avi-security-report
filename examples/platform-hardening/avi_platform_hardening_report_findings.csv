@@ -1,0 +1,12 @@
+severity,check_id,title,area,target,found,fix,residual_risk
+High,HG-ACC-02,Trusted addresses for SSH and the CLI shell,Management Access,Controller,SSH: any address; CLI shell: any address,Administration > System Settings > Access: list the trusted networks for SSH and the CLI shell. Include the Controller and Service Engine addresses in the SSH list.,High
+High,HG-LOG-03,Remote syslog,"Logging, SNMP and Time",Controller,Syslog servers: siem.demo.lab,Operations > Notifications > Syslog: add two remote syslog servers.,High
+Medium,HG-ACC-04,Portal certificate,Management Access,Controller,"System-Default-Portal-Cert, self-signed","Import a certificate from your CA under Templates > Security > SSL/TLS Certificates, then select it for the portal.",Medium
+Medium,HG-ACC-05,Idle session timeout,Management Access,Controller,Session timeout: 15 minutes,"User menu > My Account: set Session Timeout to 10, or set api_idle_timeout 10 in the controller properties.",Medium
+Medium,HG-ACC-07,SSH ciphers,Management Access,Controller,Other ciphers allowed: aes256-cbc,"Administration > System Settings > Access: list only ChaCha20-Poly1305, AES-GCM and AES-CTR ciphers.",Medium
+Medium,HG-LOG-01,SNMP access list,"Logging, SNMP and Time",Controller,SNMP access: any address,Administration > System Settings > Access: list the trusted networks for SNMP.,Medium
+Medium,HG-LOG-02,SNMP version,"Logging, SNMP and Time",Controller,SNMP v2,Administration > System Settings > SNMP: choose SNMP V3.,Medium
+Medium,HG-LOG-04,Syslog encryption,"Logging, SNMP and Time",Controller,Syslog servers without TLS: siem.demo.lab,"Controller shell: configure alertsyslogconfig <name> > syslog_servers > tls_enable, with a client certificate.",Medium
+Medium,HG-SYS-04,Service Engine versions,Backup and Software,Controller,On another release: avi-se-3,Administration > Controller > System Update: upgrade the Service Engine groups to the Controller's release.,Medium
+Low,HG-ACC-06,Login banner and message of the day,Management Access,Controller,Not set: message of the day,Administration > System Settings > Access: set Login Banner and Message of the Day.,Low
+Low,HG-USR-07,Password history,Accounts and Authentication,Controller,Passwords remembered: 4,Administration > Accounts > User Profiles > Default-User-Account-Profile: set the password history to 8.,Low

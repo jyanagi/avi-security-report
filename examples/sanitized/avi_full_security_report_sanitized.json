@@ -2,9 +2,9 @@
   "meta": {
     "controller": "https://controller.example",
     "controller_version": "32.1.4",
-    "generated_at": "2026-12-16 01:55 UTC",
+    "generated_at": "2026-12-23 20:55 UTC",
     "report_type": "full",
-    "report_type_label": "Application and Web Security",
+    "report_type_label": "Web & Application Security",
     "tenants": [
       "All Tenants"
     ],
@@ -23,9 +23,13 @@
     "duration_label": "Last 7 Days",
     "duration_seconds": 604800,
     "fips_mode": false,
-    "script_version": "1.3.1",
+    "script_version": "1.2.0-rc.1",
     "demo": true,
     "tls_verification": true,
+    "profile": "custom",
+    "profile_label": "Custom",
+    "pqc_target": "CNSA 2.0",
+    "pqc_in_report": true,
     "framework_keys": [
       "CNSA1",
       "CNSA2",
@@ -45,7 +49,7 @@
       "FIPS 140-2",
       "GDPR",
       "HIPAA",
-      "PCI-DSS 4.0",
+      "PCI-DSS 4.0.1",
       "NIST SP 800-207",
       "DoD ZT RA 2.0",
       "NIST SP 800-53"
@@ -90,10 +94,52 @@
       "WAF-05",
       "WAF-06"
     ],
-    "report_id": "efa65e4a-9acf-4dad-81da-a6ca0ac36b32",
+    "generated_ts": "2026-12-23T20:55:32+00:00",
+    "rule_fingerprints": {
+      "CRY-01": "7758a6ddfae1",
+      "CRY-02": "a5e3d08776e6",
+      "CRY-03": "48b8a09e02b4",
+      "CRY-04": "941d44d995a6",
+      "CRY-05": "eb3a81a64501",
+      "CRY-06": "f2dbbb10855a",
+      "CRY-07": "43065464d274",
+      "CRY-08": "776298c6ff06",
+      "PQC-01": "3e1bed0e2f6b",
+      "PQC-02": "b2f06a7677de",
+      "PQC-03": "3202af326f46",
+      "PQC-04": "752f392f32ff",
+      "CRT-01": "d25116a7715e",
+      "CRT-02": "a87eb98a9547",
+      "CRT-03": "0ff2bc1adfcd",
+      "CRT-04": "9fd2336b1f1b",
+      "CRT-05": "5a0030513aff",
+      "WAF-01": "cf8859dbd539",
+      "WAF-02": "cd6766757d1f",
+      "WAF-03": "275fadfcbf87",
+      "WAF-04": "1627847eee2a",
+      "WAF-05": "1a6fdeafe627",
+      "WAF-06": "f1212a21b392",
+      "BOT-01": "0ba07ca8ba89",
+      "DOS-01": "18c659a681d8",
+      "TRN-01": "cd11eb31bebd",
+      "TRN-02": "10281778ffbe",
+      "TRN-03": "6a553bf68c25",
+      "LOG-01": "8b0374a61151",
+      "LOG-02": "28d3143c8f1b",
+      "GDP-01": "2813e5b998ff",
+      "API-01": "7882eb39e988",
+      "API-02": "dcc64e38612f",
+      "API-03": "06ce8eb18ab5",
+      "API-04": "393ccccc4a74",
+      "AUT-01": "de04bb082cc0",
+      "BKD-01": "f15f7018ecf9",
+      "PLT-01": "14c4434cfcb9",
+      "_scoring": "da9df1df3425"
+    },
+    "report_id": "bd02647e-bbe0-4788-abbf-98dd62c35173",
     "generated_by": "redacted",
-    "period_start": "2026-12-09",
-    "period_end": "2026-12-16",
+    "period_start": "2026-12-16",
+    "period_end": "2026-12-23",
     "report_title": "VMware Avi Security Assessment Report",
     "brand_logo": null,
     "sanitized": true,
@@ -134,14 +180,14 @@
       "Critical": 6,
       "High": 12,
       "Medium": 28,
-      "Low": 27,
+      "Low": 28,
       "Info": 1
     },
     "summary": [
       "Assessed 6 virtual service(s) across 4 tenant(s) and 3 cloud(s); traffic window: Last 7 Days.",
-      "Overall security posture: Medium (62/100) with 6 critical, 12 high, 28 medium and 27 low findings.",
+      "Overall security posture: Medium (62/100) with 6 critical, 12 high, 28 medium and 28 low findings.",
       "PQC readiness: 2 of 5 TLS-terminating VS offer ML-KEM key exchange; 2 reach the CNSA 2.0 ML-KEM-1024 level.",
-      "Largest compliance gaps: NIST SP 800-53 (54.7%), DoD ZT RA 2.0 (55.6%), PCI-DSS 4.0 (58.5%)."
+      "Largest compliance gaps: NIST SP 800-53 (55.2%), DoD ZT RA 2.0 (55.6%), NIST SP 800-207 (58.2%)."
     ],
     "critical_findings": [
       {
@@ -161,7 +207,18 @@
           "HIPAA": "164.312(d) entity authentication",
           "GDPR": "Art. 25, Art. 32",
           "DODZT": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRT-01",
@@ -171,7 +228,7 @@
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
-        "evidence": "cert-01: -6 days (2026-12-11)",
+        "evidence": "cert-01: -6 days (2026-12-18)",
         "remediation": "Renew and replace the certificate; enable automated renewal (ACME / Let's Encrypt or CA integration) under Templates > SSL/TLS Certificate.",
         "frameworks": {
           "PCI": "4.2.1 (valid certificates), ip-public-01",
@@ -180,7 +237,18 @@
           "ZT": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "GDPR": "Art. 32(1)(a)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRT-02",
@@ -201,7 +269,20 @@
           "FIPS3": "SP 800-131A (RSA >= 2048, ECC >= P-256)",
           "FIPS2": "SP 800-131A",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-01",
@@ -224,7 +305,22 @@
           "CNSA1": "TLS 1.2+",
           "CNSA2": "TLS 1.3",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "CNSA1": "Fail",
+          "CNSA2": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "WAF-01",
@@ -243,7 +339,18 @@
           "ZT": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "GDPR": "Art. 32(1)(b)",
           "DODZT": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "WAF-01",
@@ -262,7 +369,18 @@
           "ZT": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "GDPR": "Art. 32(1)(b)",
           "DODZT": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       }
     ],
     "compliance_gaps": [
@@ -303,14 +421,14 @@
         "gap_count": 22
       },
       {
-        "framework": "PCI-DSS 4.0",
-        "alignment_pct": 58.5,
+        "framework": "PCI-DSS 4.0.1",
+        "alignment_pct": 59.5,
         "status": "Gap",
-        "gap_count": 28
+        "gap_count": 26
       },
       {
         "framework": "NIST SP 800-207",
-        "alignment_pct": 59.1,
+        "alignment_pct": 58.2,
         "status": "Gap",
         "gap_count": 23
       },
@@ -318,13 +436,13 @@
         "framework": "DoD ZT RA 2.0",
         "alignment_pct": 55.6,
         "status": "Gap",
-        "gap_count": 32
+        "gap_count": 31
       },
       {
         "framework": "NIST SP 800-53",
-        "alignment_pct": 54.7,
+        "alignment_pct": 55.2,
         "status": "Gap",
-        "gap_count": 32
+        "gap_count": 31
       }
     ],
     "pqc": {
@@ -467,6 +585,8 @@
           "signature_algorithm": "auto",
           "mldsa_signature_algs": [],
           "cert_mldsa_levels": [],
+          "mldsa_usable_levels": [],
+          "classical_fallback": true,
           "level": "Not Ready (no TLS 1.3)",
           "score": 0,
           "fips_conflict": false,
@@ -628,6 +748,8 @@
           "signature_algorithm": "auto",
           "mldsa_signature_algs": [],
           "cert_mldsa_levels": [],
+          "mldsa_usable_levels": [],
+          "classical_fallback": true,
           "level": "PQC Key Exchange at CNSA 2.0 level (ML-KEM-1024)",
           "score": 3,
           "fips_conflict": false,
@@ -866,6 +988,8 @@
           "signature_algorithm": "auto",
           "mldsa_signature_algs": [],
           "cert_mldsa_levels": [],
+          "mldsa_usable_levels": [],
+          "classical_fallback": true,
           "level": "PQC-Capable (TLS 1.3, no ML-KEM configured)",
           "score": 1,
           "fips_conflict": false,
@@ -946,6 +1070,10 @@
           "cert_mldsa_levels": [
             "87"
           ],
+          "mldsa_usable_levels": [
+            "87"
+          ],
+          "classical_fallback": true,
           "level": "CNSA 2.0 Aligned (ML-KEM-1024 + ML-DSA-87)",
           "score": 4,
           "fips_conflict": false,
@@ -1178,6 +1306,8 @@
           "signature_algorithm": "auto",
           "mldsa_signature_algs": [],
           "cert_mldsa_levels": [],
+          "mldsa_usable_levels": [],
+          "classical_fallback": true,
           "level": "PQC-Capable (TLS 1.3, no ML-KEM configured)",
           "score": 1,
           "fips_conflict": false,
@@ -1223,7 +1353,7 @@
         "mldsa_level": null,
         "signature_algorithm": "sha1WithRSAEncryption",
         "weak_signature": true,
-        "not_after": "2026-12-11",
+        "not_after": "2026-12-18",
         "days_to_expiry": -6,
         "expiry_status": "expired",
         "key_strength": "weak",
@@ -1246,7 +1376,7 @@
         "mldsa_level": null,
         "signature_algorithm": "sha256WithRSAEncryption",
         "weak_signature": false,
-        "not_after": "2026-12-28",
+        "not_after": "2027-01-04",
         "days_to_expiry": 11,
         "expiry_status": "warning",
         "key_strength": "ok",
@@ -1269,7 +1399,7 @@
         "mldsa_level": null,
         "signature_algorithm": "sha384WithRSAEncryption",
         "weak_signature": false,
-        "not_after": "2027-01-30",
+        "not_after": "2027-02-06",
         "days_to_expiry": 44,
         "expiry_status": "ok",
         "key_strength": "ok",
@@ -1292,7 +1422,7 @@
         "mldsa_level": null,
         "signature_algorithm": "ecdsa-with-SHA384",
         "weak_signature": false,
-        "not_after": "2027-07-15",
+        "not_after": "2027-07-22",
         "days_to_expiry": 210,
         "expiry_status": "ok",
         "key_strength": "ok",
@@ -1315,7 +1445,7 @@
         "mldsa_level": "87",
         "signature_algorithm": "ML-DSA-87",
         "weak_signature": false,
-        "not_after": "2027-10-12",
+        "not_after": "2027-10-19",
         "days_to_expiry": 299,
         "expiry_status": "ok",
         "key_strength": "ok",
@@ -1338,7 +1468,7 @@
         "mldsa_level": null,
         "signature_algorithm": "ecdsa-with-SHA384",
         "weak_signature": false,
-        "not_after": "2027-10-12",
+        "not_after": "2027-10-19",
         "days_to_expiry": 299,
         "expiry_status": "ok",
         "key_strength": "ok",
@@ -1382,6 +1512,8 @@
       },
       "logging": {
         "full_client_logs": false,
+        "log_throttle": 0,
+        "log_minutes": 0,
         "all_headers": false,
         "analytics_profile": "System-Analytics-Profile",
         "sensitive_field_masking_rules": 0,
@@ -1394,7 +1526,8 @@
         ],
         "unencrypted_pools": [
           "pool-01"
-        ]
+        ],
+        "unverified_pools": []
       },
       "ssl_enabled": false
     },
@@ -1444,6 +1577,8 @@
       },
       "logging": {
         "full_client_logs": false,
+        "log_throttle": 0,
+        "log_minutes": 0,
         "all_headers": false,
         "analytics_profile": "System-Analytics-Profile",
         "sensitive_field_masking_rules": 0,
@@ -1456,7 +1591,8 @@
         ],
         "unencrypted_pools": [
           "pool-02"
-        ]
+        ],
+        "unverified_pools": []
       },
       "ssl_enabled": true
     },
@@ -1472,8 +1608,13 @@
         "enforcement": true,
         "paranoia": "MEDIUM",
         "crs_version": "CRS-2026-2",
-        "crs_age_days": 57,
+        "crs_age_days": 64,
         "crs_total_rules": 233,
+        "fails_open": true,
+        "detection_only_rules": [
+          "932100",
+          "932110"
+        ],
         "rules_disabled": 3,
         "groups_disabled": [],
         "critical_groups_disabled": [],
@@ -1593,6 +1734,8 @@
       },
       "logging": {
         "full_client_logs": true,
+        "log_throttle": 0,
+        "log_minutes": 30,
         "all_headers": false,
         "analytics_profile": "analyticsprofile-01",
         "sensitive_field_masking_rules": 2,
@@ -1603,7 +1746,8 @@
         "pools": [
           "pool-03"
         ],
-        "unencrypted_pools": []
+        "unencrypted_pools": [],
+        "unverified_pools": []
       },
       "ssl_enabled": true
     },
@@ -1685,6 +1829,8 @@
       },
       "logging": {
         "full_client_logs": false,
+        "log_throttle": 0,
+        "log_minutes": 0,
         "all_headers": false,
         "analytics_profile": "System-Analytics-Profile",
         "sensitive_field_masking_rules": 0,
@@ -1695,7 +1841,10 @@
         "pools": [
           "pool-04"
         ],
-        "unencrypted_pools": []
+        "unencrypted_pools": [],
+        "unverified_pools": [
+          "pool-04"
+        ]
       },
       "ssl_enabled": true
     },
@@ -1711,8 +1860,10 @@
         "enforcement": true,
         "paranoia": "HIGH",
         "crs_version": "CRS-2026-2",
-        "crs_age_days": 57,
+        "crs_age_days": 64,
         "crs_total_rules": 233,
+        "fails_open": false,
+        "detection_only_rules": [],
         "rules_disabled": 0,
         "groups_disabled": [],
         "critical_groups_disabled": [],
@@ -1835,6 +1986,8 @@
       },
       "logging": {
         "full_client_logs": true,
+        "log_throttle": 0,
+        "log_minutes": 0,
         "all_headers": false,
         "analytics_profile": "analyticsprofile-01",
         "sensitive_field_masking_rules": 2,
@@ -1845,7 +1998,8 @@
         "pools": [
           "pool-05"
         ],
-        "unencrypted_pools": []
+        "unencrypted_pools": [],
+        "unverified_pools": []
       },
       "ssl_enabled": true
     },
@@ -1861,8 +2015,10 @@
         "enforcement": false,
         "paranoia": "LOW",
         "crs_version": "CRS-2023-1",
-        "crs_age_days": 1401,
+        "crs_age_days": 1408,
         "crs_total_rules": 233,
+        "fails_open": true,
+        "detection_only_rules": [],
         "rules_disabled": 50,
         "groups_disabled": [
           "CRS_942_Application_Attack_SQLI"
@@ -1940,6 +2096,8 @@
       },
       "logging": {
         "full_client_logs": true,
+        "log_throttle": 10,
+        "log_minutes": 0,
         "all_headers": true,
         "analytics_profile": "System-Analytics-Profile",
         "sensitive_field_masking_rules": 0,
@@ -1952,7 +2110,8 @@
         ],
         "unencrypted_pools": [
           "pool-06"
-        ]
+        ],
+        "unverified_pools": []
       },
       "ssl_enabled": true
     }
@@ -1962,6 +2121,8 @@
       "framework": "CNSA 1.0",
       "passed": 21,
       "failed": 9,
+      "failed_partial": 3,
+      "needs_evidence": [],
       "alignment_pct": 70.0,
       "status": "Partial",
       "gaps": [
@@ -2023,6 +2184,8 @@
       "framework": "CNSA 2.0",
       "passed": 26,
       "failed": 14,
+      "failed_partial": 4,
+      "needs_evidence": [],
       "alignment_pct": 65.0,
       "status": "Partial",
       "gaps": [
@@ -2077,7 +2240,7 @@
         },
         {
           "check_id": "PQC-03",
-          "title": "No ML-DSA (post-quantum) certificate",
+          "title": "No usable ML-DSA-87 (CNSA 2.0) certificate",
           "control": "ML-DSA-87 signatures",
           "severity": "Low",
           "vs": [
@@ -2105,6 +2268,8 @@
       "framework": "FIPS 140-3",
       "passed": 29,
       "failed": 16,
+      "failed_partial": 6,
+      "needs_evidence": [],
       "alignment_pct": 64.4,
       "status": "Partial",
       "gaps": [
@@ -2197,6 +2362,8 @@
       "framework": "FIPS 140-2",
       "passed": 25,
       "failed": 15,
+      "failed_partial": 6,
+      "needs_evidence": [],
       "alignment_pct": 62.5,
       "status": "Partial",
       "gaps": [
@@ -2280,6 +2447,8 @@
       "framework": "GDPR",
       "passed": 57,
       "failed": 33,
+      "failed_partial": 8,
+      "needs_evidence": [],
       "alignment_pct": 63.3,
       "status": "Partial",
       "gaps": [
@@ -2411,7 +2580,7 @@
         },
         {
           "check_id": "TRN-02",
-          "title": "HSTS not enabled",
+          "title": "HSTS not enabled or shorter than 365 days",
           "control": "Art. 32(1)(a)",
           "severity": "Medium",
           "vs": [
@@ -2421,7 +2590,7 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Full client logging disabled",
+          "title": "Non-significant logs off (only errors are logged)",
           "control": "Art. 30 / Art. 32(1)(d)",
           "severity": "Medium",
           "vs": [
@@ -2477,6 +2646,8 @@
       "framework": "HIPAA",
       "passed": 63,
       "failed": 42,
+      "failed_partial": 11,
+      "needs_evidence": [],
       "alignment_pct": 60.0,
       "status": "Partial",
       "gaps": [
@@ -2629,7 +2800,7 @@
         },
         {
           "check_id": "TRN-02",
-          "title": "HSTS not enabled",
+          "title": "HSTS not enabled or shorter than 365 days",
           "control": "164.312(e)(1)",
           "severity": "Medium",
           "vs": [
@@ -2639,7 +2810,7 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Full client logging disabled",
+          "title": "Non-significant logs off (only errors are logged)",
           "control": "164.312(b) audit controls",
           "severity": "Medium",
           "vs": [
@@ -2660,7 +2831,7 @@
         },
         {
           "check_id": "BKD-01",
-          "title": "Unencrypted traffic from Service Engine to backend pool",
+          "title": "Backend traffic is not encrypted, or the server is not verified",
           "control": "164.312(e)(1) (PHI in transit)",
           "severity": "Medium",
           "vs": [
@@ -2704,10 +2875,33 @@
       "reference": []
     },
     "PCI": {
-      "framework": "PCI-DSS 4.0",
-      "passed": 76,
-      "failed": 54,
-      "alignment_pct": 58.5,
+      "framework": "PCI-DSS 4.0.1",
+      "passed": 75,
+      "failed": 51,
+      "failed_partial": 12,
+      "needs_evidence": [
+        {
+          "check_id": "PQC-01",
+          "title": "No post-quantum (ML-KEM) key exchange configured",
+          "control": "12.3.3 (cipher suite inventory and review)",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-06"
+          ],
+          "evidence_needed": "12.3.3 asks for a cipher inventory and a plan for weakened cryptography, not for ML-KEM itself. Show the documented review."
+        },
+        {
+          "check_id": "WAF-02",
+          "title": "WAF in detection-only mode",
+          "control": "6.4.2 (automated attack detection for public web apps)",
+          "vs": [
+            "vs-06"
+          ],
+          "evidence_needed": "6.4.2 allows detection mode when every alert is investigated immediately. Show the alerting and investigation process, or switch the WAF to enforcement."
+        }
+      ],
+      "alignment_pct": 59.5,
       "status": "Gap",
       "gaps": [
         {
@@ -2810,15 +3004,6 @@
           ]
         },
         {
-          "check_id": "WAF-02",
-          "title": "WAF in detection-only mode",
-          "control": "6.4.2 (automated attack detection for public web apps)",
-          "severity": "High",
-          "vs": [
-            "vs-06"
-          ]
-        },
-        {
           "check_id": "WAF-03",
           "title": "Critical CRS rule groups disabled or low coverage",
           "control": "6.4.2 (automated attack detection for public web apps)",
@@ -2831,17 +3016,6 @@
           "check_id": "CRY-05",
           "title": "Non-FIPS-approved cipher suites enabled",
           "control": "4.2.1 (strong cryptography)",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "PQC-01",
-          "title": "No post-quantum (ML-KEM) key exchange configured",
-          "control": "12.3.3 (cipher suite inventory and review)",
           "severity": "Medium",
           "vs": [
             "vs-02",
@@ -2882,7 +3056,7 @@
         },
         {
           "check_id": "TRN-02",
-          "title": "HSTS not enabled",
+          "title": "HSTS not enabled or shorter than 365 days",
           "control": "4.2.1",
           "severity": "Medium",
           "vs": [
@@ -2892,7 +3066,7 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Full client logging disabled",
+          "title": "Non-significant logs off (only errors are logged)",
           "control": "10.2.1, 10.5.1 (12-month retention)",
           "severity": "Medium",
           "vs": [
@@ -2913,11 +3087,12 @@
         },
         {
           "check_id": "BKD-01",
-          "title": "Unencrypted traffic from Service Engine to backend pool",
+          "title": "Backend traffic is not encrypted, or the server is not verified",
           "control": "4.2.1 (where in scope)",
           "severity": "Medium",
           "vs": [
             "vs-02",
+            "vs-04",
             "vs-06"
           ]
         },
@@ -2995,9 +3170,11 @@
     },
     "ZT": {
       "framework": "NIST SP 800-207",
-      "passed": 65,
-      "failed": 45,
-      "alignment_pct": 59.1,
+      "passed": 64,
+      "failed": 46,
+      "failed_partial": 9,
+      "needs_evidence": [],
+      "alignment_pct": 58.2,
       "status": "Gap",
       "gaps": [
         {
@@ -3160,7 +3337,7 @@
         },
         {
           "check_id": "TRN-02",
-          "title": "HSTS not enabled",
+          "title": "HSTS not enabled or shorter than 365 days",
           "control": "Tenet 2: All communication is secured regardless of network location",
           "severity": "Medium",
           "vs": [
@@ -3170,7 +3347,7 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Full client logging disabled",
+          "title": "Non-significant logs off (only errors are logged)",
           "control": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "severity": "Medium",
           "vs": [
@@ -3191,11 +3368,12 @@
         },
         {
           "check_id": "BKD-01",
-          "title": "Unencrypted traffic from Service Engine to backend pool",
+          "title": "Backend traffic is not encrypted, or the server is not verified",
           "control": "Tenet 2: All communication is secured regardless of network location",
           "severity": "Medium",
           "vs": [
             "vs-02",
+            "vs-04",
             "vs-06"
           ]
         },
@@ -3265,8 +3443,10 @@
     },
     "DODZT": {
       "framework": "DoD ZT RA 2.0",
-      "passed": 84,
-      "failed": 67,
+      "passed": 80,
+      "failed": 64,
+      "failed_partial": 13,
+      "needs_evidence": [],
       "alignment_pct": 55.6,
       "status": "Gap",
       "gaps": [
@@ -3441,7 +3621,7 @@
         },
         {
           "check_id": "TRN-02",
-          "title": "HSTS not enabled",
+          "title": "HSTS not enabled or shorter than 365 days",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Medium",
           "vs": [
@@ -3451,7 +3631,7 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Full client logging disabled",
+          "title": "Non-significant logs off (only errors are logged)",
           "control": "7.1.2 Log Parsing (Target, Visibility & Analytics pillar)",
           "severity": "Medium",
           "vs": [
@@ -3472,11 +3652,12 @@
         },
         {
           "check_id": "BKD-01",
-          "title": "Unencrypted traffic from Service Engine to backend pool",
+          "title": "Backend traffic is not encrypted, or the server is not verified",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Medium",
           "vs": [
             "vs-02",
+            "vs-04",
             "vs-06"
           ]
         },
@@ -3505,18 +3686,6 @@
           "severity": "Low",
           "vs": [
             "vs-02",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "PQC-03",
-          "title": "No ML-DSA (post-quantum) certificate",
-          "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
-          "severity": "Low",
-          "vs": [
-            "vs-02",
-            "vs-03",
-            "vs-04",
             "vs-06"
           ]
         },
@@ -3637,9 +3806,11 @@
     },
     "N53": {
       "framework": "NIST SP 800-53",
-      "passed": 82,
-      "failed": 68,
-      "alignment_pct": 54.7,
+      "passed": 80,
+      "failed": 65,
+      "failed_partial": 13,
+      "needs_evidence": [],
+      "alignment_pct": 55.2,
       "status": "Gap",
       "gaps": [
         {
@@ -3823,7 +3994,7 @@
         },
         {
           "check_id": "TRN-02",
-          "title": "HSTS not enabled",
+          "title": "HSTS not enabled or shorter than 365 days",
           "control": "SC-8",
           "severity": "Medium",
           "vs": [
@@ -3833,7 +4004,7 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Full client logging disabled",
+          "title": "Non-significant logs off (only errors are logged)",
           "control": "AU-2, AU-11, AU-12",
           "severity": "Medium",
           "vs": [
@@ -3854,11 +4025,12 @@
         },
         {
           "check_id": "BKD-01",
-          "title": "Unencrypted traffic from Service Engine to backend pool",
+          "title": "Backend traffic is not encrypted, or the server is not verified",
           "control": "SC-8",
           "severity": "Medium",
           "vs": [
             "vs-02",
+            "vs-04",
             "vs-06"
           ]
         },
@@ -3868,18 +4040,6 @@
           "control": "SI-10, SC-7, SI-4",
           "severity": "Medium",
           "vs": [
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "PQC-03",
-          "title": "No ML-DSA (post-quantum) certificate",
-          "control": "SC-17 (PKI certificates)",
-          "severity": "Low",
-          "vs": [
-            "vs-02",
-            "vs-03",
-            "vs-04",
             "vs-06"
           ]
         },
@@ -3998,13 +4158,13 @@
         }
       },
       "vs-04": {
-        "score": 64,
+        "score": 63,
         "level": "Medium",
         "counts": {
           "Critical": 1,
           "High": 1,
           "Medium": 6,
-          "Low": 5
+          "Low": 6
         }
       },
       "vs-05": {
@@ -4046,7 +4206,18 @@
           "HIPAA": "164.312(d) entity authentication",
           "GDPR": "Art. 25, Art. 32",
           "DODZT": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRT-01",
@@ -4056,7 +4227,7 @@
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
-        "evidence": "cert-01: -6 days (2026-12-11)",
+        "evidence": "cert-01: -6 days (2026-12-18)",
         "remediation": "Renew and replace the certificate; enable automated renewal (ACME / Let's Encrypt or CA integration) under Templates > SSL/TLS Certificate.",
         "frameworks": {
           "PCI": "4.2.1 (valid certificates), ip-public-01",
@@ -4065,7 +4236,18 @@
           "ZT": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "GDPR": "Art. 32(1)(a)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRT-02",
@@ -4086,7 +4268,20 @@
           "FIPS3": "SP 800-131A (RSA >= 2048, ECC >= P-256)",
           "FIPS2": "SP 800-131A",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-01",
@@ -4109,7 +4304,22 @@
           "CNSA1": "TLS 1.2+",
           "CNSA2": "TLS 1.3",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "CNSA1": "Fail",
+          "CNSA2": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "WAF-01",
@@ -4128,7 +4338,18 @@
           "ZT": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "GDPR": "Art. 32(1)(b)",
           "DODZT": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "WAF-01",
@@ -4147,7 +4368,18 @@
           "ZT": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "GDPR": "Art. 32(1)(b)",
           "DODZT": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Critical",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "API-01",
@@ -4166,7 +4398,18 @@
           "HIPAA": "164.312(d) entity authentication",
           "GDPR": "Art. 25, Art. 32",
           "DODZT": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "API-01",
@@ -4185,7 +4428,18 @@
           "HIPAA": "164.312(d) entity authentication",
           "GDPR": "Art. 25, Art. 32",
           "DODZT": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "API-01",
@@ -4204,7 +4458,18 @@
           "HIPAA": "164.312(d) entity authentication",
           "GDPR": "Art. 25, Art. 32",
           "DODZT": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "API-02",
@@ -4223,7 +4488,18 @@
           "HIPAA": "164.312(d) entity authentication",
           "GDPR": "Art. 25, Art. 32",
           "DODZT": "3.1.1 Application/Code Identification (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "PCI": "Partial",
+          "N53": "Partial",
+          "ZT": "Partial",
+          "HIPAA": "Partial",
+          "GDPR": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "API-02",
@@ -4242,7 +4518,18 @@
           "HIPAA": "164.312(d) entity authentication",
           "GDPR": "Art. 25, Art. 32",
           "DODZT": "3.1.1 Application/Code Identification (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "PCI": "Partial",
+          "N53": "Partial",
+          "ZT": "Partial",
+          "HIPAA": "Partial",
+          "GDPR": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "CRT-03",
@@ -4262,7 +4549,19 @@
           "GDPR": "Art. 32(1)(a)",
           "FIPS3": "SP 800-131A (SHA-1 signatures disallowed)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "FIPS3": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-04",
@@ -4285,7 +4584,22 @@
           "CNSA1": "TLS 1.2+",
           "CNSA2": "TLS 1.3",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "PCI": "Partial",
+          "HIPAA": "Partial",
+          "GDPR": "Partial",
+          "FIPS3": "Partial",
+          "FIPS2": "Partial",
+          "N53": "Partial",
+          "ZT": "Partial",
+          "CNSA1": "Partial",
+          "CNSA2": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-08",
@@ -4308,7 +4622,22 @@
           "CNSA1": "TLS 1.2+",
           "CNSA2": "TLS 1.3",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar); 7.1.3 Log Analysis (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "CNSA1": "Fail",
+          "CNSA2": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "TRN-01",
@@ -4327,7 +4656,18 @@
           "N53": "SC-8",
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "TRN-01",
@@ -4346,7 +4686,18 @@
           "N53": "SC-8",
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "WAF-02",
@@ -4365,7 +4716,18 @@
           "ZT": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "GDPR": "Art. 32(1)(b)",
           "DODZT": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "PCI": "Needs evidence",
+          "HIPAA": "Partial",
+          "N53": "Partial",
+          "ZT": "Partial",
+          "GDPR": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "WAF-03",
@@ -4384,43 +4746,74 @@
           "ZT": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "GDPR": "Art. 32(1)(b)",
           "DODZT": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "High",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "PCI": "Partial",
+          "HIPAA": "Partial",
+          "N53": "Partial",
+          "ZT": "Partial",
+          "GDPR": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "BKD-01",
-        "title": "Unencrypted traffic from Service Engine to backend pool",
+        "title": "Backend traffic is not encrypted, or the server is not verified",
         "category": "backend",
         "severity": "Medium",
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
-        "evidence": "Unencrypted pools: pool-02",
-        "remediation": "Attach an SSL profile to the pool (pool.ssl_profile_ref) so traffic is re-encrypted to the servers.",
+        "evidence": "Unencrypted pools: pool-02; encrypted without a server certificate check: none",
+        "remediation": "Attach an SSL profile to the pool (pool.ssl_profile_ref) so traffic is re-encrypted, and a PKI profile (pool.pki_profile_ref) so the Service Engine checks the server certificate.",
         "frameworks": {
           "HIPAA": "164.312(e)(1) (PHI in transit)",
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "N53": "SC-8",
           "PCI": "4.2.1 (where in scope)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "HIPAA": "Fail",
+          "ZT": "Fail",
+          "N53": "Fail",
+          "PCI": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "BKD-01",
-        "title": "Unencrypted traffic from Service Engine to backend pool",
+        "title": "Backend traffic is not encrypted, or the server is not verified",
         "category": "backend",
         "severity": "Medium",
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
-        "evidence": "Unencrypted pools: pool-06",
-        "remediation": "Attach an SSL profile to the pool (pool.ssl_profile_ref) so traffic is re-encrypted to the servers.",
+        "evidence": "Unencrypted pools: pool-06; encrypted without a server certificate check: none",
+        "remediation": "Attach an SSL profile to the pool (pool.ssl_profile_ref) so traffic is re-encrypted, and a PKI profile (pool.pki_profile_ref) so the Service Engine checks the server certificate.",
         "frameworks": {
           "HIPAA": "164.312(e)(1) (PHI in transit)",
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "N53": "SC-8",
           "PCI": "4.2.1 (where in scope)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "HIPAA": "Fail",
+          "ZT": "Fail",
+          "N53": "Fail",
+          "PCI": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "BOT-01",
@@ -4437,7 +4830,16 @@
           "N53": "SI-4, SC-5",
           "ZT": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "DODZT": "7.5.1 Cyber Threat Intelligence Program Pt1 (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "BOT-01",
@@ -4454,7 +4856,16 @@
           "N53": "SI-4, SC-5",
           "ZT": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "DODZT": "7.5.1 Cyber Threat Intelligence Program Pt1 (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "BOT-01",
@@ -4471,7 +4882,16 @@
           "N53": "SI-4, SC-5",
           "ZT": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "DODZT": "7.5.1 Cyber Threat Intelligence Program Pt1 (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "BOT-01",
@@ -4488,7 +4908,16 @@
           "N53": "SI-4, SC-5",
           "ZT": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "DODZT": "7.5.1 Cyber Threat Intelligence Program Pt1 (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "PCI": "Partial",
+          "N53": "Partial",
+          "ZT": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "CRT-01",
@@ -4498,7 +4927,7 @@
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
-        "evidence": "cert-06: 11 days (2026-12-28)",
+        "evidence": "cert-06: 11 days (2027-01-04)",
         "remediation": "Renew and replace the certificate; enable automated renewal (ACME / Let's Encrypt or CA integration) under Templates > SSL/TLS Certificate.",
         "frameworks": {
           "PCI": "4.2.1 (valid certificates), ip-public-01",
@@ -4507,7 +4936,18 @@
           "ZT": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "GDPR": "Art. 32(1)(a)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "PCI": "Partial",
+          "HIPAA": "Partial",
+          "N53": "Partial",
+          "ZT": "Partial",
+          "GDPR": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "CRT-04",
@@ -4526,7 +4966,18 @@
           "ZT": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "GDPR": "Art. 32(1)(a)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar); 1.9.1 Enterprise PKI/IDP Pt1 (Target, User pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-02",
@@ -4545,7 +4996,18 @@
           "N53": "SC-13",
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "CNSA2": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-04",
@@ -4568,7 +5030,22 @@
           "CNSA1": "TLS 1.2+",
           "CNSA2": "TLS 1.3",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "PCI": "Partial",
+          "HIPAA": "Partial",
+          "GDPR": "Partial",
+          "FIPS3": "Partial",
+          "FIPS2": "Partial",
+          "N53": "Partial",
+          "ZT": "Partial",
+          "CNSA1": "Partial",
+          "CNSA2": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-04",
@@ -4591,7 +5068,22 @@
           "CNSA1": "TLS 1.2+",
           "CNSA2": "TLS 1.3",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "PCI": "Partial",
+          "HIPAA": "Partial",
+          "GDPR": "Partial",
+          "FIPS3": "Partial",
+          "FIPS2": "Partial",
+          "N53": "Partial",
+          "ZT": "Partial",
+          "CNSA1": "Partial",
+          "CNSA2": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-05",
@@ -4610,7 +5102,18 @@
           "PCI": "4.2.1 (strong cryptography)",
           "HIPAA": "164.312(e)(2)(ii)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "FIPS3": "Partial",
+          "FIPS2": "Partial",
+          "N53": "Partial",
+          "PCI": "Partial",
+          "HIPAA": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-05",
@@ -4629,7 +5132,18 @@
           "PCI": "4.2.1 (strong cryptography)",
           "HIPAA": "164.312(e)(2)(ii)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "FIPS3": "Partial",
+          "FIPS2": "Partial",
+          "N53": "Partial",
+          "PCI": "Partial",
+          "HIPAA": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-05",
@@ -4648,7 +5162,18 @@
           "PCI": "4.2.1 (strong cryptography)",
           "HIPAA": "164.312(e)(2)(ii)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "FIPS3": "Partial",
+          "FIPS2": "Partial",
+          "N53": "Partial",
+          "PCI": "Partial",
+          "HIPAA": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "DOS-01",
@@ -4659,12 +5184,20 @@
         "vs": "vs-02",
         "tenant": "admin",
         "evidence": "Rate limiters: none; NSP: none",
-        "remediation": "Configure rate limits in the application profile DoS/RL settings or an HTTP security policy rate-limit rule, and a network security policy for L3/L4 controls.",
+        "remediation": "Configure rate limits in the application profile DoS/RL settings or an HTTP security policy rate-limit rule, or a rate-limit rule in a network security policy. Allow and deny rules alone do not count.",
         "frameworks": {
           "N53": "SC-5 (denial-of-service protection)",
           "PCI": "6.4.2",
           "HIPAA": "164.308(a)(7) (availability)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "N53": "Fail",
+          "PCI": "Fail",
+          "HIPAA": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "DOS-01",
@@ -4675,12 +5208,20 @@
         "vs": "vs-06",
         "tenant": "tenant-03",
         "evidence": "Rate limiters: none; NSP: none",
-        "remediation": "Configure rate limits in the application profile DoS/RL settings or an HTTP security policy rate-limit rule, and a network security policy for L3/L4 controls.",
+        "remediation": "Configure rate limits in the application profile DoS/RL settings or an HTTP security policy rate-limit rule, or a rate-limit rule in a network security policy. Allow and deny rules alone do not count.",
         "frameworks": {
           "N53": "SC-5 (denial-of-service protection)",
           "PCI": "6.4.2",
           "HIPAA": "164.308(a)(7) (availability)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "N53": "Fail",
+          "PCI": "Fail",
+          "HIPAA": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "GDP-01",
@@ -4697,18 +5238,27 @@
           "HIPAA": "164.502(b) minimum necessary",
           "PCI": "3.3 / 3.5 (no SAD/PAN in logs)",
           "DODZT": "4.6.1 Implement Enforcement Points (Target, Data pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "GDPR": "Fail",
+          "HIPAA": "Fail",
+          "PCI": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "LOG-01",
-        "title": "Full client logging disabled",
+        "title": "Non-significant logs off (only errors are logged)",
         "category": "logging",
         "severity": "Medium",
         "status": "FAIL",
         "vs": "vs-04",
         "tenant": "tenant-01",
-        "evidence": "Full client logs: False",
-        "remediation": "Enable full client logs (VS > Analytics > Log all headers / Non-significant logs) or targeted log filters for regulated applications.",
+        "evidence": "Non-significant logs: off",
+        "remediation": "Turn on Non-significant logs on the Analytics tab of regulated virtual services (API: analytics_policy.full_client_logs.enabled). Set its duration to 0 to keep it on and its throttle to 0 to log every request. Full logging uses more Service Engine and Controller storage, so plan retention first.",
         "frameworks": {
           "PCI": "10.2.1, 10.5.1 (12-month retention)",
           "HIPAA": "164.312(b) audit controls",
@@ -4716,18 +5266,29 @@
           "N53": "AU-2, AU-11, AU-12",
           "ZT": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "DODZT": "7.1.2 Log Parsing (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "LOG-01",
-        "title": "Full client logging disabled",
+        "title": "Non-significant logs off (only errors are logged)",
         "category": "logging",
         "severity": "Medium",
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
-        "evidence": "Full client logs: False",
-        "remediation": "Enable full client logs (VS > Analytics > Log all headers / Non-significant logs) or targeted log filters for regulated applications.",
+        "evidence": "Non-significant logs: off",
+        "remediation": "Turn on Non-significant logs on the Analytics tab of regulated virtual services (API: analytics_policy.full_client_logs.enabled). Set its duration to 0 to keep it on and its throttle to 0 to log every request. Full logging uses more Service Engine and Controller storage, so plan retention first.",
         "frameworks": {
           "PCI": "10.2.1, 10.5.1 (12-month retention)",
           "HIPAA": "164.312(b) audit controls",
@@ -4735,7 +5296,18 @@
           "N53": "AU-2, AU-11, AU-12",
           "ZT": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "DODZT": "7.1.2 Log Parsing (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "LOG-02",
@@ -4754,7 +5326,18 @@
           "N53": "AU-2, AU-11, AU-12",
           "ZT": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "DODZT": "7.2.1 Threat Alerting Pt1 (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "LOG-02",
@@ -4773,7 +5356,18 @@
           "N53": "AU-2, AU-11, AU-12",
           "ZT": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "DODZT": "7.2.1 Threat Alerting Pt1 (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "LOG-02",
@@ -4792,7 +5386,18 @@
           "N53": "AU-2, AU-11, AU-12",
           "ZT": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "DODZT": "7.2.1 Threat Alerting Pt1 (Target, Visibility & Analytics pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PQC-01",
@@ -4810,7 +5415,17 @@
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "PCI": "12.3.3 (cipher suite inventory and review)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "CNSA2": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "PCI": "Needs evidence",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PQC-01",
@@ -4828,7 +5443,17 @@
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "PCI": "12.3.3 (cipher suite inventory and review)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "CNSA2": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "PCI": "Needs evidence",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PQC-01",
@@ -4846,17 +5471,27 @@
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "PCI": "12.3.3 (cipher suite inventory and review)",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "CNSA2": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "PCI": "Needs evidence",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "TRN-02",
-        "title": "HSTS not enabled",
+        "title": "HSTS not enabled or shorter than 365 days",
         "category": "transport",
         "severity": "Medium",
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
-        "evidence": "HSTS: False (max-age None days)",
+        "evidence": "HSTS: off",
         "remediation": "Enable HSTS in the HTTP application profile (hsts_enabled, max-age >= 365 days, include subdomains).",
         "frameworks": {
           "PCI": "4.2.1",
@@ -4865,17 +5500,28 @@
           "N53": "SC-8",
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "TRN-02",
-        "title": "HSTS not enabled",
+        "title": "HSTS not enabled or shorter than 365 days",
         "category": "transport",
         "severity": "Medium",
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
-        "evidence": "HSTS: False (max-age None days)",
+        "evidence": "HSTS: off",
         "remediation": "Enable HSTS in the HTTP application profile (hsts_enabled, max-age >= 365 days, include subdomains).",
         "frameworks": {
           "PCI": "4.2.1",
@@ -4884,7 +5530,18 @@
           "N53": "SC-8",
           "ZT": "Tenet 2: All communication is secured regardless of network location",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "GDPR": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "WAF-04",
@@ -4894,8 +5551,8 @@
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
-        "evidence": "CRS-2023-1 (~1401 days old)",
-        "remediation": "Update to the latest CRS (Templates > WAF > CRS, or enable Cloud Services auto-updates) and set enable_auto_rule_updates.",
+        "evidence": "CRS-2023-1 (~1408 days old)",
+        "remediation": "Update to the latest CRS (Templates > WAF > CRS), or turn on Enable CRS auto-update in the WAF policy (wafpolicy.auto_update_crs), which needs Cloud Services.",
         "frameworks": {
           "PCI": "6.4.2 (automated attack detection for public web apps)",
           "HIPAA": "164.308(a)(1)(ii)(B)",
@@ -4903,7 +5560,18 @@
           "ZT": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "GDPR": "Art. 32(1)(b)",
           "DODZT": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Medium",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "PCI": "Fail",
+          "HIPAA": "Fail",
+          "N53": "Fail",
+          "ZT": "Fail",
+          "GDPR": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "API-03",
@@ -4919,7 +5587,15 @@
           "N53": "CM-7, CM-8",
           "PCI": "6.3.2",
           "DODZT": "3.1.1 Application/Code Identification (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "N53": "Fail",
+          "PCI": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "API-04",
@@ -4935,7 +5611,15 @@
           "N53": "CM-8",
           "PCI": "6.3.2",
           "DODZT": "3.1.1 Application/Code Identification (Target, Application & Workload pillar); 3.4.7 REST API Micro-Segments (Advanced, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "N53": "Fail",
+          "PCI": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "API-04",
@@ -4951,7 +5635,15 @@
           "N53": "CM-8",
           "PCI": "6.3.2",
           "DODZT": "3.1.1 Application/Code Identification (Target, Application & Workload pillar); 3.4.7 REST API Micro-Segments (Advanced, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "N53": "Fail",
+          "PCI": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "API-04",
@@ -4967,7 +5659,15 @@
           "N53": "CM-8",
           "PCI": "6.3.2",
           "DODZT": "3.1.1 Application/Code Identification (Target, Application & Workload pillar); 3.4.7 REST API Micro-Segments (Advanced, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "N53": "Fail",
+          "PCI": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "AUT-01",
@@ -4984,7 +5684,16 @@
           "N53": "IA-2, AC-3",
           "HIPAA": "164.312(d)",
           "DODZT": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 1.8.1 Single Authentication (Target, User pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "ZT": "Fail",
+          "N53": "Fail",
+          "HIPAA": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "AUT-01",
@@ -5001,7 +5710,16 @@
           "N53": "IA-2, AC-3",
           "HIPAA": "164.312(d)",
           "DODZT": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 1.8.1 Single Authentication (Target, User pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "ZT": "Fail",
+          "N53": "Fail",
+          "HIPAA": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "AUT-01",
@@ -5018,7 +5736,16 @@
           "N53": "IA-2, AC-3",
           "HIPAA": "164.312(d)",
           "DODZT": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 1.8.1 Single Authentication (Target, User pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "ZT": "Fail",
+          "N53": "Fail",
+          "HIPAA": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "AUT-01",
@@ -5035,7 +5762,42 @@
           "N53": "IA-2, AC-3",
           "HIPAA": "164.312(d)",
           "DODZT": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 1.8.1 Single Authentication (Target, User pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "ZT": "Fail",
+          "N53": "Fail",
+          "HIPAA": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
+      },
+      {
+        "check_id": "BKD-01",
+        "title": "Backend traffic is not encrypted, or the server is not verified",
+        "category": "backend",
+        "severity": "Low",
+        "status": "FAIL",
+        "vs": "vs-04",
+        "tenant": "tenant-01",
+        "evidence": "Unencrypted pools: none; encrypted without a server certificate check: pool-04",
+        "remediation": "Attach an SSL profile to the pool (pool.ssl_profile_ref) so traffic is re-encrypted, and a PKI profile (pool.pki_profile_ref) so the Service Engine checks the server certificate.",
+        "frameworks": {
+          "ZT": "Tenet 2: All communication is secured regardless of network location",
+          "N53": "SC-8",
+          "PCI": "4.2.1 (where in scope)",
+          "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "ZT": "Fail",
+          "N53": "Fail",
+          "PCI": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRT-05",
@@ -5050,7 +5812,14 @@
         "frameworks": {
           "CNSA1": "RSA 3072+ or ECDSA P-384",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "CNSA1": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRT-05",
@@ -5065,7 +5834,14 @@
         "frameworks": {
           "CNSA1": "RSA 3072+ or ECDSA P-384",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "CNSA1": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-06",
@@ -5080,7 +5856,14 @@
         "frameworks": {
           "CNSA1": "AES-256, SHA-384, ECDH/ECDSA P-384, RSA 3072",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "CNSA1": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-06",
@@ -5095,7 +5878,14 @@
         "frameworks": {
           "CNSA1": "AES-256, SHA-384, ECDH/ECDSA P-384, RSA 3072",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "CNSA1": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-07",
@@ -5110,7 +5900,14 @@
         "frameworks": {
           "N53": "SC-23 (session authenticity)",
           "PCI": "6.2.4"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "N53": "Fail",
+          "PCI": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "CRY-07",
@@ -5125,7 +5922,14 @@
         "frameworks": {
           "N53": "SC-23 (session authenticity)",
           "PCI": "6.2.4"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Ineffective",
+        "framework_results": {
+          "N53": "Fail",
+          "PCI": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PLT-01",
@@ -5142,7 +5946,16 @@
           "FIPS2": "FIPS-validated module operation",
           "N53": "SC-13",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "N53": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PLT-01",
@@ -5159,7 +5972,16 @@
           "FIPS2": "FIPS-validated module operation",
           "N53": "SC-13",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "N53": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PLT-01",
@@ -5176,7 +5998,16 @@
           "FIPS2": "FIPS-validated module operation",
           "N53": "SC-13",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "N53": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PLT-01",
@@ -5193,7 +6024,16 @@
           "FIPS2": "FIPS-validated module operation",
           "N53": "SC-13",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "N53": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PLT-01",
@@ -5210,71 +6050,96 @@
           "FIPS2": "FIPS-validated module operation",
           "N53": "SC-13",
           "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "FIPS3": "Fail",
+          "FIPS2": "Fail",
+          "N53": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PQC-03",
-        "title": "No ML-DSA (post-quantum) certificate",
+        "title": "No usable ML-DSA-87 (CNSA 2.0) certificate",
         "category": "pqc",
         "severity": "Low",
         "status": "FAIL",
         "vs": "vs-03",
         "tenant": "tenant-01",
         "evidence": "ML-DSA certificates: none",
-        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87) and attach it alongside the ECDSA/RSA certificate for classical fallback; add MLDSA87 to the profile Signature Algorithm.",
+        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87), attach it alongside the ECDSA/RSA certificate, and list MLDSA87 before the classical algorithm in the profile Signature Algorithm (for example MLDSA87:ECDSA+SHA384). Client support as of December 2026: macOS and Safari cannot trust ML-DSA certificates, Windows 11 needs current updates and your own root, and public CAs do not issue them. Until your clients support ML-DSA, keep an ECDSA or RSA certificate attached and protect traffic with hybrid key exchange (X25519MLKEM768). Hybrid key exchange protects confidentiality; it does not replace the certificate.",
         "frameworks": {
-          "CNSA2": "ML-DSA-87 signatures",
-          "N53": "SC-17 (PKI certificates)",
-          "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+          "CNSA2": "ML-DSA-87 signatures"
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "CNSA2": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PQC-03",
-        "title": "No ML-DSA (post-quantum) certificate",
+        "title": "No usable ML-DSA-87 (CNSA 2.0) certificate",
         "category": "pqc",
         "severity": "Low",
         "status": "FAIL",
         "vs": "vs-04",
         "tenant": "tenant-01",
         "evidence": "ML-DSA certificates: none",
-        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87) and attach it alongside the ECDSA/RSA certificate for classical fallback; add MLDSA87 to the profile Signature Algorithm.",
+        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87), attach it alongside the ECDSA/RSA certificate, and list MLDSA87 before the classical algorithm in the profile Signature Algorithm (for example MLDSA87:ECDSA+SHA384). Client support as of December 2026: macOS and Safari cannot trust ML-DSA certificates, Windows 11 needs current updates and your own root, and public CAs do not issue them. Until your clients support ML-DSA, keep an ECDSA or RSA certificate attached and protect traffic with hybrid key exchange (X25519MLKEM768). Hybrid key exchange protects confidentiality; it does not replace the certificate.",
         "frameworks": {
-          "CNSA2": "ML-DSA-87 signatures",
-          "N53": "SC-17 (PKI certificates)",
-          "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+          "CNSA2": "ML-DSA-87 signatures"
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "CNSA2": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PQC-03",
-        "title": "No ML-DSA (post-quantum) certificate",
+        "title": "No usable ML-DSA-87 (CNSA 2.0) certificate",
         "category": "pqc",
         "severity": "Low",
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
         "evidence": "ML-DSA certificates: none",
-        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87) and attach it alongside the ECDSA/RSA certificate for classical fallback; add MLDSA87 to the profile Signature Algorithm.",
+        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87), attach it alongside the ECDSA/RSA certificate, and list MLDSA87 before the classical algorithm in the profile Signature Algorithm (for example MLDSA87:ECDSA+SHA384). Client support as of December 2026: macOS and Safari cannot trust ML-DSA certificates, Windows 11 needs current updates and your own root, and public CAs do not issue them. Until your clients support ML-DSA, keep an ECDSA or RSA certificate attached and protect traffic with hybrid key exchange (X25519MLKEM768). Hybrid key exchange protects confidentiality; it does not replace the certificate.",
         "frameworks": {
-          "CNSA2": "ML-DSA-87 signatures",
-          "N53": "SC-17 (PKI certificates)",
-          "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+          "CNSA2": "ML-DSA-87 signatures"
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "CNSA2": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PQC-03",
-        "title": "No ML-DSA (post-quantum) certificate",
+        "title": "No usable ML-DSA-87 (CNSA 2.0) certificate",
         "category": "pqc",
         "severity": "Low",
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
         "evidence": "ML-DSA certificates: none",
-        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87) and attach it alongside the ECDSA/RSA certificate for classical fallback; add MLDSA87 to the profile Signature Algorithm.",
+        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87), attach it alongside the ECDSA/RSA certificate, and list MLDSA87 before the classical algorithm in the profile Signature Algorithm (for example MLDSA87:ECDSA+SHA384). Client support as of December 2026: macOS and Safari cannot trust ML-DSA certificates, Windows 11 needs current updates and your own root, and public CAs do not issue them. Until your clients support ML-DSA, keep an ECDSA or RSA certificate attached and protect traffic with hybrid key exchange (X25519MLKEM768). Hybrid key exchange protects confidentiality; it does not replace the certificate.",
         "frameworks": {
-          "CNSA2": "ML-DSA-87 signatures",
-          "N53": "SC-17 (PKI certificates)",
-          "DODZT": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)"
-        }
+          "CNSA2": "ML-DSA-87 signatures"
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "CNSA2": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "TRN-03",
@@ -5290,7 +6155,15 @@
           "PCI": "6.2.4",
           "N53": "SC-23",
           "GDPR": "Art. 32"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "GDPR": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "TRN-03",
@@ -5306,7 +6179,15 @@
           "PCI": "6.2.4",
           "N53": "SC-23",
           "GDPR": "Art. 32"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "PCI": "Fail",
+          "N53": "Fail",
+          "GDPR": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "WAF-05",
@@ -5322,7 +6203,15 @@
           "N53": "SI-10",
           "PCI": "6.4.2",
           "DODZT": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "N53": "Partial",
+          "PCI": "Partial",
+          "DODZT": "Partial"
+        },
+        "decision": null
       },
       {
         "check_id": "WAF-06",
@@ -5338,7 +6227,15 @@
           "N53": "SI-10, CM-7",
           "ZT": "Tenet 4: Access to resources is determined by dynamic policy",
           "DODZT": "3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)"
-        }
+        },
+        "residual_risk": "Low",
+        "control_effectiveness": "Not implemented",
+        "framework_results": {
+          "N53": "Fail",
+          "ZT": "Fail",
+          "DODZT": "Fail"
+        },
+        "decision": null
       },
       {
         "check_id": "PQC-04",
@@ -5352,7 +6249,13 @@
         "remediation": "Use logs (filter by key exchange / cipher) to find clients without ML-KEM support and plan upgrades.",
         "frameworks": {
           "CNSA2": "Transition monitoring"
-        }
+        },
+        "residual_risk": "Info",
+        "control_effectiveness": "Partially implemented",
+        "framework_results": {
+          "CNSA2": "Partial"
+        },
+        "decision": null
       }
     ],
     "remediation_plan": [
@@ -5373,9 +6276,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Templates > Security > SSL/TLS Profile: disable SSLv3, TLS 1.0 and TLS 1.1 (API: sslprofile.accepted_versions = [SSL_VERSION_TLS1_2, SSL_VERSION_TLS1_3]).",
+        "residual_risk": "Critical",
         "priority": "P1 (immediate)",
         "affected": 1
       },
@@ -5394,9 +6298,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Reissue with RSA 3072+ or ECDSA P-384 (CNSA 1.0) or ML-DSA-87 (CNSA 2.0).",
+        "residual_risk": "Critical",
         "priority": "P1 (immediate)",
         "affected": 1
       },
@@ -5416,9 +6321,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Enforce authentication (JWT validation, SSO/OAuth, mTLS) at the VS or per path via API Protection policy; verify each flagged endpoint.",
+        "residual_risk": "Critical",
         "priority": "P1 (immediate)",
         "affected": 4
       },
@@ -5436,9 +6342,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Renew and replace the certificate; enable automated renewal (ACME / Let's Encrypt or CA integration) under Templates > SSL/TLS Certificate.",
+        "residual_risk": "Critical",
         "priority": "P1 (immediate)",
         "affected": 2
       },
@@ -5456,9 +6363,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Attach a WAF policy (Applications > Virtual Services > Policies > WAF) using the current CRS; start in detection mode with learning, then move to enforcement.",
+        "residual_risk": "Critical",
         "priority": "P1 (immediate)",
         "affected": 2
       },
@@ -5481,9 +6389,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Remove 3DES and static-RSA key exchange ciphers; remove CBC-mode suites where clients allow. Keep ECDHE + AES-GCM for TLS 1.2.",
+        "residual_risk": "High",
         "priority": "P1 (immediate)",
         "affected": 3
       },
@@ -5504,9 +6413,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Identify clients from logs (filter ssl_version) and migrate them before disabling legacy TLS.",
+        "residual_risk": "High",
         "priority": "P1 (immediate)",
         "affected": 1
       },
@@ -5524,9 +6434,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Reissue the certificate with SHA-256 or stronger (SHA-384 for CNSA 1.0).",
+        "residual_risk": "High",
         "priority": "P1 (immediate)",
         "affected": 1
       },
@@ -5544,9 +6455,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Import the OpenAPI spec into the Avi API Protection policy, document or block Shadow endpoints and retire Zombie (deprecated) versions.",
+        "residual_risk": "High",
         "priority": "P1 (immediate)",
         "affected": 2
       },
@@ -5564,9 +6476,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Enable 'HTTP to HTTPS redirect' in the HTTP application profile (http_to_https) or add a redirect rule, or remove the non-SSL service port.",
+        "residual_risk": "High",
         "priority": "P1 (immediate)",
         "affected": 2
       },
@@ -5583,9 +6496,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Set wafpolicy.mode to WAF_MODE_ENFORCEMENT after tuning false positives.",
+        "residual_risk": "High",
         "priority": "P1 (immediate)",
         "affected": 1
       },
@@ -5602,9 +6516,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Re-enable disabled attack groups (SQLi 942, XSS 941, RCE 932, LFI/RFI 930/931); tune with rule-level exceptions instead of disabling groups.",
+        "residual_risk": "High",
         "priority": "P1 (immediate)",
         "affected": 1
       },
@@ -5623,9 +6538,10 @@
           "FIPS 140-3",
           "HIPAA",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Restrict ciphers to AES-GCM/AES-CBC with ECDHE/DHE (TLS 1.2) and TLS_AES_128/256_GCM (TLS 1.3); remove ChaCha20-Poly1305 and RSA key transport when FIPS alignment is required.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 3
       },
@@ -5644,15 +6560,16 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Configure client log streaming to a SIEM in the analytics profile (client_log_streaming_config) and retain logs for at least 12 months (3 months immediately available) for PCI-DSS.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 3
       },
       {
         "check_id": "LOG-01",
-        "title": "Full client logging disabled",
+        "title": "Non-significant logs off (only errors are logged)",
         "severity": "Medium",
         "vs": [
           "vs-04",
@@ -5664,15 +6581,16 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
-        "remediation": "Enable full client logs (VS > Analytics > Log all headers / Non-significant logs) or targeted log filters for regulated applications.",
+        "remediation": "Turn on Non-significant logs on the Analytics tab of regulated virtual services (API: analytics_policy.full_client_logs.enabled). Set its duration to 0 to keep it on and its throttle to 0 to log every request. Full logging uses more Service Engine and Controller storage, so plan retention first.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 2
       },
       {
         "check_id": "TRN-02",
-        "title": "HSTS not enabled",
+        "title": "HSTS not enabled or shorter than 365 days",
         "severity": "Medium",
         "vs": [
           "vs-02",
@@ -5684,9 +6602,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Enable HSTS in the HTTP application profile (hsts_enabled, max-age >= 365 days, include subdomains).",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 2
       },
@@ -5703,9 +6622,10 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Replace with a certificate issued by a trusted internal or public CA.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -5725,6 +6645,7 @@
           "NIST SP 800-53"
         ],
         "remediation": "Enable SSL_VERSION_TLS1_3 in the SSL/TLS profile. TLS 1.3 is a prerequisite for ML-KEM key exchange.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -5741,11 +6662,33 @@
           "HIPAA",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
-        "remediation": "Update to the latest CRS (Templates > WAF > CRS, or enable Cloud Services auto-updates) and set enable_auto_rule_updates.",
+        "remediation": "Update to the latest CRS (Templates > WAF > CRS), or turn on Enable CRS auto-update in the WAF policy (wafpolicy.auto_update_crs), which needs Cloud Services.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 1
+      },
+      {
+        "check_id": "BKD-01",
+        "title": "Backend traffic is not encrypted, or the server is not verified",
+        "severity": "Medium",
+        "vs": [
+          "vs-04",
+          "vs-02",
+          "vs-06"
+        ],
+        "frameworks": [
+          "DoD ZT RA 2.0",
+          "HIPAA",
+          "NIST SP 800-207",
+          "NIST SP 800-53",
+          "PCI-DSS 4.0.1"
+        ],
+        "remediation": "Attach an SSL profile to the pool (pool.ssl_profile_ref) so traffic is re-encrypted, and a PKI profile (pool.pki_profile_ref) so the Service Engine checks the server certificate.",
+        "residual_risk": "Medium",
+        "priority": "P3 (90 days)",
+        "affected": 3
       },
       {
         "check_id": "PQC-01",
@@ -5761,30 +6704,12 @@
           "DoD ZT RA 2.0",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Set EC Named Curve on the SSL/TLS profile to a hybrid list, e.g. 'X25519MLKEM768:SecP384r1MLKEM1024:x25519:P-384' (HSM deployments: x25519_mlkem768 style). Requires TLS 1.3 and Avi 31.2.1+; not supported with FIPS mode or Intel QAT. A wrong string faults the VS: test on a cloned profile first.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 3
-      },
-      {
-        "check_id": "BKD-01",
-        "title": "Unencrypted traffic from Service Engine to backend pool",
-        "severity": "Medium",
-        "vs": [
-          "vs-02",
-          "vs-06"
-        ],
-        "frameworks": [
-          "DoD ZT RA 2.0",
-          "HIPAA",
-          "NIST SP 800-207",
-          "NIST SP 800-53",
-          "PCI-DSS 4.0"
-        ],
-        "remediation": "Attach an SSL profile to the pool (pool.ssl_profile_ref) so traffic is re-encrypted to the servers.",
-        "priority": "P3 (90 days)",
-        "affected": 2
       },
       {
         "check_id": "BOT-01",
@@ -5800,9 +6725,10 @@
           "DoD ZT RA 2.0",
           "NIST SP 800-207",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Attach a Bot Detection policy with IP reputation, IP location and user-agent detectors enabled.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 4
       },
@@ -5817,9 +6743,10 @@
           "DoD ZT RA 2.0",
           "GDPR",
           "HIPAA",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Add a sensitive log profile to the analytics profile to mask Authorization/Cookie headers, query parameters and WAF matched data.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -5834,9 +6761,10 @@
         "frameworks": [
           "HIPAA",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
-        "remediation": "Configure rate limits in the application profile DoS/RL settings or an HTTP security policy rate-limit rule, and a network security policy for L3/L4 controls.",
+        "remediation": "Configure rate limits in the application profile DoS/RL settings or an HTTP security policy rate-limit rule, or a rate-limit rule in a network security policy. Allow and deny rules alone do not count.",
+        "residual_risk": "Medium",
         "priority": "P3 (90 days)",
         "affected": 2
       },
@@ -5858,6 +6786,7 @@
           "NIST SP 800-53"
         ],
         "remediation": "Enable FIPS mode only where FIPS operation is mandated. Note: Avi 32.1 does not support PQC KEM/ML-DSA in FIPS mode, so FIPS and CNSA 2.0 PQC goals currently conflict on the same deployment.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 5
       },
@@ -5878,25 +6807,7 @@
           "NIST SP 800-53"
         ],
         "remediation": "Consider SSO/SAML/OAuth, JWT validation or mTLS at the VS for applications not handling their own auth.",
-        "priority": "P4 (planned)",
-        "affected": 4
-      },
-      {
-        "check_id": "PQC-03",
-        "title": "No ML-DSA (post-quantum) certificate",
-        "severity": "Low",
-        "vs": [
-          "vs-03",
-          "vs-04",
-          "vs-02",
-          "vs-06"
-        ],
-        "frameworks": [
-          "CNSA 2.0",
-          "DoD ZT RA 2.0",
-          "NIST SP 800-53"
-        ],
-        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87) and attach it alongside the ECDSA/RSA certificate for classical fallback; add MLDSA87 to the profile Signature Algorithm.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 4
       },
@@ -5912,9 +6823,10 @@
         "frameworks": [
           "DoD ZT RA 2.0",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Provide the OpenAPI spec (--openapi-spec VS=FILE) or enable Avi WAAP API discovery for full classification.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 3
       },
@@ -5929,9 +6841,10 @@
         "frameworks": [
           "GDPR",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Enable secure_cookie_enabled and httponly_enabled in the HTTP application profile.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 2
       },
@@ -5945,9 +6858,10 @@
         "frameworks": [
           "DoD ZT RA 2.0",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Remove orphaned endpoints from the specification and backend, or confirm they are still required.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 1
       },
@@ -5961,9 +6875,10 @@
         "frameworks": [
           "DoD ZT RA 2.0",
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Raise paranoia_level to MEDIUM or HIGH for sensitive applications and tune exceptions.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 1
       },
@@ -5980,6 +6895,7 @@
           "NIST SP 800-53"
         ],
         "remediation": "Enable Application Learning and the Positive Security Model (PSM) groups for known-good request profiles.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 1
       },
@@ -5996,6 +6912,7 @@
           "DoD ZT RA 2.0"
         ],
         "remediation": "Reissue with ECDSA P-384 or RSA 3072+.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 2
       },
@@ -6012,6 +6929,7 @@
           "DoD ZT RA 2.0"
         ],
         "remediation": "Offer ECDHE-ECDSA-AES256-GCM-SHA384 / TLS_AES_256_GCM_SHA384 with P-384 curve and a P-384 or RSA-3072 certificate.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 2
       },
@@ -6025,11 +6943,30 @@
         ],
         "frameworks": [
           "NIST SP 800-53",
-          "PCI-DSS 4.0"
+          "PCI-DSS 4.0.1"
         ],
         "remediation": "Disable enable_early_data in the SSL profile unless every 0-RTT request path is idempotent.",
+        "residual_risk": "Low",
         "priority": "P4 (planned)",
         "affected": 2
+      },
+      {
+        "check_id": "PQC-03",
+        "title": "No usable ML-DSA-87 (CNSA 2.0) certificate",
+        "severity": "Low",
+        "vs": [
+          "vs-03",
+          "vs-04",
+          "vs-02",
+          "vs-06"
+        ],
+        "frameworks": [
+          "CNSA 2.0"
+        ],
+        "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87), attach it alongside the ECDSA/RSA certificate, and list MLDSA87 before the classical algorithm in the profile Signature Algorithm (for example MLDSA87:ECDSA+SHA384). Client support as of December 2026: macOS and Safari cannot trust ML-DSA certificates, Windows 11 needs current updates and your own root, and public CAs do not issue them. Until your clients support ML-DSA, keep an ECDSA or RSA certificate attached and protect traffic with hybrid key exchange (X25519MLKEM768). Hybrid key exchange protects confidentiality; it does not replace the certificate.",
+        "residual_risk": "Low",
+        "priority": "P4 (planned)",
+        "affected": 4
       },
       {
         "check_id": "PQC-04",
@@ -6042,1319 +6979,1828 @@
           "CNSA 2.0"
         ],
         "remediation": "Use logs (filter by key exchange / cipher) to find clients without ML-KEM support and plan upgrades.",
+        "residual_risk": "Info",
         "priority": "P4 (planned)",
         "affected": 1
       }
     ]
   },
+  "advisories": [
+    {
+      "area": "pqc",
+      "vs": "vs-05",
+      "title": "Many clients cannot trust an ML-DSA certificate",
+      "evidence": "ML-DSA certificate attached: ML-DSA-87",
+      "action": "Client support as of December 2026: macOS and Safari cannot trust ML-DSA certificates, Windows 11 needs current updates and your own root, and public CAs do not issue them. Until your clients support ML-DSA, keep an ECDSA or RSA certificate attached and protect traffic with hybrid key exchange (X25519MLKEM768). Hybrid key exchange protects confidentiality; it does not replace the certificate."
+    },
+    {
+      "area": "logging",
+      "vs": "vs-03",
+      "title": "Logging is temporary",
+      "evidence": "Non-significant logs: on, no throttle, limited to 30 minutes",
+      "action": "Avi goes back to logging only errors when the time is up, and LOG-01 will then fail. Set the duration to 0 to keep non-significant logs on."
+    },
+    {
+      "area": "logging",
+      "vs": "vs-06",
+      "title": "Logging is throttled",
+      "evidence": "Non-significant logs: on, throttled to 10 per second on each Service Engine, no time limit",
+      "action": "Requests above the limit are not logged. Set the throttle to 0 if every request must be recorded. The Service Engine group has its own throttle, which this tool does not read."
+    },
+    {
+      "area": "waf",
+      "vs": "vs-03",
+      "title": "Rules only log in an enforcing policy",
+      "evidence": "wafpolicy-01: 2 rule(s) in detection mode: 932100, 932110",
+      "action": "Requests that match these rules are logged but not blocked. Set them back to enforcement once they are tuned."
+    },
+    {
+      "area": "waf",
+      "vs": "vs-03",
+      "title": "WAF fails open",
+      "evidence": "wafpolicy-01: failure mode is Open, which is Avi's default",
+      "action": "If the WAF cannot process a request, the request passes uninspected. Set the failure mode to Closed where blocking matters more than availability."
+    },
+    {
+      "area": "waf",
+      "vs": "vs-06",
+      "title": "WAF fails open",
+      "evidence": "wafpolicy-03: failure mode is Open, which is Avi's default",
+      "action": "If the WAF cannot process a request, the request passes uninspected. Set the failure mode to Closed where blocking matters more than availability."
+    }
+  ],
+  "governance": null,
   "evaluations": [
     {
       "check_id": "CRY-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRY-02",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRY-03",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRY-04",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRY-05",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRY-06",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRY-07",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRY-08",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "PQC-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "PQC-02",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "PQC-03",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "PQC-04",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRT-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRT-02",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRT-03",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRT-04",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRT-05",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "WAF-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "WAF-02",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "WAF-03",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "WAF-04",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "WAF-05",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "WAF-06",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "BOT-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "DOS-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "TRN-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "TRN-02",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "TRN-03",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "LOG-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "LOG-02",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "GDP-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "API-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "API-02",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "API-03",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "API-04",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "AUT-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "BKD-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "PLT-01",
       "vs": "vs-01",
+      "vs_uuid": "uuid-01",
       "status": "N/A"
     },
     {
       "check_id": "CRY-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Critical"
+      "severity": "Critical",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "CRY-02",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "CRY-03",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "CRY-04",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "CRY-05",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "CRY-06",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "CRY-07",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "CRY-08",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "PQC-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [
+        "PCI"
+      ],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PQC-02",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "PQC-03",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PQC-04",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "CRT-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Critical"
+      "severity": "Critical",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "CRT-02",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Critical"
+      "severity": "Critical",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "CRT-03",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "CRT-04",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "CRT-05",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "WAF-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Critical"
+      "severity": "Critical",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "WAF-02",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "WAF-03",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "WAF-04",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "WAF-05",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "WAF-06",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "BOT-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "DOS-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "TRN-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "TRN-02",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "TRN-03",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "LOG-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "LOG-02",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "GDP-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "API-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "API-02",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "API-03",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "API-04",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "N/A"
     },
     {
       "check_id": "AUT-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "BKD-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PLT-01",
       "vs": "vs-02",
+      "vs_uuid": "uuid-02",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "CRY-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRY-02",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRY-03",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "CRY-04",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRY-05",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRY-06",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "CRY-07",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "CRY-08",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "PQC-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "PQC-02",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "PQC-03",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PQC-04",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Info"
     },
     {
       "check_id": "CRT-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRT-02",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "CRT-03",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRT-04",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRT-05",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "WAF-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "WAF-02",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "WAF-03",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "WAF-04",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "WAF-05",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "WAF-06",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "BOT-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "DOS-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "TRN-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "TRN-02",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
-      "severity": "Medium"
+      "severity": "Low"
     },
     {
       "check_id": "TRN-03",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "LOG-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "LOG-02",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "GDP-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "API-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "API-02",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "API-03",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "API-04",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "AUT-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "BKD-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "PASS",
-      "severity": "Medium"
+      "severity": "Low"
     },
     {
       "check_id": "PLT-01",
       "vs": "vs-03",
+      "vs_uuid": "uuid-04",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "CRY-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRY-02",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRY-03",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "CRY-04",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "CRY-05",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "CRY-06",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "CRY-07",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "CRY-08",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "PQC-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [
+        "PCI"
+      ],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PQC-02",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "N/A"
     },
     {
       "check_id": "PQC-03",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PQC-04",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "N/A"
     },
     {
       "check_id": "CRT-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRT-02",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "CRT-03",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRT-04",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRT-05",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "WAF-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Critical"
+      "severity": "Critical",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "WAF-02",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "N/A"
     },
     {
       "check_id": "WAF-03",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "N/A"
     },
     {
       "check_id": "WAF-04",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "N/A"
     },
     {
       "check_id": "WAF-05",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "N/A"
     },
     {
       "check_id": "WAF-06",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "N/A"
     },
     {
       "check_id": "BOT-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "DOS-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "TRN-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "TRN-02",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
-      "severity": "Medium"
+      "severity": "Low"
     },
     {
       "check_id": "TRN-03",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "LOG-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "LOG-02",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "GDP-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "N/A"
     },
     {
       "check_id": "API-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "API-02",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "API-03",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "API-04",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "AUT-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "BKD-01",
       "vs": "vs-04",
-      "status": "PASS",
-      "severity": "Medium"
+      "vs_uuid": "uuid-06",
+      "status": "FAIL",
+      "severity": "Low",
+      "met": [
+        "HIPAA"
+      ],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PLT-01",
       "vs": "vs-04",
+      "vs_uuid": "uuid-06",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "CRY-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRY-02",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRY-03",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "CRY-04",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRY-05",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRY-06",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "CRY-07",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "CRY-08",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "PQC-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "PQC-02",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "PQC-03",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "PQC-04",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Info"
     },
     {
       "check_id": "CRT-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRT-02",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "CRT-03",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRT-04",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRT-05",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "WAF-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "WAF-02",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "WAF-03",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "WAF-04",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "WAF-05",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "WAF-06",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "BOT-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "DOS-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "TRN-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "TRN-02",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
-      "severity": "Medium"
+      "severity": "Low"
     },
     {
       "check_id": "TRN-03",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "LOG-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "LOG-02",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "GDP-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "API-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "FAIL",
-      "severity": "Critical"
+      "severity": "Critical",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "API-02",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "API-03",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "API-04",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "AUT-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "BKD-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "PASS",
-      "severity": "Medium"
+      "severity": "Low"
     },
     {
       "check_id": "PLT-01",
       "vs": "vs-05",
+      "vs_uuid": "uuid-08",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "CRY-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRY-02",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRY-03",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "CRY-04",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "CRY-05",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "CRY-06",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "CRY-07",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "CRY-08",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "PQC-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [
+        "PCI"
+      ],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PQC-02",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "N/A"
     },
     {
       "check_id": "PQC-03",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PQC-04",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Info"
+      "severity": "Info",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "CRT-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "CRT-02",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "CRT-03",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "CRT-04",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "CRT-05",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "WAF-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "Critical"
     },
     {
       "check_id": "WAF-02",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [
+        "PCI"
+      ],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "WAF-03",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "WAF-04",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Ineffective"
     },
     {
       "check_id": "WAF-05",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Partially implemented"
     },
     {
       "check_id": "WAF-06",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "BOT-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "DOS-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "TRN-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "TRN-02",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "TRN-03",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "LOG-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "Medium"
     },
     {
       "check_id": "LOG-02",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "GDP-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "API-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "High"
+      "severity": "High",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "API-02",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "High"
     },
     {
       "check_id": "API-03",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "PASS",
       "severity": "Low"
     },
     {
       "check_id": "API-04",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "AUT-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "BKD-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Medium"
+      "severity": "Medium",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     },
     {
       "check_id": "PLT-01",
       "vs": "vs-06",
+      "vs_uuid": "uuid-11",
       "status": "FAIL",
-      "severity": "Low"
+      "severity": "Low",
+      "met": [],
+      "needs_evidence": [],
+      "control_effectiveness": "Not implemented"
     }
   ],
   "data_gaps": [],
@@ -7440,5 +8886,6 @@
       "app_type": "HTTP",
       "ssl_enabled": true
     }
-  ]
+  ],
+  "history": null
 }

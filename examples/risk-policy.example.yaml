@@ -1,0 +1,37 @@
+# Sample risk policy for the built-in demo data.
+#   python3 avi_security_report.py --demo --risk-policy examples/risk-policy.example.yaml
+#
+# Two things you can record:
+#   not_applicable   the check does not apply, so it leaves the score and the framework results
+#   residual_risk    your own rating, higher or lower than the tool's; it orders the remediation plan
+#
+# Required: check, and set for residual_risk. Everything else is optional:
+#   vs          one virtual service; without it, the rule covers all of them
+#   reason      shown in the report
+#   approver    a name, a role or a team
+#   review_by   a reminder date; the decision stays in effect after it
+# All names are fictional.
+
+not_applicable:
+  - check: LOG-01
+    reason: Error logs are enough for these applications.
+
+residual_risk:
+  - check: WAF-01
+    vs: k3s-ingress-gw
+    set: Low
+    reason: All traffic passes an upstream WAF in blocking mode.
+    approver: Dana Reyes
+    review_by: 2027-03-31
+  - check: WAF-02
+    vs: patient-portal
+    set: Medium
+    reason: Detection mode while rules are tuned.
+    approver: App Security
+  - check: PQC-01
+    vs: patient-portal
+    set: High
+    reason: Patient records must stay confidential for decades.
+  - check: CRT-04
+    vs: legacy-intranet
+    set: Low
