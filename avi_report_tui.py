@@ -17,7 +17,7 @@ import time
 import webbrowser
 from collections import deque
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from rich.text import Text
 from textual import on, work
@@ -27,7 +27,7 @@ from textual.containers import Center, Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen, Screen
 from textual.theme import Theme
 from textual.widgets import (Button, Checkbox, Footer, Input, Label, LoadingIndicator, ProgressBar,
-                             RadioButton, RadioSet, RichLog, SelectionList, Static)
+                             RadioButton, RadioSet, RichLog, Select, SelectionList, Static)
 from textual.widgets.selection_list import Selection
 
 LOG = logging.getLogger("avi_security_report")
@@ -63,13 +63,13 @@ Screen { background: $background; }
 #p-tenants, #p-clouds { max-height: 11; }
 SelectionList { height: 1fr; border: none; background: $surface; padding: 0; }
 #vs-filter { margin: 0 0 1 0; }
-#p-report RadioSet, #p-duration RadioSet { width: 100%; border: none; background: $surface; }
+#p-report RadioSet { width: 100%; border: none; background: $surface; }
 #p-report, #p-duration { height: auto; }
-#p-frameworks { height: 1fr; }
+#p-frameworks { height: 1fr; min-height: 11; }
+#profile, #baseline, #duration { height: 3; }
 #p-options { height: auto; }
 #p-options Checkbox { border: none; background: $surface; }
-#opt-title { margin-bottom: 1; }
-#formats { height: 7; }
+#formats { height: 5; }
 #scope-status { height: 2; padding: 0 2; color: $text; background: $panel; }
 #scope-buttons { height: 3; padding: 0 2; background: $panel; }
 #scope-buttons Button { margin-right: 2; }
@@ -87,8 +87,8 @@ SelectionList { height: 1fr; border: none; background: $surface; padding: 0; }
 #run-buttons Button { margin-right: 2; }
 /* modal */
 ModalScreen { align: center middle; background: $background 70%; }
-#dialog { width: 100; max-width: 95%; height: auto; max-height: 90%; padding: 1 2; }
-#dialog-buttons { height: 3; margin-top: 1; }
+#dialog { width: 100; max-width: 95%; height: 90%; padding: 1 2; }
+#dialog-buttons { height: 3; dock: bottom; background: $surface; }
 #dialog-buttons Button { margin-right: 2; }
 """
 
@@ -298,17 +298,21 @@ class ScopeScreen(Screen):
                 with Vertical(id="p-report", classes="panel") as p:
                     p.border_title = "Report type"
                     with RadioSet(id="rtype"):
-                        for k, lbl in core.REPORT_TYPE_MENU:
-                            yield RadioButton(lbl, value=k == app.pre_rtype, id=f"rt-{k}")
+                        for k, lbl in app.report_menu:
+                            yield RadioButton(lbl, value=k == app.pre_rtype, id="rt-" + k.replace(",", "_"))
+                    yield Label("Platform Security compares with", classes="hint")
+                    yield Select([(lbl, k) for k, lbl in core.BASELINE_MENU], value=app.pre_baseline, allow_blank=False,
+                                 id="baseline")
                 with Vertical(id="p-frameworks", classes="panel") as p:
-                    p.border_title = "Compliance frameworks"
+                    p.border_title = "Deployment profile and frameworks"
+                    yield Select([(lbl, k) for k, (lbl, _) in core.PROFILES.items()], value=app.pre_profile,
+                                 allow_blank=False, id="profile")
                     yield SelectionList(id="frameworks")
                     yield Static("", id="fw-note", classes="hint")
                 with Vertical(id="p-duration", classes="panel") as p:
                     p.border_title = "Analytics window"
-                    with RadioSet(id="duration"):
-                        for k, (lbl, _) in core.DURATIONS.items():
-                            yield RadioButton(lbl, value=k == app.pre_duration, id=f"d-{k}")
+                    yield Select([(lbl, k) for k, (lbl, _) in core.DURATIONS.items()], value=app.pre_duration,
+                                 allow_blank=False, id="duration")
                 with Vertical(id="p-options", classes="panel") as p:
                     p.border_title = "Options"
                     yield Checkbox("Separate executive summary report", value=not a.no_exec_summary, id="opt-exec")
@@ -331,19 +335,27 @@ class ScopeScreen(Screen):
 
     def on_mount(self) -> None:
         self.vs_selected = set(self.app.pre_vs)
+        self.profile_now = self.app.pre_profile
         self.vs_seen = {v["uuid"] for v in self.app.data["vs"]} if self.app.pre_vs_given else set()
         self._rebuild_vs()
         self._rebuild_frameworks()
         self.query_one("#tenants", SelectionList).focus()
 
     # -- helpers
-    def _rtype(self) -> str:
+    def _reports(self) -> Tuple[List[str], Optional[str]]:
+        """(platform baselines, web/application report type) of the current choice"""
         rs = self.query_one("#rtype", RadioSet)
-        return rs.pressed_button.id.split("-", 1)[1] if rs.pressed_button else "full"
+        chosen = rs.pressed_button.id.split("-", 1)[1].replace("_", ",") if rs.pressed_button else "full"
+        platform, rtype = self.app.core.split_report_type(chosen)
+        b = self.query_one("#baseline", Select).value
+        return ([] if not platform else ["hardening", "stig"] if b == "both" else [str(b)]), rtype
+
+    def _needs_vs(self) -> bool:
+        platform, rtype = self._reports()
+        return bool(rtype) or "stig" in platform
 
     def _dkey(self) -> str:
-        rs = self.query_one("#duration", RadioSet)
-        return rs.pressed_button.id.split("-", 1)[1] if rs.pressed_button else "7d"
+        return str(self.query_one("#duration", Select).value)
 
     def _candidates(self) -> List[dict]:
         d = self.app.data
@@ -375,10 +387,15 @@ class ScopeScreen(Screen):
 
     def _rebuild_frameworks(self) -> None:
         core = self.app.core
-        rtype = self._rtype()
-        valid = core.applicable_frameworks(rtype)
+        platform, rtype = self._reports()
+        self.query_one("#baseline", Select).disabled = not platform
+        for w in ("#profile", "#frameworks", "#duration", "#opt-traffic"):  # not used by Platform Security
+            self.query_one(w).disabled = not rtype
+        for w in ("#tenants", "#clouds", "#vs-filter", "#vs"):
+            self.query_one(w).disabled = not self._needs_vs()
+        valid = core.applicable_frameworks(rtype) if rtype else []
         if self.fw_selected is None:
-            self.fw_selected = set(self.app.pre_frameworks or core.FRAMEWORKS)
+            self.fw_selected = set(self.app.pre_frameworks or core.PROFILES[self.app.pre_profile][1] or core.FRAMEWORKS)
         sl = self.query_one("#frameworks", SelectionList)
         self._rebuilding = True
         sl.clear_options()
@@ -388,8 +405,9 @@ class ScopeScreen(Screen):
         self._rebuilding = False
         excluded = [core.FRAMEWORKS[k] for k in core.FRAMEWORKS if k not in valid]
         self.query_one("#fw-note", Static).update(
-            f"{', '.join(excluded)} cover only cryptographic controls: choose Web Security or Full to include "
-            f"them." if excluded else "")
+            "Platform Security has its own baseline and does not use a profile or frameworks." if not rtype else
+            f"{', '.join(excluded)} cover only cryptographic controls: choose Web Security or Web & Application "
+            f"Security to include them." if excluded else "")
         self._update_status()
 
     def _selection(self) -> Optional[Dict[str, Any]]:
@@ -398,20 +416,23 @@ class ScopeScreen(Screen):
         cu = set(self.query_one("#clouds", SelectionList).selected)
         cands = self._candidates()
         sel_vs = [v for v in cands if v["uuid"] in self.vs_selected]
-        rtype = self._rtype()
-        valid = core.applicable_frameworks(rtype)
+        platform, rtype = self._reports()
+        needs_vs = self._needs_vs()
+        valid = core.applicable_frameworks(rtype) if rtype else []
         fw = [k for k in valid if k in (self.fw_selected or set())]
         fmts = self.query_one("#formats", SelectionList).selected
-        problems = [m for ok, m in ((tn, "a tenant"), (cu, "a cloud"), (sel_vs, "a virtual service"),
-                                    (fw, "a framework"), (fmts, "an output format")) if not ok]
+        problems = [m for ok, m in ((tn or not needs_vs, "a tenant"), (cu or not needs_vs, "a cloud"),
+                                    (sel_vs or not needs_vs, "a virtual service"),
+                                    (fw or not rtype, "a framework"), (fmts, "an output format")) if not ok]
         if problems:
             self.query_one("#scope-status", Static).update(
                 Text("Select " + ", ".join(problems) + " to continue.", style="bold #f0543a"))
             return None
-        sel_t = [t for t in d["tenants"] if t["name"] in tn]
+        sel_t = [t for t in d["tenants"] if t["name"] in tn or not needs_vs]
         return {"sel_t": sel_t, "sel_c": [c for c in d["clouds"] if c["uuid"] in cu],
-                "sel_vs": sorted(sel_vs, key=lambda v: (d["vs_tenant"](v), v.get("name", ""))),
+                "sel_vs": sorted(sel_vs if needs_vs else [], key=lambda v: (d["vs_tenant"](v), v.get("name", ""))),
                 "all_tenants": len(sel_t) == len(d["tenants"]), "rtype": rtype, "fw_keys": fw,
+                "platform": platform, "profile": self.query_one("#profile", Select).value,
                 "dkey": self._dkey(), "tenants": d["tenants"], "clouds": d["clouds"],
                 "cloud_by_uuid": d["cloud_by_uuid"], "vs_tenant": d["vs_tenant"]}
 
@@ -430,13 +451,15 @@ class ScopeScreen(Screen):
         except Exception:
             return
         n_vs = len({v["uuid"] for v in cands} & self.vs_selected)
-        rtype = self._rtype()
-        fw = [k for k in core.applicable_frameworks(rtype) if k in (self.fw_selected or set())]
-        checks = len(core.checks_in_scope(core.REPORT_SCOPE[rtype], fw)) if fw else 0
-        t = Text()
-        t.append(f"{n_vs} virtual service(s)", style="bold")
-        t.append(f"  |  {core.REPORT_TYPES[rtype]}  |  {len(fw)} framework(s), {checks} checks  |  "
-                 f"{core.DURATIONS[self._dkey()][0]}")
+        platform, rtype = self._reports()
+        t = Text(core.selection_label({"platform": platform, "rtype": rtype}), style="bold")
+        t = Text().append_text(t)
+        if self._needs_vs():
+            t.append(f"  |  {n_vs} virtual service(s)")
+        if rtype:
+            fw = [k for k in core.applicable_frameworks(rtype) if k in (self.fw_selected or set())]
+            checks = len(core.checks_in_scope(core.REPORT_SCOPE[rtype], fw)) if fw else 0
+            t.append(f"  |  {len(fw)} framework(s), {checks} checks  |  {core.DURATIONS[self._dkey()][0]}")
         if self.query_one("#opt-sanitize", Checkbox).value:
             t.append("  |  sanitized", style="#ffb92e")
         t.append("\nSpace toggles an item; ctrl+a / ctrl+n select all or none in the focused list.", style="#9ec3d8")
@@ -470,15 +493,29 @@ class ScopeScreen(Screen):
     def _fw_changed(self, ev: SelectionList.SelectedChanged) -> None:
         if self._rebuilding:
             return
-        valid = set(self.app.core.applicable_frameworks(self._rtype()))
+        valid = set(self.app.core.applicable_frameworks(self._reports()[1] or "full"))
         self.fw_selected = (self.fw_selected - valid) | set(ev.selection_list.selected)
+        preset = self.app.core.PROFILES[self.query_one("#profile", Select).value][1]
+        if preset and not set(preset) & valid <= self.fw_selected:  # adding frameworks keeps the profile
+            self.query_one("#profile", Select).value = "custom"
         self._update_status()
 
+    @on(Select.Changed, "#profile")
+    def _profile_changed(self, ev: Select.Changed) -> None:
+        if ev.value == self.profile_now:  # also sent once when the screen opens
+            return
+        self.profile_now = ev.value
+        preset = self.app.core.PROFILES[ev.value][1]
+        if preset:  # Custom keeps the current selection as the starting point
+            self.fw_selected = set(preset)
+            self._rebuild_frameworks()
+
+    @on(Select.Changed, "#baseline")
     @on(RadioSet.Changed, "#rtype")
     def _rtype_changed(self) -> None:
         self._rebuild_frameworks()
 
-    @on(RadioSet.Changed, "#duration")
+    @on(Select.Changed, "#duration")
     @on(Checkbox.Changed)
     def _opt_changed(self) -> None:
         self._update_status()
@@ -567,16 +604,17 @@ class RunScreen(Screen):
         self.sel = sel
         self.progress = TuiProgress()
         self.loghandler = QueueLogHandler()
-        self.result: Optional[Dict[str, Any]] = None
+        self.results: List[Dict[str, Any]] = []
         self.done = False
         self.t0 = time.monotonic()
 
     def compose(self) -> ComposeResult:
         core = self.app.core
         n = len(self.sel["sel_vs"])
-        yield Static(f"{core.REPORT_TYPES[self.sel['rtype']]}  |  {n} virtual service(s)  |  "
-                     f"{core.DURATIONS[self.sel['dkey']][0]}  |  "
-                     f"{core.resolve_workers(self.app.args.workers, n)} worker(s)", id="brand")
+        yield Static(core.selection_label(self.sel) + (f"  |  {n} virtual service(s)" if n else "")
+                     + (f"  |  {core.DURATIONS[self.sel['dkey']][0]}" if self.sel["rtype"] else "")
+                     + ("" if self.sel["platform"] and self.sel["rtype"] else  # no room for it next to several reports
+                        f"  |  {core.resolve_workers(self.app.args.workers, max(1, n))} worker(s)"), id="brand")
         with Vertical(id="run-body"):
             for key, label in (("analyze", "Analyzing services"), ("evaluate", "Evaluating checks"),
                                ("write", "Writing reports")):
@@ -608,10 +646,10 @@ class RunScreen(Screen):
         args._quiet_console = True
         args._extra_log_handlers = [self.loghandler]
         try:
-            self.result = app.core.run_assessment(app.client, args, self.sel, app.data["ctx"], self.progress)
+            self.results = app.core.run_reports(app.client, args, self.sel, app.data["ctx"], self.progress)
             self.error = None
         except app.core.RunCancelled:
-            self.error = "Run cancelled. Partial results were not written."
+            self.error = "Run cancelled. The report in progress was not written."
         except Exception as e:  # report any failure in the UI rather than crashing the terminal
             LOG.debug("Run failed", exc_info=True)
             self.error = f"Run failed: {e}"
@@ -658,46 +696,65 @@ class RunScreen(Screen):
 
     def _show_result(self) -> None:
         self.refresh_bindings()
-        if self.result:
-            self.app.last_result = self.result
+        self.app.last_results = self.results or self.app.last_results
         box = self.query_one("#result", Static)
         box.display = True
         self.query_one("#workers").display = False
         self.query_one("#cancel-btn", Button).display = False
         for b in ("#new-btn", "#quit-btn"):
             self.query_one(b, Button).disabled = False
-        if not self.result:
+        if not self.results:
             box.border_title = "Not completed"
             box.update(Text(self.error or "Run did not complete.", style="bold #f0543a"))
             self.query_one("#new-btn", Button).focus()
             return
-        res = self.result
-        es = res["report"]["executive_summary"]
         t = Text()
-        t.append("Security posture  ", style="bold")
-        t.append(f" {es['overall_score']}/100 {es['overall_level']} ", style=f"bold #0b2a40 on "
-                 f"{LEVEL_COLOR.get(es['overall_level'], '#9ec3d8')}")
-        sev = es["severity_counts"]
-        t.append(f"   Critical {sev['Critical']}  High {sev['High']}  Medium {sev['Medium']}  Low {sev['Low']}\n")
+        self.html = []
+        for res in self.results:
+            self._describe(res, t)
+            self.html += [os.path.join(res["outdir"], w) for w in res["written"]
+                          if w.endswith(".html") and "executive" not in w]
+        box.border_title = "Assessment complete"
+        box.update(t)
+        self.query_one("#open-btn", Button).disabled = not self.html
+        self.query_one("#open-btn", Button).label = "Open HTML reports" if len(self.html) > 1 else "Open HTML report"
+        self.query_one("#folder-btn", Button).disabled = False
+        self.query_one("#open-btn" if self.html else "#folder-btn", Button).focus()
+
+    def _describe(self, res: Dict[str, Any], t: Text) -> None:
+        """Score, folder and files of one report."""
+        report, brief = res["report"], len(self.results) > 1
+        es, m = report["executive_summary"], report["meta"]
+        if brief:
+            guide = dict(self.app.core.BASELINE_MENU).get(m.get("baseline"))
+            t.append(m["report_type_label"] + (f": {guide}" if guide else "") + "\n", style="bold underline")
+        t.append("Platform score    " if res.get("platform") else "Security posture  ", style="bold")
+        if es["overall_score"] is None:
+            t.append(" no clear results\n")
+        else:
+            t.append(f" {es['overall_score']}/100 {es['overall_level']} ", style=f"bold #0b2a40 on "
+                     f"{LEVEL_COLOR.get(es['overall_level'], '#9ec3d8')}")
+            sev = es["severity_counts"]
+            t.append(f"   Critical {sev['Critical']}  High {sev['High']}  Medium {sev['Medium']}  Low {sev['Low']}\n")
         if es.get("pqc_score") is not None:
             t.append("PQC readiness     ", style="bold")
             t.append(f" {es['pqc_score']}/100 {es['pqc_level']} ", style=f"bold #0b2a40 on "
                      f"{LEVEL_COLOR.get(es['pqc_level'], '#9ec3d8')}")
             t.append(f"   {es['pqc']['pqc_kex']}/{es['pqc']['tls_vs']} TLS services with ML-KEM\n")
-        t.append(f"\nCompleted in {res['elapsed']:.1f}s. Output folder:\n", style="dim")
+        if not brief:
+            t.append(f"\nCompleted in {res['elapsed']:.1f}s. Output folder:\n", style="dim")
         t.append(f"{os.path.abspath(res['outdir'])}\n", style="#9ec3d8")
-        for w in res["written"]:
-            t.append(f"  {w}\n")
-        gaps = res["report"].get("data_gaps") or []
+        if brief:
+            t.append(f"  {len(res['written'])} files, with its own executive summary\n"
+                     if any("executive" in w for w in res["written"]) else f"  {len(res['written'])} files\n")
+        else:
+            for w in res["written"]:
+                t.append(f"  {w}\n")
+        gaps = report.get("data_gaps") or []
         if gaps:
-            t.append(f"\n{len(gaps)} data gap(s): see Appendix D of the report and run.log", style="#ffb92e")
-        box.border_title = "Assessment complete"
-        box.update(t)
-        self.html = next((os.path.join(res["outdir"], w) for w in res["written"]
-                          if w.endswith(".html") and "executive" not in w), None)
-        self.query_one("#open-btn", Button).disabled = self.html is None
-        self.query_one("#folder-btn", Button).disabled = False
-        self.query_one("#open-btn" if self.html else "#folder-btn", Button).focus()
+            t.append(f"{len(gaps)} data gap(s): see the last appendix of the report and run.log\n", style="#ffb92e")
+        if brief:
+            t.append("\n")
 
     def action_cancel(self) -> None:
         if self.done:
@@ -713,13 +770,14 @@ class RunScreen(Screen):
 
     @on(Button.Pressed, "#open-btn")
     def _open(self) -> None:
-        if self.html:
-            webbrowser.open(Path(self.html).resolve().as_uri())
+        for path in self.html:
+            webbrowser.open(Path(path).resolve().as_uri())
 
     @on(Button.Pressed, "#folder-btn")
     def _folder(self) -> None:
-        if self.result:
-            webbrowser.open(Path(self.result["outdir"]).resolve().as_uri())
+        if self.results:
+            out = Path(self.results[0]["outdir"]).resolve()
+            webbrowser.open((out if len(self.results) == 1 else out.parent).as_uri())
 
     @on(Button.Pressed, "#new-btn")
     def _new(self) -> None:
@@ -727,7 +785,7 @@ class RunScreen(Screen):
 
     @on(Button.Pressed, "#quit-btn")
     def _quit(self) -> None:
-        self.app.exit(0 if self.result else 1)
+        self.app.exit(0 if self.results else 1)
 
 
 # ------------------------------------------------------------------ app
@@ -742,15 +800,24 @@ class AssessmentApp(App):
         super().__init__()
         self.args, self.core = args, core
         self.client = None
-        self.last_result: Optional[Dict[str, Any]] = None
+        self.last_results: List[Dict[str, Any]] = []
         self.data: Dict[str, Any] = {}
         self.pre_tenants: set = set()
         self.pre_clouds: set = set()
         self.pre_vs: set = set()
         self.pre_vs_given = False
+        self.report_menu = list(core.REPORT_MENU)
         self.pre_rtype = args.report_type or "full"
+        platform, rtype = core.split_report_type(self.pre_rtype)
+        if self.pre_rtype not in dict(self.report_menu):  # a combination from the command line, such as platform,web
+            self.pre_rtype = rtype if not platform else "platform" if not rtype else "all" if rtype == "full" else \
+                f"platform,{rtype}"
+            if self.pre_rtype not in dict(self.report_menu):
+                self.report_menu.append((self.pre_rtype, f"Platform Security, {core.REPORT_TYPES[rtype]}"))
+        self.pre_baseline = args.platform_baseline or ("stig" if args.profile == "dod" else "hardening")
         self.pre_duration = args.duration or "7d"
-        self.pre_frameworks = core.resolve_frameworks(args.framework)
+        self.pre_profile = args.profile or "custom"
+        self.pre_frameworks = core.profile_frameworks(args.profile, args.framework)
 
     def on_mount(self) -> None:
         self.register_theme(THEME)
@@ -844,6 +911,6 @@ def run_tui(args, core=None) -> int:
     finally:
         for h, lv in zip(console, levels):
             h.setLevel(lv)
-    if app.last_result:  # leave the outcome in the terminal scrollback
-        core.print_summary(app.last_result)
+    for res in app.last_results:  # leave the outcome in the terminal scrollback
+        core.print_summary(res)
     return 0 if code is None else int(code)

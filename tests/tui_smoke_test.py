@@ -8,7 +8,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 import avi_security_report as core
 import avi_report_tui as tui
-from textual.widgets import SelectionList, Input, Static
+from textual.widgets import Select, SelectionList, Input, Static
 
 OUT = os.path.join(tempfile.gettempdir(), "avi-tui-smoke")
 
@@ -47,6 +47,26 @@ async def main():
         await pilot.click("#rt-full"); await pilot.pause()
         print("fw options (full):", scr.query_one("#frameworks", SelectionList).option_count)
         print("status:", str(scr.query_one("#scope-status", Static).render()).splitlines()[0])
+        # profiles choose the frameworks; removing one makes the selection custom
+        sel, fw = scr.query_one("#profile", Select), scr.query_one("#frameworks", SelectionList)
+        assert sel.value == "custom" and len(fw.selected) == 10
+        for name in ("dod", "federal", "dod", "commercial"):
+            sel.value = name; await pilot.pause(); await pilot.pause()
+            assert set(fw.selected) == set(core.PROFILES[name][1]), (name, fw.selected)
+        fw.select("HIPAA"); await pilot.pause(); assert sel.value == "commercial"
+        fw.deselect("PCI"); await pilot.pause(); await pilot.pause()
+        assert sel.value == "custom" and set(fw.selected) == {"GDPR", "ZT", "HIPAA"}, (sel.value, fw.selected)
+        sel.value = "financial"; await pilot.pause(); print("profiles OK")
+        # platform security: no profile or frameworks; virtual services only for the STIG guide
+        base, status = scr.query_one("#baseline", Select), lambda: str(scr.query_one("#scope-status", Static).render())
+        assert base.disabled
+        await pilot.click("#rt-platform"); await pilot.pause()
+        assert not base.disabled and sel.disabled and fw.disabled and vs.disabled and fw.option_count == 0
+        assert "Avi Hardening Guide" in status() and "framework" not in status()
+        base.value = "stig"; await pilot.pause(); await pilot.pause()
+        assert not vs.disabled and "STIG" in status() and "virtual service" in status(), status()
+        await pilot.click("#rt-all"); await pilot.pause()
+        assert not sel.disabled and set(fw.selected) == set(core.PROFILES["financial"][1]); print("platform OK")
         # dry run
         await pilot.press("ctrl+d"); await pilot.pause()
         assert isinstance(app.screen, tui.DryRunScreen)
@@ -55,7 +75,10 @@ async def main():
         assert isinstance(app.screen, tui.RunScreen)
         rs = app.screen
         await wait_for(lambda: getattr(rs, "_shown", False), 60); await pilot.pause()
-        print("result:", rs.result["report"]["executive_summary"]["overall_score"], len(rs.result["written"]), "files")
+        assert [r["report"]["meta"]["report_type"] for r in rs.results] == ["platform", "full"], rs.error
+        print("result:", [(r["report"]["executive_summary"]["overall_score"], len(r["written"])) for r in rs.results])
+        if os.environ.get("TUI_SHOTS"):
+            app.save_screenshot(os.path.join(os.environ["TUI_SHOTS"], "result.svg"))
         # new report then cancel test
         await pilot.click("#new-btn"); await pilot.pause()
         assert isinstance(app.screen, tui.ScopeScreen)
@@ -71,7 +94,7 @@ async def cancel_test():
         await asyncio.sleep(1.2); await pilot.pause()
         await pilot.press("escape")
         await wait_for(lambda: getattr(rs, "_shown", False), 60); await pilot.pause()
-        print("cancel:", rs.result, rs.error)
+        assert not rs.results; print("cancel:", rs.error)
     os.environ.pop("AVI_DEMO_LATENCY")
 
 async def connect_screen_test():
