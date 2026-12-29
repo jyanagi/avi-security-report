@@ -98,7 +98,7 @@ def test_waf_warnings_are_not_scored():
 
 def test_needs_evidence_is_neither_pass_nor_fail():
     f, r = result(None, "WAF-02", "patient-portal")
-    assert f["framework_results"]["PCI"] == "Needs evidence" and f["framework_results"]["HIPAA"] == "Partial"
+    assert f["framework_results"]["PCI"] == "Needs evidence" and f["framework_results"]["HIPAA"] == "Recommended"
     on = result(lambda d: obj(d, "wafpolicy", "waf-portal").update(mode="WAF_MODE_ENFORCEMENT"), "WAF-02")[1]
     a, b = r["compliance_mapping"]["PCI"], on["compliance_mapping"]["PCI"]
     assert a["failed"] == b["failed"] and a["passed"] == b["passed"] - 1

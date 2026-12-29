@@ -459,7 +459,7 @@ class ScopeScreen(Screen):
         if rtype:
             fw = [k for k in core.applicable_frameworks(rtype) if k in (self.fw_selected or set())]
             checks = len(core.checks_in_scope(core.REPORT_SCOPE[rtype], fw)) if fw else 0
-            t.append(f"  |  {len(fw)} framework(s), {checks} checks  |  {core.DURATIONS[self._dkey()][0]}")
+            t.append(f"  |  {len(fw)} framework(s), {checks} mapped checks  |  {core.DURATIONS[self._dkey()][0]}")
         if self.query_one("#opt-sanitize", Checkbox).value:
             t.append("  |  sanitized", style="#ffb92e")
         t.append("\nSpace toggles an item; ctrl+a / ctrl+n select all or none in the focused list.", style="#9ec3d8")

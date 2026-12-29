@@ -1,6 +1,6 @@
 # VMware Avi Security Assessment Report: Platform Security: Avi Hardening Guide
 
-*Generated 2026-12-23 20:55 UTC by avi_security_report.py v1.2.0-rc.1*
+*Generated 2026-12-29 22:07 UTC by avi_security_report.py v1.2.0-rc.2*
 
 ## 1. Executive Summary
 
@@ -13,29 +13,29 @@ How the Avi Controller compares with the Avi Hardening Guide.
 | Avi version | 32.1.4 |
 | FIPS mode | Disabled |
 
-**Platform Security Score: 50/100**
+**Platform Security Score: 45/100**
 
 | Area | Results passing |
 |---|---|
 | Management Access | 3/8 |
 | Accounts and Authentication | 5/6 |
 | Logging, SNMP and Time | 1/5 |
-| Backup and Software | 2/3 |
+| Backup and Software | 1/3 |
 
 **Action required: 2 High finding(s) need attention first.**
 
-- The Platform Security Score is 50/100 (Medium): 11 of 22 results pass.
+- The Platform Security Score is 45/100 (Low): 10 of 22 results pass.
 - The weakest area is Logging, SNMP and Time, with 1 of 5 results passing.
 - 6 result(s) need a person: the configuration alone cannot settle them. They do not count in the score.
 
 ## 2. Results Overview
 
-- Results that fail: **11**
+- Results that fail: **12**
 - Critical findings: **0**
 - High findings: **2**
 - Results that need review: **6**
 
-Results by status (total 28): Pass 11, Fail 11, Needs review 6, Not applicable 0
+Results by status (total 28): Pass 10, Fail 12, Needs review 6, Not applicable 0
 
 **Results by Area**
 
@@ -44,7 +44,7 @@ Results by status (total 28): Pass 11, Fail 11, Needs review 6, Not applicable 0
 | Management Access | 3 | 5 | 1 | 0 | High |
 | Accounts and Authentication | 5 | 1 | 4 | 0 | Low |
 | Logging, SNMP and Time | 1 | 4 | 0 | 0 | High |
-| Backup and Software | 2 | 1 | 1 | 0 | Medium |
+| Backup and Software | 1 | 2 | 1 | 0 | Medium |
 
 *The guide does not number or rate its recommendations. The check IDs (HG) and severities are this tool's own.*
 
@@ -122,11 +122,12 @@ Whether the Controller can be restored, and whether it runs a fixed release.
 |---|---|---|---|---|
 | HG-SYS-01 Remote backup | High | Scheduled: yes; remote copy: remote server backup.demo.lab | Scheduled backups copied to a remote server | Pass |
 | HG-SYS-02 Backup passphrase | Medium | Passphrase: set | A complex passphrase | Needs review |
-| HG-SYS-03 Security advisories | Critical | Version 32.1.4: no match. Check for advisories newer than December 2026 | No known advisory applies (list of December 2026) | Pass |
+| HG-SYS-03 Security advisories | Medium | avi-se-3 on 32.1.3: affected by VMSA-2026-0011, up to eight vulnerabilities, rated Moderate or Low for Avi; most need an administrator account (CVE-2026-123919 to CVE-2026-123926). Fixed in 32.1.4. To check: Controller and avi-se-1, avi-se-2 on 32.1.4: CVE-2026-98432 (a Linux kernel flaw in the Controller and the Service Engines, reachable on their management interfaces) is fixed in 32.1.4-2p1. https://knowledge.broadcom.com/external/article/461453; avi-se-3 on 32.1.3: CVE-2026-98432 (a Linux kernel flaw in the Controller and the Service Engines, reachable on their management interfaces) is fixed in 32.1.4-2p1. https://knowledge.broadcom.com/external/article/461453 | No advisory in the list applies | Fail |
 | HG-SYS-04 Service Engine versions | Medium | On another release: avi-se-3 | The same release as the Controller | Fail |
 
 **How to fix it**
 
+- **HG-SYS-03 Security advisories** (Controller): Upgrade the Controller and the Service Engines to the fixed release named in the finding, or later.
 - **HG-SYS-04 Service Engine versions** (Controller): Administration &gt; Controller &gt; System Update: upgrade the Service Engine groups to the Controller's release.
 
 ## 4. What You Need to Confirm
@@ -172,6 +173,7 @@ These results do not count in the score. Confirm each one, then record it with a
 | P3 (90 days) | Medium | HG-LOG-01 SNMP access list | Controller | Administration &gt; System Settings &gt; Access: list the trusted networks for SNMP. |
 | P3 (90 days) | Medium | HG-LOG-02 SNMP version | Controller | Administration &gt; System Settings &gt; SNMP: choose SNMP V3. |
 | P3 (90 days) | Medium | HG-LOG-04 Syslog encryption | Controller | Controller shell: configure alertsyslogconfig &lt;name&gt; &gt; syslog\_servers &gt; tls\_enable, with a client certificate. |
+| P3 (90 days) | Medium | HG-SYS-03 Security advisories | Controller | Upgrade the Controller and the Service Engines to the fixed release named in the finding, or later. |
 | P3 (90 days) | Medium | HG-SYS-04 Service Engine versions | Controller | Administration &gt; Controller &gt; System Update: upgrade the Service Engine groups to the Controller's release. |
 | P4 (planned) | Low | HG-ACC-06 Login banner and message of the day | Controller | Administration &gt; System Settings &gt; Access: set Login Banner and Message of the Day. |
 | P4 (planned) | Low | HG-USR-07 Password history | Controller | Administration &gt; Accounts &gt; User Profiles &gt; Default-User-Account-Profile: set the password history to 8. |
@@ -208,7 +210,7 @@ Source: VMware Avi Load Balancer Hardening Guide 32.1.x, version 1. The guide do
 | HG-LOG-05 | Medium | Time synchronization | NTP configured |
 | HG-SYS-01 | High | Remote backup | Scheduled backups copied to a remote server |
 | HG-SYS-02 | Medium | Backup passphrase | A complex passphrase |
-| HG-SYS-03 | Critical | Security advisories | No known advisory applies (list of December 2026) |
+| HG-SYS-03 | Critical | Security advisories | No advisory in the list applies |
 | HG-SYS-04 | Medium | Service Engine versions | The same release as the Controller |
 
 ## Appendix B. Method and Data Collection Gaps

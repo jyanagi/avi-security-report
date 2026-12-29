@@ -1,0 +1,16 @@
+virtual_service,waf_policy,waf_mode,rule_id,attack_type,rule_name,rule_group,matches,logged_only
+acme-scm-web,scm-waf-policy,ENFORCEMENT,920170,Malformed or unusual request,,CRS_920_Protocol_Enforcement,7310,False
+acme-scm-web,scm-waf-policy,ENFORCEMENT,942100,SQL injection,,CRS_942_Application_Attack_SQLI,2280,False
+acme-scm-web,scm-waf-policy,ENFORCEMENT,4000001,Virtual patch,Block Log4Shell lookups (CVE-2021-44228),scm-virtual-patches,1604,False
+acme-scm-web,scm-waf-policy,ENFORCEMENT,932100,Remote command execution,,CRS_932_Application_Attack_RCE,1490,True
+acme-scm-web,scm-waf-policy,ENFORCEMENT,941110,Cross-site scripting,,CRS_941_Application_Attack_XSS,412,False
+acme-scm-web,scm-waf-policy,ENFORCEMENT,930110,Local file inclusion,,CRS_930_Application_Attack_LFI,233,False
+payments-api,payments-waf-policy,ENFORCEMENT,942100,SQL injection,,CRS_942_Application_Attack_SQLI,1402,False
+payments-api,payments-waf-policy,ENFORCEMENT,942110,SQL injection,,CRS_942_Application_Attack_SQLI,903,False
+payments-api,payments-waf-policy,ENFORCEMENT,944150,Java attack,,CRS_944_Application_Attack_Java,611,False
+payments-api,payments-waf-policy,ENFORCEMENT,913100,Vulnerability scanner,,CRS_913_Scanner_Detection,295,False
+patient-portal,portal-waf-policy,DETECTION_ONLY,920170,Malformed or unusual request,,CRS_920_Protocol_Enforcement,15200,True
+patient-portal,portal-waf-policy,DETECTION_ONLY,941100,Cross-site scripting,,CRS_941_Application_Attack_XSS,4120,True
+patient-portal,portal-waf-policy,DETECTION_ONLY,932130,Remote command execution,,CRS_932_Application_Attack_RCE,2204,True
+patient-portal,portal-waf-policy,DETECTION_ONLY,930100,Local file inclusion,,CRS_930_Application_Attack_LFI,1311,True
+patient-portal,portal-waf-policy,DETECTION_ONLY,913100,Vulnerability scanner,,CRS_913_Scanner_Detection,567,True

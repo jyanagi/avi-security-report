@@ -1,6 +1,6 @@
 # VMware Avi Security Assessment Report: Platform Security: Avi Hardening Guide - Executive Summary
 
-*Generated 2026-12-23 20:55 UTC by avi_security_report.py v1.2.0-rc.1*
+*Generated 2026-12-29 22:07 UTC by avi_security_report.py v1.2.0-rc.2*
 
 ## 1. Executive Summary
 
@@ -13,24 +13,24 @@ How the Avi Controller compares with the Avi Hardening Guide.
 | Avi version | 32.1.4 |
 | FIPS mode | Disabled |
 
-**Platform Security Score: 50/100**
+**Platform Security Score: 45/100**
 
 | Area | Results passing |
 |---|---|
 | Management Access | 3/8 |
 | Accounts and Authentication | 5/6 |
 | Logging, SNMP and Time | 1/5 |
-| Backup and Software | 2/3 |
+| Backup and Software | 1/3 |
 
 **Action required: 2 High finding(s) need attention first.**
 
-- The Platform Security Score is 50/100 (Medium): 11 of 22 results pass.
+- The Platform Security Score is 45/100 (Low): 10 of 22 results pass.
 - The weakest area is Logging, SNMP and Time, with 1 of 5 results passing.
 - 6 result(s) need a person: the configuration alone cannot settle them. They do not count in the score.
 
 ## 2. Results
 
-Results by status (total 28): Pass 11, Fail 11, Needs review 6, Not applicable 0
+Results by status (total 28): Pass 10, Fail 12, Needs review 6, Not applicable 0
 
 **Results by Area**
 
@@ -39,7 +39,7 @@ Results by status (total 28): Pass 11, Fail 11, Needs review 6, Not applicable 0
 | Management Access | 3 | 5 | 1 | 0 | High |
 | Accounts and Authentication | 5 | 1 | 4 | 0 | Low |
 | Logging, SNMP and Time | 1 | 4 | 0 | 0 | High |
-| Backup and Software | 2 | 1 | 1 | 0 | Medium |
+| Backup and Software | 1 | 2 | 1 | 0 | Medium |
 
 **Top Priorities**
 

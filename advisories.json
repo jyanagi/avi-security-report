@@ -1,0 +1,41 @@
+{
+  "about": "Security advisories that affect Avi. Update this file as described in README.md, 'Security advisories'. 'updated' is the day someone last compared it with Broadcom's list.",
+  "updated": "2026-12-29",
+  "advisories": [
+    {
+      "id": "VMSA-2026-0005",
+      "severity": "Critical",
+      "url": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/37926",
+      "summary": "seven vulnerabilities, including an authentication bypass (CVE-2026-47865 to CVE-2026-47871)",
+      "affected": [
+        {"from": "22.1.1", "to": "22.1.7", "fixed": "30.2.7"},
+        {"from": "30.1.1", "to": "30.2.6", "fixed": "30.2.7"},
+        {"from": "31.1.1", "to": "31.2.2", "fixed": "31.2.2-2p3"},
+        {"from": "32.1.1", "to": "32.1.1", "fixed": "32.1.2"}
+      ]
+    },
+    {
+      "id": "VMSA-2026-0011",
+      "severity": "Medium",
+      "url": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626",
+      "summary": "up to eight vulnerabilities, rated Moderate or Low for Avi; most need an administrator account (CVE-2026-123919 to CVE-2026-123926)",
+      "affected": [
+        {"from": "22.1.1", "to": "22.1.7", "fixed": "32.1.4"},
+        {"from": "30.1.1", "to": "30.2.7", "fixed": "32.1.4"},
+        {"from": "31.1.1", "to": "31.2.3", "fixed": "32.1.4"},
+        {"from": "32.1.1", "to": "32.1.3", "fixed": "32.1.4"}
+      ]
+    },
+    {
+      "id": "CVE-2026-98432",
+      "confirm": true,
+      "url": "https://knowledge.broadcom.com/external/article/461453",
+      "summary": "a Linux kernel flaw in the Controller and the Service Engines, reachable on their management interfaces",
+      "affected": [
+        {"from": "0.0.0", "to": "31.2.3", "fixed": "31.2.3-2p1"},
+        {"from": "31.2.4", "to": "32.1.4", "fixed": "32.1.4-2p1"}
+      ]
+    }
+  ],
+  "reviewed": []
+}

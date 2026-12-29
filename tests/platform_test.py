@@ -147,7 +147,7 @@ def test_local_users_on_another_profile():
 
 
 def test_advisories_by_release():
-    for version, status in (("32.1.1", "FAIL"), ("32.1.2", "PASS"), ("30.2.6", "FAIL"), ("30.2.7", "PASS")):
+    for version, status in (("32.1.1", "FAIL"), ("32.1.3", "FAIL"), ("30.2.7", "FAIL"), ("31.2.3", "FAIL")):
         assert one("HG-SYS-03", lambda d: d.update(version=version), "hardening") == status, version
 
 

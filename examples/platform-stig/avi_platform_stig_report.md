@@ -1,6 +1,6 @@
 # VMware Avi Security Assessment Report: Platform Security: VMware STIG Readiness Guide
 
-*Generated 2026-12-23 20:55 UTC by avi_security_report.py v1.2.0-rc.1*
+*Generated 2026-12-29 22:07 UTC by avi_security_report.py v1.2.0-rc.2*
 
 ## 1. Executive Summary
 

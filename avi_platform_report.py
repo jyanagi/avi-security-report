@@ -9,7 +9,9 @@ This module is loaded by avi_security_report.py when a Platform Security report 
 configuration (GET requests) and reuses the main script's page design, risk policy, history and sanitizing.
 """
 import csv
+import datetime as dt
 import html
+import json
 import logging
 import os
 import re
@@ -48,14 +50,256 @@ AREAS = [
     ("engine", "Service Engines and Virtual Services", "How the data plane is set up on each virtual service."),
 ]
 
-# Security advisories for Avi, with the first fixed release of each branch. Update the date together with the list.
-ADVISORY_DATE = "December 2026"
-ADVISORIES = [
-    {"id": "VMSA-2026-0005", "severity": "Critical", "what": "seven vulnerabilities, including an authentication bypass "
-     "(CVE-2026-47865 to CVE-2026-47871)",
-     "affected": [((22, 1, 1), (22, 1, 7), "30.2.7", None), ((30, 1, 1), (30, 2, 6), "30.2.7", None),
-                  ((31, 1, 1), (31, 2, 2), "31.2.2-2p3", ((31, 2, 2), 3)), ((32, 1, 1), (32, 1, 1), "32.1.2", None)]},
-]
+# --------------------------------------------------------------------------
+# Security advisories: read from advisories.json, so that the list can be updated without changing the program
+# --------------------------------------------------------------------------
+
+ADVISORY_FILE = "advisories.json"
+ADVISORY_STALE_DAYS = 30
+ADVISORY_PAGE = "https://support.broadcom.com/web/ecx/security-advisory"
+ADVISORY_API = ADVISORY_PAGE + "/-/securityadvisory/getSecurityAdvisoryList"
+ADVISORY_LOOKBACK_DAYS = 365
+SEVERITIES = ("Critical", "High", "Medium", "Low")
+_VERSION = re.compile(r"\d+\.\d+\.\d+(-\d+p\d+)?")
+_AVI = re.compile(r"\bAvi\b|NSX Advanced Load Balancer", re.I)
+_list: Optional[Dict[str, Any]] = None  # the list in use
+
+
+class AdvisoryError(Exception):
+    pass
+
+
+def load_advisories(path: Optional[str] = None) -> Dict[str, Any]:
+    """Read and check a list, then use it for this run. A mistake stops the run: a wrong range could hide an advisory."""
+    global _list
+    src = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), ADVISORY_FILE)
+    try:
+        with open(src, encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except OSError as e:
+        raise AdvisoryError(f"cannot read the advisory list {src} ({e.strerror or e})")
+    except ValueError as e:
+        raise AdvisoryError(f"{src} is not valid JSON: {e}")
+    bad: List[str] = []
+    if not isinstance(raw, dict) or not isinstance(raw.get("advisories"), list) or not isinstance(raw.get("reviewed", []), list):
+        raise AdvisoryError(f"{src} needs 'updated' and a list called 'advisories'; 'reviewed' is an optional list")
+    try:
+        updated = dt.date.fromisoformat(str(raw.get("updated")))
+        if updated > dt.date.today() + dt.timedelta(days=1):  # a day of slack for time zones
+            bad.append("'updated' is in the future")
+    except ValueError:
+        bad.append("'updated' must be a date such as 2026-12-29")
+        updated = dt.date.today()
+    if not raw["advisories"]:
+        bad.append("'advisories' is empty")
+    seen = set()
+    for n, a in enumerate(raw["advisories"], 1):
+        if not isinstance(a, dict):
+            bad.append(f"entry {n} is not an object")
+            continue
+        name = str(a.get("id") or f"entry {n}")
+        if name in seen:
+            bad.append(f"{name} is listed twice")
+        seen.add(name)
+        bad += [f"{name}: '{k}' is missing" for k in ("id", "url", "summary") if not isinstance(a.get(k), str) or not a[k].strip()]
+        if not str(a.get("url") or "https://").startswith("https://"):
+            bad.append(f"{name}: 'url' must start with https://")
+        if a.get("confirm") not in (None, True, False):
+            bad.append(f"{name}: 'confirm' must be true or false")
+        if not a.get("confirm") and a.get("severity") not in SEVERITIES:
+            bad.append(f"{name}: 'severity' must be one of {', '.join(SEVERITIES)}")
+        rows = a.get("affected")
+        if not isinstance(rows, list) or not rows:
+            bad.append(f"{name}: 'affected' needs at least one version range")
+            continue
+        for r in rows:
+            vals = [str(r.get(k) or "") for k in ("from", "to", "fixed")] if isinstance(r, dict) else ["", "", ""]
+            if not all(_VERSION.fullmatch(v) for v in vals) or "p" in vals[0] + vals[1]:
+                bad.append(f"{name}: each range needs 'from' and 'to' such as 32.1.1, and 'fixed' such as 32.1.4 or 32.1.4-2p1")
+                continue
+            (low, _), (high, _), (fix, patch) = map(_version_of, vals)
+            if low > high:
+                bad.append(f"{name}: 'from' {vals[0]} is later than 'to' {vals[1]}")
+            elif low <= fix <= high and not (patch and fix == high):
+                bad.append(f"{name}: the fixed release {vals[2]} is inside the affected range {vals[0]} to {vals[1]}")
+    if bad:
+        raise AdvisoryError(f"{src} has {len(bad)} problem(s): " + "; ".join(bad))
+    _list = {**raw, "updated": updated, "source": os.path.basename(src)}
+    return _list
+
+
+def advisory_list() -> Dict[str, Any]:
+    return _list or load_advisories()
+
+
+def advisory_age() -> Dict[str, Any]:
+    d = advisory_list()["updated"]
+    age = max(0, (dt.date.today() - d).days)
+    return {"updated": d.isoformat(), "age_days": age, "stale": age > ADVISORY_STALE_DAYS}
+
+
+def stale_warning() -> str:
+    """Empty when the list is recent enough."""
+    a = advisory_age()
+    return (f"The security advisory list is {a['age_days']} days old (last updated {a['updated']}), so newer advisories may be "
+            "missing from this report.") if a["stale"] else ""
+
+
+def _known_text() -> str:
+    return stale_warning() or f"Check for advisories newer than {advisory_list()['updated'].isoformat()}"
+
+
+def advisories_for(version: str) -> Tuple[List[Tuple[dict, str]], Optional[str], bool]:
+    """(advisories that apply with their fixed release, note on what has to be confirmed, version understood)"""
+    v, patch = _version_of(version)
+    if len(v) < 3:
+        return [], None, False
+    hits, check = [], []
+    for a in advisory_list()["advisories"]:
+        for r in a["affected"]:
+            if not _version_of(r["from"])[0] <= v <= _version_of(r["to"])[0]:
+                continue
+            fix, fix_patch = _version_of(r["fixed"])
+            if fix_patch and v == fix:  # fixed by a patch of this same release
+                if patch is not None and patch >= fix_patch:
+                    continue
+                if patch is None and not a.get("confirm"):
+                    check.append(f"{a['id']} applies below {r['fixed']}. {a['url']}")
+                    continue
+            if a.get("confirm"):
+                check.append(f"{a['id']} ({a['summary']}) is fixed in {r['fixed']}. {a['url']}")
+            else:
+                hits.append((a, r["fixed"]))
+    return hits, "; ".join(check) or None, True
+
+
+def _day(text: Any) -> Optional[dt.date]:
+    """'06 October 2026' -> date, whatever the language of the computer."""
+    m = re.match(r"\s*(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})", str(text or ""))
+    months = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+    try:
+        return dt.date(int(m.group(3)), months.index(m.group(2).lower()) + 1, int(m.group(1))) if m else None
+    except ValueError:
+        return None
+
+
+def fetch_advisory_catalog(version: str) -> List[Dict[str, Any]]:
+    """Broadcom's public list of advisories. It has titles and dates, but not the affected and fixed versions."""
+    import requests
+    size = 10000
+    try:
+        r = requests.post(ADVISORY_API, timeout=120, headers={"Accept": "application/json", "User-Agent": f"avi-security-report/{version}"},
+                          json={"pageNumber": 0, "pageSize": size, "searchVal": "", "segment": "",
+                                "sortInfo": {"column": "", "order": ""}})
+    except requests.RequestException as e:
+        raise AdvisoryError(f"could not reach support.broadcom.com ({type(e).__name__})")
+    if r.status_code in (403, 429, 503):
+        raise AdvisoryError(f"Broadcom's site refused the request (HTTP {r.status_code}). It does not always answer scripts")
+    try:
+        data = r.json() if r.ok else {}
+        items = data["data"]["list"] if data.get("success") else None
+    except (ValueError, KeyError, TypeError, AttributeError):
+        items = None
+    if not isinstance(items, list) or not items or not all(isinstance(x, dict) for x in items):
+        raise AdvisoryError(f"Broadcom's answer was not a list of advisories (HTTP {r.status_code})")
+    if len(items) >= size:
+        raise AdvisoryError("Broadcom's list is longer than this check reads")
+    if not any("title" in x and _day(x.get("published")) for x in items):
+        raise AdvisoryError("the format of Broadcom's list has changed")
+    return items
+
+
+def compare_catalog(items: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Advisories that mention Avi and are not in the list, listed ones that changed since, and ones that cannot be told."""
+    cur = advisory_list()
+    updated = cur["updated"]
+    since = updated - dt.timedelta(days=ADVISORY_LOOKBACK_DAYS)
+    listed = {str(a["id"]).upper() for a in cur["advisories"]}
+    done = {str(x.get("id") if isinstance(x, dict) else x).upper() for x in cur.get("reviewed", [])}
+    out: Dict[str, Any] = {"new": [], "changed": [], "unclear": [], "since": since, "read": len(items)}
+    for x in items:
+        title, products = str(x.get("title") or ""), str(x.get("supportProducts") or "")
+        m = re.search(r"VMSA-\d{4}-\d+", title, re.I)
+        aid = m.group(0).upper() if m else str(x.get("documentId") or x.get("notificationId") or "?").upper()
+        last = max([d for d in (_day(x.get("published")), _day(x.get("updated"))) if d], default=None)
+        item = {"id": aid, "title": title, "published": str(x.get("published") or "?"), "updated": str(x.get("updated") or "?"),
+                "severity": str(x.get("severity") or "?").capitalize(), "url": str(x.get("notificationUrl") or ADVISORY_PAGE),
+                "cves": str(x.get("affectedCve") or "")}
+        if aid in listed or aid in done:
+            if last and last > updated:
+                out["changed"].append(item)
+        elif _AVI.search(title + " " + products):
+            if not last or last >= since:
+                out["new"].append(item)
+        elif products.rstrip().endswith("...") and m and (not last or last >= updated):
+            out["unclear"].append(item)  # the product names are cut off, so Avi could be among them
+    return out
+
+
+def check_advisories(version: str) -> int:
+    """--check-advisories: 0 nothing to review, 1 something to review, 2 the check could not be done."""
+    a = advisory_age()
+    print(f"Advisory list: {advisory_list()['source']}, last updated {a['updated']} ({a['age_days']} days ago), "
+          f"{len(advisory_list()['advisories'])} entries.")
+    try:
+        found = compare_catalog(fetch_advisory_catalog(version))
+    except AdvisoryError as e:
+        print(f"\nThe check could NOT be done: {e}.\nThis does not mean that there is nothing new. Open {ADVISORY_PAGE} in a "
+              "browser, search for \"Avi\" and compare the result with the list.")
+        return 2
+    print(f"Compared with {found['read']:,} Broadcom advisories. Avi advisories are looked for since {found['since'].isoformat()}.")
+    for key, head in (("new", "Mention Avi and are not in your list"),
+                      ("changed", "Already in your list, but changed at Broadcom since its date"),
+                      ("unclear", "Product names are cut off in Broadcom's list. Open them to see whether Avi is affected")):
+        if found[key]:
+            print(f"\n{head}:")
+            for x in found[key]:
+                print(f"  {x['id']}  {x['severity']}  published {x['published']}, updated {x['updated']}\n    {x['title']}\n"
+                      f"    {x['url']}")
+    if found["new"]:
+        print("\nStarting point for the new entries. Take severity, summary and versions from the advisory page:")
+        for x in found["new"]:
+            sev = x["severity"] if x["severity"] in SEVERITIES else ""
+            print(json.dumps({"id": x["id"], "severity": sev, "url": x["url"], "summary": x["cves"],
+                              "affected": [{"from": "", "to": "", "fixed": ""}]}, indent=2))
+    todo = any(found[k] for k in ("new", "changed", "unclear"))
+    print("\nAfter the review, set 'updated' in the file to today. Put advisories that do not affect Avi in 'reviewed'." if todo else
+          "\nNothing new for Avi. Set 'updated' in the file to today to record this check.")
+    print("Flaws that Broadcom covers only in a support article or in the release notes are not in this list. Check the Avi "
+          "release notes too.")
+    return 1 if todo else 0
+
+
+def software_status(core, client, version: str) -> Dict[str, Any]:
+    """Controller and Service Engine versions against the advisories, for the web and application reports."""
+    groups: Dict[str, List[str]] = {}
+    note = (f"Compared with the list of Broadcom advisories last updated {advisory_list()['updated'].isoformat()}. "
+            + (stale_warning() or "Check for newer ones.") + " This table does not change a score.")
+    try:
+        for s in client.paginate("/api/serviceengine-inventory", tenant="*"):
+            v = str((s.get("runtime") or {}).get("version") or "").split("(")[0].strip()
+            groups.setdefault(v, []).append(str((s.get("config") or {}).get("name") or s.get("uuid")))
+    except core.AviError as e:
+        client.gaps.append(f"Service Engine versions unavailable: {e}")
+        note += " The Service Engine versions could not be read."
+    rows = []
+    for comp, ver, names in [("Controller", version, [])] + [
+            (f"{len(n)} Service Engine(s): {', '.join(sorted(n)[:4])}" + (" ..." if len(n) > 4 else ""), v, sorted(n))
+            for v, n in sorted(groups.items())]:
+        hits, check, known = advisories_for(ver)
+        base = {"component": comp, "version": ver or "not reported", "engines": names}
+        for a, fixed in hits:
+            rows.append({**base, "status": "Affected", "advisory": f"{a['id']} ({a['severity']}): {a['summary']}. {a['url']}",
+                         "action": f"Upgrade to {fixed} or later."})
+        if check or not known:
+            rows.append({**base, "status": "Check", "advisory": check if check else
+                         "The version could not be compared",
+                         "action": "Confirm the installed patch, or that Broadcom's workaround is in place. The API does not "
+                                   "show either one." if known else "Compare the version with the current Broadcom advisories."})
+        elif not hits:
+            rows.append({**base, "status": "No match", "advisory": "None known", "action": "Nothing to do now."})
+    return {"rows": rows, "note": note, "list": advisory_age(), "warning": stale_warning()}
+
 
 # Text a Standard Mandatory DoD Notice and Consent Banner has to contain, from NALB-CO-000013
 DOD_BANNER = (
@@ -918,24 +1162,39 @@ def _version_of(text: str) -> Tuple[Tuple[int, ...], Optional[int]]:
     return nums, int(p.group(1)) if p else None
 
 
-@rule("HG-SYS-03", "system", "Security advisories", f"No known advisory applies (list of {ADVISORY_DATE})",
+@rule("HG-SYS-03", "system", "Security advisories", "No advisory in the list applies",
       "Upgrade the Controller and the Service Engines to the fixed release named in the finding, or later.", "Critical")
 def _(d):
-    v, patch = _version_of(d.version)
-    if len(v) < 3:
-        return "REVIEW", f"Version: {d.version}", "Compare the version with the current Broadcom advisories."
-    for a in ADVISORIES:
-        for low, high, fixed, patched in a["affected"]:
-            if not low <= v <= high:
-                continue
-            if patched and v == patched[0]:
-                if patch is None:
-                    return "REVIEW", f"Version {d.version}: {a['id']} applies below {fixed}", \
-                        "Check the installed patch. The Controller did not report one."
-                if patch >= patched[1]:
-                    continue
-            return "FAIL", f"Version {d.version} is affected by {a['id']}: {a['what']}. Fixed in {fixed}"
-    return "PASS", f"Version {d.version}: no match. Check for advisories newer than {ADVISORY_DATE}"
+    vers = {CONTROLLER: d.version}
+    unread = ""
+    try:
+        for s in d.all("serviceengine-inventory"):
+            name = (s.get("config") or {}).get("name") or s.get("uuid")
+            vers[name] = str((s.get("runtime") or {}).get("version") or "").split("(")[0].strip()
+    except Unread:
+        unread = ". The Service Engine versions could not be read"
+    late = f". {stale_warning()}" if stale_warning() else ""
+    bad, ask = {}, {}
+    for name, ver in vers.items():
+        hits, check, known = advisories_for(ver)
+        for a, fixed in hits:
+            bad.setdefault((a["id"], ver, fixed), (a, []))[1].append(name)
+        if check or not known:
+            ask.setdefault((ver or "not reported", check or "the version could not be compared"), []).append(name)
+
+    def who(names):
+        ses = [n for n in names if n != CONTROLLER]
+        return " and ".join(([CONTROLLER] if CONTROLLER in names else []) + ([d.who(ses, "se")] if ses else []))
+    todo = "; ".join(f"{who(n)} on {v}: {c}" for (v, c), n in ask.items())
+    if bad:
+        text = ". ".join(f"{who(n)} on {v}: affected by {a['id']}, {a['summary']}. Fixed in {fixed}" for (_i, v, fixed), (a, n) in
+                         bad.items())
+        worst = min((a["severity"] for a, _ in bad.values()), key=("Critical", "High", "Medium", "Low").index)
+        return "FAIL", text + (f". To check: {todo}" if todo else "") + unread + late, "", worst
+    if todo or unread:
+        return "REVIEW", (todo or f"{CONTROLLER} on {d.version}: no match") + unread + late, \
+            "Confirm the installed patch, or that Broadcom's workaround is in place. The API does not show either one."
+    return "PASS", f"No match for the Controller or its Service Engines. {_known_text()}"
 
 
 @rule("HG-SYS-04", "system", "Service Engine versions", "The same release as the Controller",
@@ -989,7 +1248,8 @@ def run_rules(core, d: Platform, baseline: str, vss: List[Tuple[dict, str]], wor
             LOG.debug("Rule %s failed", r.rid, exc_info=True)
             d.gaps.append(f"Platform: rule {r.rid} could not be evaluated on {target} ({e})")
             res = ("REVIEW", "The setting has an unexpected format", "Check this setting yourself.")
-        return {"check_id": r.rid, "vs": target, "vs_uuid": uuid, "tenant": tenant, "status": res[0], "severity": r.severity,
+        return {"check_id": r.rid, "vs": target, "vs_uuid": uuid, "tenant": tenant, "status": res[0],
+                "severity": res[3] if len(res) > 3 else r.severity,  # a rule can rate what it found
                 "found": res[1], "confirm": res[2] if len(res) > 2 else ""}
 
     for r in rules:
@@ -1064,8 +1324,8 @@ def run(core, client, args, sel: Dict[str, Any], ctxc: Dict[str, Any], baseline:
 
     def to_finding(e):
         r = rules[e["check_id"]]
-        return core.Finding(r.rid, r.title, r.area, r.severity, "FAIL", e["vs"], e["tenant"], e["found"], r.fix, {},
-                            residual_risk=r.severity)
+        return core.Finding(r.rid, r.title, r.area, e["severity"], "FAIL", e["vs"], e["tenant"], e["found"], r.fix, {},
+                            residual_risk=e["severity"])
 
     findings = sorted((to_finding(e) for e in evals if e["status"] == "FAIL"), key=lambda f: (order(f.severity), f.check_id, f.vs))
     governance, with_na = None, score_of(evals)
@@ -1144,6 +1404,7 @@ def build_report(core, client, args, sel, ctxc, baseline, d, rules, evals, findi
         "script_version": core.SCRIPT_VERSION, "demo": bool(args.demo),
         "tls_verification": bool(args.demo or args.ca_bundle or not args.insecure),
         "framework_keys": [baseline], "frameworks": [info["label"]], "pqc_target": "CNSA 2.0",
+        "advisory_list": advisory_age(),
         "checks_in_scope": sorted(rules), "rule_fingerprints": fingerprints(core, rules),
         "report_id": str(__import__("uuid").uuid4()),
         "generated_by": getattr(client, "username", None) or ("demo" if args.demo else "unknown"),
@@ -1179,7 +1440,7 @@ def fingerprints(core, rules: Dict[str, Rule]) -> Dict[str, str]:
             src = inspect.getsource(r.fn)
         except (OSError, TypeError):
             src = core.SCRIPT_VERSION
-        extra = repr(ADVISORIES) if rid == "HG-SYS-03" else ""
+        extra = json.dumps(advisory_list()["advisories"], sort_keys=True) if rid == "HG-SYS-03" else ""
         out[rid] = hashlib.sha256(f"{r.severity}{src}{extra}".encode()).hexdigest()[:12]
     out["_scoring"] = "platform-1"
     return out
@@ -1304,6 +1565,8 @@ def build_page(core, report: dict, summary: bool, full_name: str) -> Dict[str, A
     if stig and not m["controller_version"].startswith("31."):
         msgs.append(f"The Readiness Guide was written for Avi 31.x and this Controller runs {m['controller_version']}. Some settings "
                     f"moved; the checks read both forms.")
+    if stale_warning():
+        msgs.append(stale_warning())
     g = report["governance"]
     if g:
         msgs.append(f"Customer decisions: {g['lowered']} finding(s) rated lower, {g['raised']} rated higher and "
@@ -1354,7 +1617,7 @@ def build_page(core, report: dict, summary: bool, full_name: str) -> Dict[str, A
             sec({"level": 0, "id": "s3", "title": f"{k}. Risk Governance", "blocks": governance_blocks(gov, True)})
             k += 1
         if hist:
-            sec({"level": 0, "id": "s4", "title": f"{k}. Changes Since Last Assessment", "blocks": [("history", True)]})
+            sec({"level": 0, "id": "s4", "title": f"{k}. {hist['title']}", "blocks": [("history", True)]})
         page["sections"][-1]["blocks"].append(("small", f"Every result, with evidence and steps to fix it: {full_name}. "
                                                         f"{base['note']}"))
         return page
@@ -1398,7 +1661,7 @@ def build_page(core, report: dict, summary: bool, full_name: str) -> Dict[str, A
         sec({"level": 0, "id": "s6", "title": f"{k}. Risk Governance", "break": True, "blocks": governance_blocks(gov, False)})
         k += 1
     if hist:
-        sec({"level": 0, "id": "s7", "title": f"{k}. Changes Since Last Assessment", "break": True, "blocks": [("history", False)]})
+        sec({"level": 0, "id": "s7", "title": f"{k}. {hist['title']}", "break": True, "blocks": [("history", False)]})
     if stig:
         seen: Dict[str, dict] = {e["check_id"]: e for e in evals}
         ref = {"title": None, "header": ["Rule", "CAT", "Requirement", "CCI", "SRG"], "widths": [1.15, 0.6, 4.0, 0.9, 1.7],

@@ -1,0 +1,16 @@
+virtual_service,waf_policy,waf_mode,rule_id,attack_type,rule_name,rule_group,matches,logged_only
+vs-03,wafpolicy-01,ENFORCEMENT,920170,Malformed or unusual request,,CRS_920_Protocol_Enforcement,7310,False
+vs-03,wafpolicy-01,ENFORCEMENT,942100,SQL injection,,CRS_942_Application_Attack_SQLI,2280,False
+vs-03,wafpolicy-01,ENFORCEMENT,4000001,Virtual patch,[custom rule],wafgroup-01,1604,False
+vs-03,wafpolicy-01,ENFORCEMENT,932100,Remote command execution,,CRS_932_Application_Attack_RCE,1490,True
+vs-03,wafpolicy-01,ENFORCEMENT,941110,Cross-site scripting,,CRS_941_Application_Attack_XSS,412,False
+vs-03,wafpolicy-01,ENFORCEMENT,930110,Local file inclusion,,CRS_930_Application_Attack_LFI,233,False
+vs-05,wafpolicy-02,ENFORCEMENT,942100,SQL injection,,CRS_942_Application_Attack_SQLI,1402,False
+vs-05,wafpolicy-02,ENFORCEMENT,942110,SQL injection,,CRS_942_Application_Attack_SQLI,903,False
+vs-05,wafpolicy-02,ENFORCEMENT,944150,Java attack,,CRS_944_Application_Attack_Java,611,False
+vs-05,wafpolicy-02,ENFORCEMENT,913100,Vulnerability scanner,,CRS_913_Scanner_Detection,295,False
+vs-06,wafpolicy-03,DETECTION_ONLY,920170,Malformed or unusual request,,CRS_920_Protocol_Enforcement,15200,True
+vs-06,wafpolicy-03,DETECTION_ONLY,941100,Cross-site scripting,,CRS_941_Application_Attack_XSS,4120,True
+vs-06,wafpolicy-03,DETECTION_ONLY,932130,Remote command execution,,CRS_932_Application_Attack_RCE,2204,True
+vs-06,wafpolicy-03,DETECTION_ONLY,930100,Local file inclusion,,CRS_930_Application_Attack_LFI,1311,True
+vs-06,wafpolicy-03,DETECTION_ONLY,913100,Vulnerability scanner,,CRS_913_Scanner_Detection,567,True

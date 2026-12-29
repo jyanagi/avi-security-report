@@ -34,6 +34,7 @@ One run can write several reports. Here **All** with both platform guides and th
 - [Terminal UI](#terminal-ui)
 - [Output files](#output-files)
 - [Platform Security](#platform-security)
+- [Security advisories](#security-advisories)
 - [How it works](#how-it-works)
 - [Risk governance](#risk-governance)
 - [Assessment history](#assessment-history)
@@ -52,9 +53,9 @@ One run can write several reports. Here **All** with both platform guides and th
 ## Features
 
 **Cryptographic posture**
-- TLS version inventory from configuration and from observed handshakes in the selected time window
+- TLS version inventory from configuration and from logged requests in the selected time window
 - Cipher suite analysis: strong / legacy / weak / insecure, FIPS-approved, CNSA 1.0 and CNSA 2.0 suites
-- PQC readiness: ML-KEM key exchange groups (pure and hybrid), ML-DSA certificates, observed PQC handshake rate
+- PQC readiness: ML-KEM key exchange groups (pure and hybrid), ML-DSA certificates, the share of requests over post-quantum connections
 - Certificate inventory: key type and size, signature hash, expiry, self-signed, CNSA key strength
 
 **Application security**
@@ -94,7 +95,7 @@ One run can write several reports. Here **All** with both platform guides and th
 
 ## Report gallery
 
-Most screenshots come from the sample report in [`examples/`](examples/), generated with `--demo` or `--demo --report-type platform`. The risk governance and history screenshots come from [`examples/risk-governance/`](examples/risk-governance/), which adds a sample risk policy and has four simulated earlier runs.
+Most screenshots come from the sample report in [`examples/`](examples/), generated with `--demo` or `--demo --report-type platform`. The risk governance and history screenshots come from [`examples/risk-governance/`](examples/risk-governance/), which adds a sample risk policy and has two simulated earlier runs.
 
 ### Executive summary report
 
@@ -125,13 +126,17 @@ Findings are grouped into remediation projects. **Projects at a Glance** shows t
 
 ### Overview of current security posture
 
-Headline tiles, open findings by severity, the observed TLS version mix and the posture of every virtual service.
+Headline tiles, open findings by severity, the TLS version mix of logged requests and the posture of every virtual service.
 
 ![Overview](docs/images/14-overview.png)
 
+The Controller and Service Engine versions are compared with the list of security advisories (see [Security advisories](#security-advisories)):
+
+![Software versions and security advisories](docs/images/28-software-advisories.png)
+
 ### Project details
 
-Each project has its own section with metric tiles, the supporting data tables, its findings and the recommended actions. TLS version inventory, and cipher suite analysis per SSL/TLS profile with observed traffic percentages:
+Each project has its own section with metric tiles, the supporting data tables, its findings and the recommended actions. TLS version inventory, and cipher suite analysis per SSL/TLS profile with traffic percentages:
 
 ![TLS and cipher analysis](docs/images/02-tls-cipher-analysis.png)
 
@@ -145,13 +150,17 @@ Certificate inventory with expiry status and CNSA 1.0 / 2.0 key strength.
 
 ### Application security
 
-WAF coverage and API discovery results.
+For each application, the WAF section shows how far it is from enforcement, what this run saw and the next step:
 
-![WAF and API discovery](docs/images/05-waf-api-discovery.png)
+![Path to WAF enforcement](docs/images/05-waf-enforcement-path.png)
 
-API endpoint inventory with SOZA classification and authentication signals, plus bot and DDoS protections.
+It then lists the rules that matched most, followed by the client IP addresses, their locations and the virtual patches:
 
-![API endpoints and bot/DDoS](docs/images/06-api-endpoints-bot-ddos.png)
+![Top matched WAF rules](docs/images/29-waf-top-rules.png)
+
+API discovery results and the endpoint inventory, with SOZA classification and authentication signals. Bot and DDoS protections have their own project.
+
+![API discovery and endpoints](docs/images/06-api-endpoints.png)
 
 ### Compliance mapping
 
@@ -159,7 +168,7 @@ Each framework gets an alignment score, a reference legend and a list of gaps wi
 
 ![Needs your evidence](docs/images/22-needs-evidence.png)
 
- This example is DoD ZT RA 2.0, mapped to pillars and capabilities.
+This example is DoD ZT RA 2.0, mapped to pillars and capabilities.
 
 ![DoD ZT compliance mapping](docs/images/07-compliance-dod-zt.png)
 
@@ -380,7 +389,7 @@ The report type and framework menus only offer choices that produce checks:
 | Web & Application Security | All 10 |
 | Application Security | GDPR, HIPAA, PCI-DSS 4.0.1, NIST SP 800-207, DoD ZT RA 2.0, NIST SP 800-53 |
 
-CNSA 1.0, CNSA 2.0, FIPS 140-3 and FIPS 140-2 cover only cryptographic controls (TLS, ciphers, PQC, certificates). Those checks do not run in an Application Security report, so the menu leaves these four frameworks out and prints a note explaining why. Each framework in the menu shows how many checks it will run for the chosen report type. See [Report type scope](#report-type-scope) for exactly which checks each report type runs.
+CNSA 1.0, CNSA 2.0, FIPS 140-3 and FIPS 140-2 cover only cryptographic controls (TLS, ciphers, PQC, certificates). Those checks do not run in an Application Security report, so the menu leaves these four frameworks out and prints a note explaining why. Each framework in the menu shows how many checks map to it for the chosen report type. See [Report type scope](#report-type-scope) for exactly which checks each report type runs.
 
 A profile works the same way: frameworks with no checks in the report type are left out with a warning.
 
@@ -501,7 +510,7 @@ Duration?
   [b] back   [q] quit
 Select: 3
 INFO    Reports: Platform Security (Avi Hardening Guide, VMware STIG Readiness Guide) + Web & Application Security
-INFO    Profile: DoD and national security | Frameworks: CNSA 2.0, FIPS 140-3, HIPAA, NIST SP 800-207, DoD ZT RA 2.0, NIST SP 800-53 (38 checks in scope)
+INFO    Profile: DoD and national security | Frameworks: CNSA 2.0, FIPS 140-3, HIPAA, NIST SP 800-207, DoD ZT RA 2.0, NIST SP 800-53 (38 checks run)
 Avi security assessment: 4 virtual service(s) on https://avi-demo.lab
 INFO    Analyzing 4 virtual service(s) with 4 worker(s)
 ⠇ Analyzing VS                     ━━━━━━━━━━━━━━━━╺━━━━━━━━━━━━━━━━ 2/4  50% 0:00:41 ETA 0:00:38
@@ -509,16 +518,16 @@ INFO    Analyzing 4 virtual service(s) with 4 worker(s)
 ⠇   patient-portal: GET wafpolicy
 
 ======================================================================
- Platform Security report complete in 0.3s (Avi Hardening Guide)
- Platform score 50/100 (Medium) | Pass: 11, Fail: 11, Needs review: 6, Not applicable: 0
- Output: avi_reports/avi-platform-hardening-report-20261223-145047
+ Platform Security report complete in 0.2s (Avi Hardening Guide)
+ Platform score 45/100 (Low) | Pass: 10, Fail: 12, Needs review: 6, Not applicable: 0
+ Output: avi_reports/avi-platform-hardening-report-20261229-222000
    - ... 9 files
 ======================================================================
 
 ======================================================================
- Platform Security report complete in 0.4s (VMware STIG Readiness Guide)
+ Platform Security report complete in 0.3s (VMware STIG Readiness Guide)
  Platform score 41/100 (Low) | Not a finding: 23, Open: 20, Not reviewed: 4, Not applicable: 0
- Output: avi_reports/avi-platform-stig-report-20261223-145047
+ Output: avi_reports/avi-platform-stig-report-20261229-222000
    - avi_platform_stig_report.json
    - avi_platform_stig_report_checks.csv
    - avi_platform_stig_report_findings.csv
@@ -531,16 +540,18 @@ INFO    Analyzing 4 virtual service(s) with 4 worker(s)
 ======================================================================
 
 ======================================================================
- Web & Application Security report complete in 1.0s
- Security posture 73/100 (Medium) | Critical: 1, High: 7, Medium: 18, Low: 21
+ Web & Application Security report complete in 0.9s
+ Security posture 71/100 (Medium) | Critical: 2, High: 8, Medium: 18, Low: 22
  PQC readiness 56/100 (Medium) | 2/4 VS with ML-KEM, 2 at CNSA 2.0 KEM level
- Output: avi_reports/avi-full-report-20261223-145048
+ Output: avi_reports/avi-full-report-20261229-222000
    - avi_full_security_report.json
    - avi_full_security_report_findings.csv
    - avi_full_security_report_vs_inventory.csv
    - avi_full_security_report_cipher_inventory.csv
    - avi_full_security_report_certificates.csv
    - avi_full_security_report_api_inventory.csv
+   - avi_full_security_report_waf_rule_matches.csv
+   - avi_full_security_report_waf_sources.csv
    - avi_full_security_report_compliance_matrix.csv
    - avi_full_security_report.md
    - avi_full_security_report.html
@@ -548,7 +559,6 @@ INFO    Analyzing 4 virtual service(s) with 4 worker(s)
    - avi_full_security_report_executive_summary.md
    - avi_full_security_report_executive_summary.html
    - avi_full_security_report_executive_summary.pdf
- 1 data gap(s) noted (see report appendix / run.log)
 ======================================================================
 ```
 
@@ -561,19 +571,24 @@ When output is not a terminal (cron, CI, `> file`), or with `--no-progress`, the
 `--dry-run` connects, resolves the tenant, cloud, virtual service, report type and framework selection, measures controller latency and then stops. It prints the plan and does not query analytics or write any files:
 
 ```text
-                Dry run: nothing has been queried for analysis and no files were written
-| Controller       | https://avi-demo.lab (v32.1.4, FIPS mode off)                       |
-| Virtual services | 4 (4 with TLS) across engineering: 2, finance: 1, healthcare: 1      |
-| Report           | Web & Application Security, Last Quarter (90 days)                  |
-| Profile          | Custom                                                               |
-| Frameworks       | CNSA 2.0, PCI-DSS 4.0.1, DoD ZT RA 2.0 (38 checks)                   |
-| API calls        | about 35 configuration + 43 analytics                                |
-| Measured latency | 200 ms median per call (from discovery)                              |
-| Estimated time   | 0:03 to 0:12 with 4 worker(s); long windows make analytics slower    |
-| Sanitize         | no                                                                   |
-| Risk policy      | none                                                                 |
-| History          | no earlier reports found                                             |
-| Would write      | 13 file(s) in 1 folder(s) under /home/you/avi-security-report/...    |
+Dry run: nothing has been queried for analysis and no files were written
+┌──────────────────┬───────────────────────────────────────────────────────────────────────────────┐
+│ Controller       │ https://avi-demo.lab (v32.1.4, FIPS mode off)                                 │
+│ Virtual services │ 4 (4 with TLS) across engineering: 2, finance: 1, healthcare: 1               │
+│ Report           │ Web & Application Security, Last Quarter (90 days)                            │
+│ Profile          │ Custom                                                                        │
+│ Frameworks       │ CNSA 2.0, PCI-DSS 4.0.1, DoD ZT RA 2.0 (38 checks mapped; the score uses all  │
+│                  │ security checks)                                                              │
+│ API calls        │ about 21 configuration (bulk loaded) + up to 44 analytics; services with no   │
+│                  │ traffic in the window need fewer                                              │
+│ Measured latency │ 200 ms median per call (from discovery)                                       │
+│ Estimated time   │ 0:06 to 0:15 with 4 worker(s); long windows make analytics queries slower     │
+│ Sanitize         │ no                                                                            │
+│ Risk policy      │ none                                                                          │
+│ History          │ 3 earlier report(s) in /home/you/avi-security-report/avi_reports; only        │
+│                  │ comparable ones are used                                                      │
+│ Would write      │ 17 file(s) in 1 folder(s) under /home/you/avi-security-report/avi_reports     │
+└──────────────────┴───────────────────────────────────────────────────────────────────────────────┘
 ```
 
 Virtual services are analyzed in parallel. By default the script uses 4 workers below 20 virtual services, 8 below 200 and 12 above; `--workers N` (1 to 16) overrides it.
@@ -662,9 +677,12 @@ python3 avi_security_report.py --non-interactive --vs payments-api,patient-porta
 | `--max-api-paths` | 1000 | Maximum URI paths collected per VS for API discovery |
 | `--timeout` | 60 | Seconds per API request |
 | `--cert-warn-days` / `--cert-crit-days` | 30 / 7 | Certificate expiry thresholds |
-| `--require-fips` | off | Raise FIPS findings to High |
+| `--require-fips` | off | Raise FIPS findings to High. This affects their priority, not the security score |
 | `--risk-policy FILE` | none | YAML or JSON file with not applicable checks and your own residual risk (see [Risk governance](#risk-governance)) |
+| `--advisories FILE` | `advisories.json` next to the script | Advisory list to use (see [Security advisories](#security-advisories)) |
+| `--check-advisories` | off | Compare the list with Broadcom's site, print what to review and exit. Needs internet access, not a controller |
 | `--history FOLDER` | the `--output-dir` folder | Folder with earlier JSON reports to compare with (see [Assessment history](#assessment-history)) |
+| `--baseline REPORT.json` | none | Compare with this one saved report and ignore reports made in between. Not together with `--history` or `--no-history` |
 | `--no-history` | off | Do not compare with earlier reports |
 | `--openapi-spec VS=FILE` | none | OpenAPI baseline for SOZA classification (repeatable) |
 | `--api-discovery-endpoint TEMPLATE` | probe | Native Avi WAAP API discovery path containing `{vs_uuid}` |
@@ -713,7 +731,7 @@ The mouse works too, in terminals that support it.
 
 ![Terminal UI complete](docs/images/18-tui-complete.png)
 
-History is automatic here too. `--risk-policy`, `--history` and `--no-history` work with `--tui`; pass them on the command line.
+History is automatic here too. `--risk-policy`, `--history`, `--baseline` and `--no-history` work with `--tui`; pass them on the command line.
 
 The interface only gathers choices and shows progress. Connection, analysis and report writing use the same code as the command line, so the reports are identical.
 
@@ -733,6 +751,8 @@ Each report gets a timestamped folder such as `avi_reports/avi-full-report-20261
 | `*_cipher_inventory.csv` | Every enabled cipher with strength, FIPS and CNSA flags (supports PCI-DSS 12.3.3) |
 | `*_certificates.csv` | Key, signature, expiry, CNSA key status, VS usage |
 | `*_api_inventory.csv` | API endpoints with SOZA class, hits, auth signal, sensitive data |
+| `*_waf_rule_matches.csv` | Every matched WAF rule per virtual service, with attack type, match count and whether it only logs |
+| `*_waf_sources.csv` | Client IP addresses and locations of flagged and rejected requests, per virtual service |
 | `*_compliance_matrix.csv` | Framework alignment, each gap with its control reference, and requirements that need evidence |
 | `*_risk_register.csv` | With `--risk-policy`: every finding with its severity, residual risk, your decision, framework result, reason, approver and review date |
 | `*_risk_policy_notes.csv` | With `--risk-policy`: review dates that have passed and rules that matched nothing |
@@ -747,7 +767,7 @@ The HTML and PDF reports are organized like a security assessment report:
 |---|---|
 | Cover and table of contents | Report name, report ID, period, controller and who generated it; linked contents (and PDF bookmarks) |
 | 1. Executive Summary | Report details, the Security Posture Score with checks passing per project, the PQC Readiness Score with its components, a verdict, key messages and the Recommended Projects cards |
-| 2. Overview of Current Security Posture | Headline tiles, findings by severity, observed TLS versions and a posture table for every virtual service |
+| 2. Overview of Current Security Posture | Headline tiles, findings by severity, TLS versions of logged requests and a posture table for every virtual service |
 | 3. Recommended Project Details | One section per project: metric tiles, supporting data (TLS and cipher inventory, PQC readiness, certificates, WAF, API discovery and endpoints, bot and DDoS, transport, logging), findings and recommended actions |
 | 4. Compliance Mapping | Scorecard, then each framework with its reference legend and gaps |
 | 5. Risk Ratings and Remediation | Prioritized remediation plan and every finding |
@@ -800,7 +820,7 @@ python3 avi_security_report.py --demo --report-type platform --platform-baseline
 - **Newer releases:** Avi 32.1 moved several account settings that the STIG Readiness Guide describes. The checks read both places.
 - **Risk policy, history and `--sanitize`** work as in the other reports. One policy file can hold rules for all of them. Reports are compared only with earlier ones of the same baseline.
 - **FIPS mode** is required by the STIG Readiness Guide. Avi 32.1 does not support post-quantum key exchange or ML-DSA in FIPS mode, so this rule and a PQC project cannot both be met.
-- **Security advisories (HG-SYS-03)** come from a short list in `ADVISORIES` in `avi_platform_report.py`, dated December 2026. Check for newer advisories yourself.
+- **Security advisories (HG-SYS-03)** compare the Controller and every Service Engine with the list in `advisories.json`. The finding takes the severity of the worst advisory that applies. The web and application reports show the same comparison in section 2, unscored. See [Security advisories](#security-advisories).
 
 The sample reports are in [`examples/platform-hardening/`](examples/platform-hardening/) and [`examples/platform-stig/`](examples/platform-stig/).
 
@@ -843,7 +863,7 @@ With a risk policy or earlier reports, the same extra files are written as for t
 | HG-LOG-05 | Time synchronization | NTP configured | Medium |
 | HG-SYS-01 | Remote backup | Scheduled backups copied to a remote server | High |
 | HG-SYS-02 | Backup passphrase | A complex passphrase | Medium |
-| HG-SYS-03 | Security advisories | No known advisory applies (list of December 2026) | Critical |
+| HG-SYS-03 | Security advisories | No advisory in the list applies | Critical, or the advisory's own severity |
 | HG-SYS-04 | Service Engine versions | The same release as the Controller | Medium |
 
 The guide also makes recommendations that no API shows. The report lists them for you to confirm:
@@ -893,6 +913,54 @@ The guide also makes recommendations that no API shows. The report lists them fo
 | NALB-SE-000072 | WAF injection signatures | CRS groups 920, 931, 932 and 942 enabled | II |
 | NALB-SE-000073 | WAF enforcement | Enforcement mode | II |
 | NALB-SE-000077 | WAF policy assigned | Every HTTP virtual service has a WAF policy | II |
+
+## Security advisories
+
+The tool compares the Avi versions with `advisories.json`, a list that is kept next to the scripts. It never reads Broadcom's site during a report, so reports also work without internet access.
+
+**Update the list without a new version of the tool.** Replace `advisories.json`, or point to another copy with `--advisories FILE`. The file is checked when the tool starts. If it is missing or has a mistake, the tool names the problem and stops, so that a report never shows a pass based on a broken list.
+
+**Look for newer advisories** on a computer with internet access. No controller is needed:
+
+```bash
+python3 avi_security_report.py --check-advisories
+```
+
+It lists Broadcom advisories that mention Avi and are not in the file, listed ones that Broadcom changed since the file's date, and VMware advisories whose product names are cut off in Broadcom's list. It never edits the file, because Broadcom's list does not contain the affected and fixed versions. It looks back one year before the file's date.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Nothing to review |
+| 1 | Something to review |
+| 2 | The check could not be done. This does not mean that nothing is new |
+
+After the review:
+
+1. Open each advisory and copy its versions into a new entry. The command prints a starting point.
+2. Put advisories that do not affect Avi in `reviewed`, for example `"reviewed": ["VMSA-2027-0001"]`, so that they are not shown again.
+3. Set `updated` to the day of the check, even if nothing was new.
+4. Look at the Avi release notes too. Some flaws are only described in a support article, such as CVE-2026-98432.
+
+An entry looks like this:
+
+```json
+{
+  "id": "VMSA-2026-0005",
+  "severity": "Critical",
+  "url": "https://support.broadcom.com/...",
+  "summary": "seven vulnerabilities, including an authentication bypass",
+  "affected": [
+    {"from": "31.1.1", "to": "31.2.2", "fixed": "31.2.2-2p3"},
+    {"from": "32.1.1", "to": "32.1.1", "fixed": "32.1.2"}
+  ]
+}
+```
+
+- `from` and `to` are releases, both included. `fixed` is a release or a patch. If a patch of the last affected release has the fix, use that patch.
+- `severity` is `Critical`, `High`, `Medium` or `Low`. Use Broadcom's rating for Avi, and write Moderate as `Medium`.
+- `"confirm": true` shows the entry as something to check instead of a finding. Use it when Broadcom gives no severity for Avi, or when a workaround cannot be seen through the API.
+
+**When the list is more than 30 days old**, the reports say so in the summary and next to the software versions, and the tool logs a warning. The warning does not change a score.
 
 ## How it works
 
@@ -1023,6 +1091,11 @@ These are planning estimates and do not account for the number of services. Adju
   | Medium | 50 to 80 | Yellow |
   | High | Above 80 | Green |
 
+- Findings about an existing WAF (WAF-02 to WAF-06) cost at most 10 points together, and never more than having no WAF. Adding a WAF therefore never lowers a score. Appendix B shows the points given back in the **WAF limit** column.
+- **The score does not depend on the selected frameworks.** It always covers every security check of the report type. Compliance is reported separately, per framework.
+- Seven checks measure only a CNSA or FIPS requirement: CRY-05, CRY-06, CRT-05, PQC-02, PQC-03, PQC-04 and PLT-01. They run when a framework that lists them is selected, count in its compliance result and cost no points, because they are not a weakness elsewhere. Change the list in `COMPLIANCE_ONLY`.
+- The report type still matters: Web Security and Application Security run different checks, so their scores differ. The PQC Readiness Score is separate, and its target depends on whether CNSA 2.0 is selected.
+- Appendix B also explains why each check has its severity.
 - Any Critical finding caps the score at 80, so a virtual service with an open critical issue can never show as High.
 - The overall security posture is the average of the virtual service scores, with the same cap when any Critical finding exists.
 - The "checks passing" bars under the score in the executive summary show how many checks pass in each project area. They explain where the deductions come from; they do not feed the score. Appendix B lists the deductions for every virtual service.
@@ -1039,7 +1112,7 @@ These are planning estimates and do not account for the number of services. Adju
 
 When the controller runs in FIPS mode, configured ML-KEM groups are never negotiated, so those virtual services count at the TLS 1.3 level; Appendix C shows this row only on FIPS-mode controllers. Appendix C lists the level of every TLS virtual service. The score appears in Web Security and Web & Application Security reports, even when no selected framework asks for PQC.
 
-**Framework alignment** is passed checks divided by evaluated checks for that framework:
+**Framework alignment** is passed checks divided by evaluated checks for that framework. Only checks the framework mandates or that support a requirement count; see [mapping levels](#mapping-levels):
 - Aligned: 90% or higher
 - Partial: 60% or higher
 - Gap: below 60%
@@ -1048,14 +1121,14 @@ When the controller runs in FIPS mode, configured ML-KEM groups are never negoti
 
 | Check | Requirement | Why it depends on you |
 |---|---|---|
-| WAF-02 | PCI-DSS 6.4.2 | Detection mode is allowed when every alert is investigated immediately |
+| WAF-02 | PCI-DSS 6.4.2 | Detection mode is allowed when every alert is investigated immediately. Evaluation mode inspects only a sample, so it counts as a gap. |
 | PQC-01 | PCI-DSS 12.3.3 | It asks for a cipher inventory and a plan for weakened cryptography, not for ML-KEM |
 
 **Remediation priorities:**
 
 | Priority | Criteria |
 |---|---|
-| P1 (immediate) | Critical, or High mapped to PCI-DSS, HIPAA or CNSA 2.0 |
+| P1 (immediate) | Critical, or High where PCI-DSS, HIPAA or CNSA 2.0 mandates the check |
 | P2 (30 days) | Other High |
 | P3 (90 days) | Medium |
 | P4 (planned) | Low |
@@ -1116,12 +1189,15 @@ There is no database: the reports are the history. Keep the `json` format enable
 | To | Use |
 |---|---|
 | Compare with reports stored somewhere else | `--history FOLDER` (searched with its subfolders) |
+| Compare with one chosen report, for example day 20 with day 1 | `--baseline REPORT.json` |
 | Write a report without history, for example for a different audience | `--no-history` |
 
 ```bash
 python3 avi_security_report.py --controller avi-ctrl.example.com                       # history from ./avi_reports
 python3 avi_security_report.py --controller avi-ctrl.example.com --history /mnt/reports/customer-a
 ```
+
+**Baseline:** without `--baseline`, New and Resolved mean "since the previous report". With it, the run is compared only with the report you name, and reports made in between are ignored. The section is then called **Changes Since the Baseline**. Both reports need the same controller and report type. A sanitized report cannot be a baseline.
 
 Several controllers can share one output folder, because each report is compared only with reports from the same controller. JSON reports from earlier versions of this tool work too.
 
@@ -1135,7 +1211,7 @@ Several controllers can share one output folder, because each report is compared
 | Rule changed | The result differs, but the check itself or its settings changed between the runs |
 | Not assessed now | It was open, and the service or check is not part of this run |
 
-- **Comparable reports** have the same controller, report type and frameworks (or platform baseline). The report counts the ones it skipped and says why. Sanitized reports are skipped, because their placeholders differ between runs. Switching the profile changes the frameworks, so it starts a new comparison.
+- **Comparable reports** have the same controller and report type (or platform baseline). Their frameworks may differ, except for reports from before the score covered every check, which need the same frameworks. The report counts the ones it skipped and says why. Sanitized reports are skipped, because their placeholders differ between runs. Switching the profile changes the frameworks, so it starts a new comparison.
 - **Services** are followed by UUID, so a rename keeps its history. A service that was deleted and created again with the same name and tenant keeps it too.
 - **Different service selections** change the overall score. When they differ, the report also shows the score for the services in both runs.
 - **Days open** counts from the first report in which the finding was open without a pass in between.
@@ -1189,8 +1265,8 @@ A complete sanitized sample is in [`examples/sanitized/`](examples/sanitized/).
 
 ## Compliance frameworks
 
-Selecting frameworks narrows the report:
-- **Checks:** only checks mapped to at least one selected framework run. Findings, security posture scores and the remediation plan reflect only those checks.
+Selecting frameworks decides what the compliance results cover. It does not change the security score:
+- **Checks:** every security check of the report type runs. A finding that no selected framework covers is listed with "None of the selected frameworks". The checks that only measure a CNSA or FIPS requirement run when such a framework is selected.
 - **Mapping:** the compliance section, the compliance matrix and each finding's control references list only the selected frameworks.
 - **Inventory:** the inventory sections are always shown in full for context.
 
@@ -1206,6 +1282,20 @@ Selecting frameworks narrows the report:
 | NIST SP 800-207 | `800-207` | Seven zero trust tenets, quoted from Section 2.1 |
 | DoD ZT RA 2.0 | `dod-zt` | Pillars and Capability Execution Roadmap capabilities |
 | NIST SP 800-53 | `800-53` | SC-5, SC-8, SC-12, SC-13, SC-17, SC-23, SI-4, SI-10, AU-2, AU-11, AU-12, CM-7, CM-8, AC-3, IA-2 |
+
+### Mapping levels
+
+Every check has a level for each framework it maps to:
+
+| Level | Meaning | Counts in the alignment |
+|---|---|---|
+| Mandated | The framework's text asks for it | Yes |
+| Supporting | It helps meet a requirement that does not name it | Yes |
+| Recommended | Good practice the framework does not ask for | No, listed in its own table |
+
+For example, PCI-DSS 6.4.2 mandates detecting and preventing web attacks on public applications (WAF-01, WAF-02). It does not ask for bot management, rate limiting or a higher paranoia level, so BOT-01, DOS-01 and WAF-05 are recommendations under PCI-DSS. HIPAA and GDPR set outcomes and name no product, so none of their mappings is mandated. A certificate that is close to expiry is a recommendation; an expired one is a gap.
+
+The levels are this tool's reading of each framework. **Have them confirmed by a qualified assessor before you rely on them.** To change them, edit `MAPPING_LEVELS` and `LEVEL_DEFAULT` in the script. Alignment percentages from before 1.2.0-rc.2 counted recommendations too, so they are not comparable; the history section says so.
 
 ### NIST SP 800-207 tenets
 
@@ -1258,25 +1348,25 @@ These are the checks of the web and application reports. Platform Security has i
 | CRY-05 | Non-FIPS-approved ciphers | Medium | Crypto |
 | CRY-06 | No CNSA 1.0 suite and P-384/RSA-3072 certificate | Low | Crypto |
 | CRY-07 | TLS 1.3 0-RTT early data enabled | Low | Crypto |
-| CRY-08 | Deprecated TLS observed in live traffic | High | Crypto |
+| CRY-08 | Clients still connect with TLS 1.1 or older | High | Crypto |
 | PQC-01 | No ML-KEM key exchange configured (Medium if EC Named Curve is `auto`) | High | PQC |
 | PQC-02 | ML-KEM below CNSA 2.0 level (no ML-KEM-1024) | Medium | PQC |
 | PQC-03 | No usable ML-DSA-87 certificate (CNSA 2.0 only) | Low | PQC |
-| PQC-04 | Under 50% of observed handshakes use ML-KEM | Info | PQC |
+| PQC-04 | Fewer than half of requests use post-quantum key exchange | Info | PQC |
 | CRT-01 | Certificate expired or within the critical / warning window | Critical / High / Medium | Certificate |
 | CRT-02 | Weak key (RSA under 2048, EC under 256) | Critical | Certificate |
 | CRT-03 | SHA-1 or MD5 signature | High | Certificate |
 | CRT-04 | Self-signed certificate on VS | Medium | Certificate |
 | CRT-05 | Key below CNSA 1.0 strength | Low | Certificate |
 | WAF-01 | No WAF on HTTP VS | Critical | WAF |
-| WAF-02 | WAF in detection-only mode | High | WAF |
+| WAF-02 | WAF logs attacks but does not block them (detection or evaluation mode) | High | WAF |
 | WAF-03 | Critical CRS groups disabled or coverage under 90% | High / Medium | WAF |
 | WAF-04 | CRS older than 12 months | Medium | WAF |
 | WAF-05 | Paranoia level LOW | Low | WAF |
 | WAF-06 | No positive security model or learning | Low | WAF |
 | BOT-01 | No bot policy or fewer than 2 detectors | Medium | Bot / DDoS |
 | DOS-01 | No rate limiting (network allow and deny rules alone do not count) | Medium | Bot / DDoS |
-| TRN-01 | Plain HTTP listener without HTTPS redirect | High | Transport |
+| TRN-01 | Plaintext HTTP listener without HTTPS redirect | High | Transport |
 | TRN-02 | HSTS disabled, or max-age under 365 days (Low) | Medium | Transport |
 | TRN-03 | Secure / HttpOnly cookie flags off | Low | Transport |
 | LOG-01 | Non-significant logs off, so only errors are logged | Medium | Logging |
@@ -1300,6 +1390,17 @@ These are the checks of the web and application reports. Platform Security has i
 The Service Engine group has a separate throttle, which the tool does not read. If you do not need full logging, mark LOG-01 as not applicable in a [risk policy](#risk-governance).
 
 **About BKD-01:** the check reads every pool a virtual service uses directly, through pool groups and through HTTP policy rules. Pools that only a DataScript selects are not seen.
+
+**WAF guidance:** the WAF project section has five tables besides the coverage:
+
+| Table | What it shows |
+|---|---|
+| Path to WAF enforcement | The stage of each HTTP service (no WAF, evaluation, detection, enforcement), what the run saw and the next step. It suggests [WAF evaluation](https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/virtual-services/virtual-service-policies/waf-evaluation.html) on Avi 31.2.1 and later, and detection mode before that. |
+| Top 10 matched WAF rules | Counted across every service with a WAF, from the log field `waf_log.rule_logs.rule_id`. A request that matches several rules counts once for each. The full list is in `*_waf_rule_matches.csv`. |
+| Top 10 client IP addresses and locations | Requests the WAF flagged or rejected, counted across every service with a WAF. If the controller does not limit the answer to WAF events, the table is left out and the data gaps say so. |
+| Virtual patches and custom rules | The policy's own rule groups. The API has no label for a virtual patch, so the table goes by CVE numbers and the word "patch" in names. |
+
+Custom rules are named from the WAF policy, or from one log entry when the policy no longer has the rule. A rule that neither names is shown as "Not found in the policy". Client IP addresses can be personal data: use `--sanitize` before sharing a report outside your organization. WAF-05 and WAF-06 do not apply in evaluation mode, because Avi does not allow those settings there.
 
 **WAF warnings:** a policy in enforcement mode can still let attacks through, so the report adds unscored warnings in two cases:
 
@@ -1420,15 +1521,17 @@ python3 avi_security_report.py --demo --vs acme-scm-web --report-type app \
   --openapi-spec acme-scm-web=tests/sample_openapi_acme_scm.yaml
 ```
 
-To test risk policies, profiles, history, ML-DSA, logging, the check rules and Platform Security:
+To test risk policies, profiles, history, ML-DSA, logging, the check rules, Platform Security and advisories:
 
 ```bash
+python3 tests/advisories_test.py
 python3 tests/risk_policy_test.py
 python3 tests/history_test.py
 python3 tests/pqc_test.py
 python3 tests/logging_test.py
 python3 tests/checks_test.py
 python3 tests/platform_test.py
+python3 tests/guidance_test.py
 ```
 
 ## Scheduling
@@ -1493,6 +1596,11 @@ Configuration checks still run either way.
 
 ## Limitations
 
+- Security advisories come from a list that people maintain (`advisories.json`). The tool does not know about newer advisories until the list is updated, and it warns when the list is more than 30 days old.
+- `--check-advisories` uses the address behind Broadcom's own advisory page. Broadcom does not document it, so it can change, and the site sometimes refuses scripts. The check then says that it failed.
+- The patch level and Broadcom's workarounds are not always visible in the API. Versions that depend on them are marked "Check", not "Affected".
+- Percentages of traffic count Avi log entries (one per HTTP request), not TLS handshakes. When only errors are logged, they describe those entries.
+- Documentation links follow the major version of the Controller: 32.x opens the 32.1 documentation, 31.x the 31.2, 30.x the 30.2 and 22.x the 22.1. The link text names the release. Where a release has no page on a topic, the link opens the closest section or guide of that release. New releases are added in `DOC_RELEASES` and `DOC_PAGES`.
 - Configuration is a point-in-time snapshot. Traffic statistics depend on the controller's log retention for the selected window; a full year usually requires external log streaming.
 - Compliance mappings reflect technical controls observable at the load balancer. They support an assessment but are not a certification. Confirm FIPS module validation status against the NIST CMVP listing.
 - Child (SNI) virtual services are assessed on their own configuration; settings inherited from the parent are not merged.
@@ -1507,6 +1615,7 @@ Configuration checks still run either way.
 avi-security-report/
 |-- avi_security_report.py        # Report generator
 |-- avi_platform_report.py        # Platform Security checks and report (used by the script above)
+|-- advisories.json               # Security advisories that affect Avi (update this file, not the code)
 |-- avi_report_tui.py             # Optional full-screen terminal UI (--tui)
 |-- requirements.txt              # Hash-pinned lock (pip install --require-hashes)
 |-- requirements.in               # Top-level dependencies
@@ -1525,8 +1634,10 @@ avi-security-report/
 |   |-- risk-governance/          # Sample with a risk policy and simulated earlier runs
 |   `-- risk-policy.example.yaml  # Sample --risk-policy file for the demo data
 `-- tests/
+    |-- advisories_test.py        # Advisory list, age warning and the comparison with Broadcom's site
     |-- avi_mock_controller.py    # Offline mock Avi controller (HTTP)
     |-- checks_test.py            # Backend, DoS, HSTS and WAF rules, and results that need evidence
+    |-- guidance_test.py          # WAF guidance, mapping levels, WAF scoring limit, advisories, baseline and links
     |-- history_test.py           # Comparison with earlier reports
     |-- logging_test.py           # Non-significant logs, throttle and time limit
     |-- platform_test.py          # Platform Security rules, menus and separate reports

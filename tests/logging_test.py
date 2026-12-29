@@ -65,9 +65,9 @@ def test_wording():
     assert "Non-significant logs" in fix and "header" not in fix.lower()
 
 
-def test_only_shown_when_logging_is_in_scope():
+def test_shown_whatever_frameworks_are_selected():
     r = run(folder(), 0, None, None, "--framework", "cnsa2")[1]
-    assert not [x for x in r["advisories"] if x["area"] == "logging"]
+    assert [x for x in r["advisories"] if x["area"] == "logging"]
 
 
 if __name__ == "__main__":

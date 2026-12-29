@@ -2,8 +2,8 @@
   "meta": {
     "controller": "https://avi-demo.lab",
     "controller_version": "32.1.4",
-    "generated_at": "2026-12-23 20:55 UTC",
-    "generated_ts": "2026-12-23T20:55:34+00:00",
+    "generated_at": "2026-12-29 22:07 UTC",
+    "generated_ts": "2026-12-29T22:07:44+00:00",
     "report_type": "platform",
     "report_type_label": "Platform Security",
     "baseline": "stig",
@@ -24,10 +24,10 @@
       "patient-portal"
     ],
     "duration_label": "Point in time",
-    "period_start": "2026-12-23",
-    "period_end": "2026-12-23",
+    "period_start": "2026-12-29",
+    "period_end": "2026-12-29",
     "fips_mode": false,
-    "script_version": "1.2.0-rc.1",
+    "script_version": "1.2.0-rc.2",
     "demo": true,
     "tls_verification": true,
     "framework_keys": [
@@ -37,6 +37,11 @@
       "VMware STIG Readiness Guide"
     ],
     "pqc_target": "CNSA 2.0",
+    "advisory_list": {
+      "updated": "2026-12-29",
+      "age_days": 0,
+      "stale": false
+    },
     "checks_in_scope": [
       "NALB-CO-000001",
       "NALB-CO-000010",
@@ -100,7 +105,7 @@
       "NALB-SE-000077": "a9911dd49753",
       "_scoring": "platform-1"
     },
-    "report_id": "ed430f13-42ac-4b4f-b692-73fcc4698659",
+    "report_id": "8b60c626-8238-414d-831f-5a0d72498d61",
     "generated_by": "demo",
     "report_title": "VMware Avi Security Assessment Report",
     "brand_logo": null
@@ -557,6 +562,7 @@
         "frameworks": [],
         "remediation": "User menu > My Account: set Session Timeout to 10.",
         "residual_risk": "High",
+        "docs": null,
         "priority": "P2 (30 days)",
         "affected": 1
       },
@@ -570,6 +576,7 @@
         "frameworks": [],
         "remediation": "Enable FIPS mode with the Controller upgrade package, after reviewing the feature limits. On Avi 32.1, post-quantum key exchange and ML-DSA do not work in FIPS mode.",
         "residual_risk": "High",
+        "docs": null,
         "priority": "P2 (30 days)",
         "affected": 1
       },
@@ -583,6 +590,7 @@
         "frameworks": [],
         "remediation": "Applications > Virtual Services > SSL Profile: accept only TLS 1.2 and TLS 1.3.",
         "residual_risk": "High",
+        "docs": null,
         "priority": "P2 (30 days)",
         "affected": 1
       },
@@ -598,6 +606,7 @@
         "frameworks": [],
         "remediation": "Applications > Virtual Services > Settings > Profiles > WAF Policy > Signatures: turn on Enable CRS auto-update.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 3
       },
@@ -613,6 +622,7 @@
         "frameworks": [],
         "remediation": "Applications > Virtual Services > Settings > Profiles > WAF Policy > Signatures: enable CRS groups 920, 931, 932 and 942.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 3
       },
@@ -628,6 +638,7 @@
         "frameworks": [],
         "remediation": "Applications > Virtual Services > Settings > Profiles > WAF Policy: set the policy to enforcement mode after tuning.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 3
       },
@@ -642,6 +653,7 @@
         "frameworks": [],
         "remediation": "Applications > Virtual Services > Settings > Profiles > WAF Policy: select or create a WAF policy.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 2
       },
@@ -655,6 +667,7 @@
         "frameworks": [],
         "remediation": "Administration > Accounts > User Profiles > Default-User-Account-Profile: set Max Concurrent Sessions to 5. Assign this profile to every local user.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -668,6 +681,7 @@
         "frameworks": [],
         "remediation": "Administration > System Settings > Access: paste the Standard Mandatory DoD Notice and Consent Banner into Login Banner.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -681,6 +695,7 @@
         "frameworks": [],
         "remediation": "Administration > Accounts > Users: delete every local user except admin.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -694,6 +709,7 @@
         "frameworks": [],
         "remediation": "Controller shell: configure systemconfiguration > portal_configuration > minimum_password_length 15. On 32.1, set the minimum length in the user account profile.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -707,6 +723,7 @@
         "frameworks": [],
         "remediation": "Administration > System Settings > SNMP: choose SNMP V3 and an Auth Type other than MD5.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -720,6 +737,7 @@
         "frameworks": [],
         "remediation": "Administration > System Settings > DNS/NTP: add trusted keys and give each NTP server its key number.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -733,6 +751,7 @@
         "frameworks": [],
         "remediation": "Administration > Accounts > User Profiles > Default-User-Account-Profile: set Account Lock Timeout to 0. Assign this profile to every local user.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -746,6 +765,7 @@
         "frameworks": [],
         "remediation": "Operations > Notifications > Syslog: add the servers. Set them on the Syslog-Config and Syslog-System alert actions, and use those actions in Syslog-Config-Events and Syslog-System-Events.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -759,6 +779,7 @@
         "frameworks": [],
         "remediation": "Templates > Security > SSL/TLS Certificates: import a certificate from an approved CA, then select it under Administration > System Settings > Access.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -772,6 +793,7 @@
         "frameworks": [],
         "remediation": "Administration > System Settings > Access: set Allowed Ciphers to aes128-ctr,aes256-ctr.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -785,6 +807,7 @@
         "frameworks": [],
         "remediation": "Templates > Security > SSL/TLS Certificates > Root/Intermediate CA: turn on Enable OCSP Stapling. If your environment has no OCSP, mark this rule as not applicable in a risk policy.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -798,6 +821,7 @@
         "frameworks": [],
         "remediation": "Applications > Virtual Services > TCP/UDP Profile > TCP Proxy: choose Custom and an Idle Duration of 600 or less.",
         "residual_risk": "Medium",
+        "docs": null,
         "priority": "P3 (90 days)",
         "affected": 1
       }

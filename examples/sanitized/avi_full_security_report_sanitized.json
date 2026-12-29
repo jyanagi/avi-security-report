@@ -2,7 +2,7 @@
   "meta": {
     "controller": "https://controller.example",
     "controller_version": "32.1.4",
-    "generated_at": "2026-12-23 20:55 UTC",
+    "generated_at": "2026-12-29 22:07 UTC",
     "report_type": "full",
     "report_type_label": "Web & Application Security",
     "tenants": [
@@ -23,7 +23,7 @@
     "duration_label": "Last 7 Days",
     "duration_seconds": 604800,
     "fips_mode": false,
-    "script_version": "1.2.0-rc.1",
+    "script_version": "1.2.0-rc.2",
     "demo": true,
     "tls_verification": true,
     "profile": "custom",
@@ -94,52 +94,54 @@
       "WAF-05",
       "WAF-06"
     ],
-    "generated_ts": "2026-12-23T20:55:32+00:00",
+    "score_basis": "all security checks",
+    "generated_ts": "2026-12-29T22:07:42+00:00",
     "rule_fingerprints": {
-      "CRY-01": "7758a6ddfae1",
+      "CRY-01": "ee49435c2884",
       "CRY-02": "a5e3d08776e6",
       "CRY-03": "48b8a09e02b4",
-      "CRY-04": "941d44d995a6",
+      "CRY-04": "c9c61449cbbd",
       "CRY-05": "eb3a81a64501",
       "CRY-06": "f2dbbb10855a",
       "CRY-07": "43065464d274",
-      "CRY-08": "776298c6ff06",
+      "CRY-08": "17383d5bec74",
       "PQC-01": "3e1bed0e2f6b",
       "PQC-02": "b2f06a7677de",
       "PQC-03": "3202af326f46",
-      "PQC-04": "752f392f32ff",
+      "PQC-04": "9dc443c703c3",
       "CRT-01": "d25116a7715e",
       "CRT-02": "a87eb98a9547",
       "CRT-03": "0ff2bc1adfcd",
       "CRT-04": "9fd2336b1f1b",
       "CRT-05": "5a0030513aff",
-      "WAF-01": "cf8859dbd539",
-      "WAF-02": "cd6766757d1f",
+      "WAF-01": "ed8e31730f8b",
+      "WAF-02": "99ca1d0dc51a",
       "WAF-03": "275fadfcbf87",
-      "WAF-04": "1627847eee2a",
-      "WAF-05": "1a6fdeafe627",
-      "WAF-06": "f1212a21b392",
+      "WAF-04": "b6f70a5e009a",
+      "WAF-05": "8c520f9e2cf5",
+      "WAF-06": "de3acfd11266",
       "BOT-01": "0ba07ca8ba89",
-      "DOS-01": "18c659a681d8",
-      "TRN-01": "cd11eb31bebd",
+      "DOS-01": "953efc779e89",
+      "TRN-01": "5a7a8ebf6799",
       "TRN-02": "10281778ffbe",
       "TRN-03": "6a553bf68c25",
-      "LOG-01": "8b0374a61151",
+      "LOG-01": "2fd0f212d32e",
       "LOG-02": "28d3143c8f1b",
       "GDP-01": "2813e5b998ff",
       "API-01": "7882eb39e988",
       "API-02": "dcc64e38612f",
       "API-03": "06ce8eb18ab5",
-      "API-04": "393ccccc4a74",
-      "AUT-01": "de04bb082cc0",
+      "API-04": "9cf5244a4be2",
+      "AUT-01": "8593a5e5b353",
       "BKD-01": "f15f7018ecf9",
       "PLT-01": "14c4434cfcb9",
-      "_scoring": "da9df1df3425"
+      "_scoring": "7b6a7f8ccf1e",
+      "_mappings": "ae2443178474"
     },
-    "report_id": "bd02647e-bbe0-4788-abbf-98dd62c35173",
+    "report_id": "70b33e1a-31fd-4ad8-af50-52aa08c78d7a",
     "generated_by": "redacted",
-    "period_start": "2026-12-16",
-    "period_end": "2026-12-23",
+    "period_start": "2026-12-22",
+    "period_end": "2026-12-29",
     "report_title": "VMware Avi Security Assessment Report",
     "brand_logo": null,
     "sanitized": true,
@@ -155,16 +157,18 @@
         "domain": 1,
         "host": 5,
         "httppolicy": 1,
-        "ip_private": 6,
+        "ip_private": 12,
         "ip_public": 1,
         "issuer": 2,
         "nsp": 1,
         "pool": 6,
         "rule": 1,
+        "se": 3,
         "sslprofile": 3,
         "tenant": 3,
         "uuid": 12,
         "vs": 6,
+        "wafgroup": 1,
         "wafpolicy": 3
       },
       "kept": "Avi built-in names (admin, Default-Cloud, System-*), CRS versions, ciphers, TLS versions, PQC groups, counts, scores, dates and compliance mappings",
@@ -173,7 +177,7 @@
   },
   "executive_summary": {
     "overall_level": "Medium",
-    "overall_score": 62,
+    "overall_score": 65,
     "pqc_score": 45,
     "pqc_level": "Low",
     "severity_counts": {
@@ -185,9 +189,9 @@
     },
     "summary": [
       "Assessed 6 virtual service(s) across 4 tenant(s) and 3 cloud(s); traffic window: Last 7 Days.",
-      "Overall security posture: Medium (62/100) with 6 critical, 12 high, 28 medium and 28 low findings.",
+      "Overall security posture: Medium (65/100) with 6 critical, 12 high, 28 medium and 28 low findings.",
       "PQC readiness: 2 of 5 TLS-terminating VS offer ML-KEM key exchange; 2 reach the CNSA 2.0 ML-KEM-1024 level.",
-      "Largest compliance gaps: NIST SP 800-53 (55.2%), DoD ZT RA 2.0 (55.6%), NIST SP 800-207 (58.2%)."
+      "Largest compliance gaps: NIST SP 800-53 (57.4%), DoD ZT RA 2.0 (57.5%), NIST SP 800-207 (61.5%)."
     ],
     "critical_findings": [
       {
@@ -211,11 +215,11 @@
         "residual_risk": "Critical",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
+          "PCI": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -228,7 +232,7 @@
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
-        "evidence": "cert-01: -6 days (2026-12-18)",
+        "evidence": "cert-01: -6 days (2026-12-24)",
         "remediation": "Renew and replace the certificate; enable automated renewal (ACME / Let's Encrypt or CA integration) under Templates > SSL/TLS Certificate.",
         "frameworks": {
           "PCI": "4.2.1 (valid certificates), ip-public-01",
@@ -286,7 +290,7 @@
       },
       {
         "check_id": "CRY-01",
-        "title": "Deprecated TLS/SSL versions enabled",
+        "title": "Outdated TLS or SSL versions enabled",
         "category": "crypto",
         "severity": "Critical",
         "status": "FAIL",
@@ -331,7 +335,7 @@
         "vs": "vs-04",
         "tenant": "tenant-01",
         "evidence": "WAF policy: none",
-        "remediation": "Attach a WAF policy (Applications > Virtual Services > Policies > WAF) using the current CRS; start in detection mode with learning, then move to enforcement.",
+        "remediation": "Attach a WAF policy with the current CRS. On Avi 31.2.1 and later, start with WAF evaluation (edit the virtual service and select Try out WAF): it inspects a sample of the traffic, never blocks a request and produces a report of the attacks it saw. On earlier releases, start in detection mode. Then tune and move to enforcement.",
         "frameworks": {
           "PCI": "6.4.2 (automated attack detection for public web apps)",
           "HIPAA": "164.308(a)(1)(ii)(B)",
@@ -344,7 +348,7 @@
         "control_effectiveness": "Not implemented",
         "framework_results": {
           "PCI": "Fail",
-          "HIPAA": "Fail",
+          "HIPAA": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "GDPR": "Fail",
@@ -361,7 +365,7 @@
         "vs": "vs-02",
         "tenant": "admin",
         "evidence": "WAF policy: none",
-        "remediation": "Attach a WAF policy (Applications > Virtual Services > Policies > WAF) using the current CRS; start in detection mode with learning, then move to enforcement.",
+        "remediation": "Attach a WAF policy with the current CRS. On Avi 31.2.1 and later, start with WAF evaluation (edit the virtual service and select Try out WAF): it inspects a sample of the traffic, never blocks a request and produces a report of the attacks it saw. On earlier releases, start in detection mode. Then tune and move to enforcement.",
         "frameworks": {
           "PCI": "6.4.2 (automated attack detection for public web apps)",
           "HIPAA": "164.308(a)(1)(ii)(B)",
@@ -374,7 +378,7 @@
         "control_effectiveness": "Not implemented",
         "framework_results": {
           "PCI": "Fail",
-          "HIPAA": "Fail",
+          "HIPAA": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "GDPR": "Fail",
@@ -392,9 +396,9 @@
       },
       {
         "framework": "CNSA 2.0",
-        "alignment_pct": 65.0,
+        "alignment_pct": 64.9,
         "status": "Partial",
-        "gap_count": 7
+        "gap_count": 6
       },
       {
         "framework": "FIPS 140-3",
@@ -410,39 +414,39 @@
       },
       {
         "framework": "GDPR",
-        "alignment_pct": 63.3,
+        "alignment_pct": 72.7,
         "status": "Partial",
-        "gap_count": 19
+        "gap_count": 11
       },
       {
         "framework": "HIPAA",
-        "alignment_pct": 60.0,
+        "alignment_pct": 63.4,
         "status": "Partial",
-        "gap_count": 22
+        "gap_count": 14
       },
       {
         "framework": "PCI-DSS 4.0.1",
-        "alignment_pct": 59.5,
-        "status": "Gap",
-        "gap_count": 26
+        "alignment_pct": 67.9,
+        "status": "Partial",
+        "gap_count": 17
       },
       {
         "framework": "NIST SP 800-207",
-        "alignment_pct": 58.2,
-        "status": "Gap",
-        "gap_count": 23
+        "alignment_pct": 61.5,
+        "status": "Partial",
+        "gap_count": 20
       },
       {
         "framework": "DoD ZT RA 2.0",
-        "alignment_pct": 55.6,
+        "alignment_pct": 57.5,
         "status": "Gap",
-        "gap_count": 31
+        "gap_count": 27
       },
       {
         "framework": "NIST SP 800-53",
-        "alignment_pct": 55.2,
+        "alignment_pct": 57.4,
         "status": "Gap",
-        "gap_count": 31
+        "gap_count": 24
       }
     ],
     "pqc": {
@@ -1353,7 +1357,7 @@
         "mldsa_level": null,
         "signature_algorithm": "sha1WithRSAEncryption",
         "weak_signature": true,
-        "not_after": "2026-12-18",
+        "not_after": "2026-12-24",
         "days_to_expiry": -6,
         "expiry_status": "expired",
         "key_strength": "weak",
@@ -1376,7 +1380,7 @@
         "mldsa_level": null,
         "signature_algorithm": "sha256WithRSAEncryption",
         "weak_signature": false,
-        "not_after": "2027-01-04",
+        "not_after": "2027-01-10",
         "days_to_expiry": 11,
         "expiry_status": "warning",
         "key_strength": "ok",
@@ -1399,7 +1403,7 @@
         "mldsa_level": null,
         "signature_algorithm": "sha384WithRSAEncryption",
         "weak_signature": false,
-        "not_after": "2027-02-06",
+        "not_after": "2027-02-12",
         "days_to_expiry": 44,
         "expiry_status": "ok",
         "key_strength": "ok",
@@ -1422,7 +1426,7 @@
         "mldsa_level": null,
         "signature_algorithm": "ecdsa-with-SHA384",
         "weak_signature": false,
-        "not_after": "2027-07-22",
+        "not_after": "2027-07-28",
         "days_to_expiry": 210,
         "expiry_status": "ok",
         "key_strength": "ok",
@@ -1445,7 +1449,7 @@
         "mldsa_level": "87",
         "signature_algorithm": "ML-DSA-87",
         "weak_signature": false,
-        "not_after": "2027-10-19",
+        "not_after": "2027-10-25",
         "days_to_expiry": 299,
         "expiry_status": "ok",
         "key_strength": "ok",
@@ -1468,7 +1472,7 @@
         "mldsa_level": null,
         "signature_algorithm": "ecdsa-with-SHA384",
         "weak_signature": false,
-        "not_after": "2027-10-19",
+        "not_after": "2027-10-25",
         "days_to_expiry": 299,
         "expiry_status": "ok",
         "key_strength": "ok",
@@ -1608,7 +1612,7 @@
         "enforcement": true,
         "paranoia": "MEDIUM",
         "crs_version": "CRS-2026-2",
-        "crs_age_days": 64,
+        "crs_age_days": 70,
         "crs_total_rules": 233,
         "fails_open": true,
         "detection_only_rules": [
@@ -1620,6 +1624,126 @@
         "critical_groups_disabled": [],
         "coverage_pct": 98.7,
         "custom_rules": 2,
+        "rule_groups": [
+          {
+            "name": "wafgroup-01",
+            "position": "Before CRS",
+            "rules": 2,
+            "enabled": 2,
+            "log_only": 0,
+            "cves": [
+              "CVE-2021-44228"
+            ],
+            "virtual_patch": true,
+            "rule_names": {
+              "4000001": "[custom rule]",
+              "4000002": "[custom rule]"
+            }
+          }
+        ],
+        "rule_hits": [
+          {
+            "rule_id": "920170",
+            "name": "",
+            "group": "CRS_920_Protocol_Enforcement",
+            "attack": "Malformed or unusual request",
+            "hits": 7310,
+            "custom": false,
+            "log_only": false
+          },
+          {
+            "rule_id": "942100",
+            "name": "",
+            "group": "CRS_942_Application_Attack_SQLI",
+            "attack": "SQL injection",
+            "hits": 2280,
+            "custom": false,
+            "log_only": false
+          },
+          {
+            "rule_id": "4000001",
+            "name": "[custom rule]",
+            "group": "wafgroup-01",
+            "attack": "Virtual patch",
+            "hits": 1604,
+            "custom": true,
+            "log_only": false
+          },
+          {
+            "rule_id": "932100",
+            "name": "",
+            "group": "CRS_932_Application_Attack_RCE",
+            "attack": "Remote command execution",
+            "hits": 1490,
+            "custom": false,
+            "log_only": true
+          },
+          {
+            "rule_id": "941110",
+            "name": "",
+            "group": "CRS_941_Application_Attack_XSS",
+            "attack": "Cross-site scripting",
+            "hits": 412,
+            "custom": false,
+            "log_only": false
+          },
+          {
+            "rule_id": "930110",
+            "name": "",
+            "group": "CRS_930_Application_Attack_LFI",
+            "attack": "Local file inclusion",
+            "hits": 233,
+            "custom": false,
+            "log_only": false
+          }
+        ],
+        "sources": {
+          "client_ip": [
+            {
+              "value": "ip-private-07",
+              "flagged": 5210,
+              "rejected": 1022
+            },
+            {
+              "value": "ip-private-08",
+              "flagged": 2904,
+              "rejected": 2630
+            },
+            {
+              "value": "ip-private-09",
+              "flagged": 1006,
+              "rejected": 0
+            },
+            {
+              "value": "ip-private-10",
+              "flagged": 0,
+              "rejected": 557
+            }
+          ],
+          "client_location": [
+            {
+              "value": "US",
+              "flagged": 5210,
+              "rejected": 1022
+            },
+            {
+              "value": "NL",
+              "flagged": 2904,
+              "rejected": 2630
+            },
+            {
+              "value": "Internal",
+              "flagged": 1006,
+              "rejected": 0
+            },
+            {
+              "value": "BR",
+              "flagged": 0,
+              "rejected": 557
+            }
+          ]
+        },
+        "selected_applications": [],
         "app_signatures": true,
         "positive_security_model": true,
         "learning": true,
@@ -1860,7 +1984,7 @@
         "enforcement": true,
         "paranoia": "HIGH",
         "crs_version": "CRS-2026-2",
-        "crs_age_days": 64,
+        "crs_age_days": 70,
         "crs_total_rules": 233,
         "fails_open": false,
         "detection_only_rules": [],
@@ -1869,6 +1993,72 @@
         "critical_groups_disabled": [],
         "coverage_pct": 100.0,
         "custom_rules": 0,
+        "rule_groups": [],
+        "rule_hits": [
+          {
+            "rule_id": "942100",
+            "name": "",
+            "group": "CRS_942_Application_Attack_SQLI",
+            "attack": "SQL injection",
+            "hits": 1402,
+            "custom": false,
+            "log_only": false
+          },
+          {
+            "rule_id": "942110",
+            "name": "",
+            "group": "CRS_942_Application_Attack_SQLI",
+            "attack": "SQL injection",
+            "hits": 903,
+            "custom": false,
+            "log_only": false
+          },
+          {
+            "rule_id": "944150",
+            "name": "",
+            "group": "CRS_944_Application_Attack_Java",
+            "attack": "Java attack",
+            "hits": 611,
+            "custom": false,
+            "log_only": false
+          },
+          {
+            "rule_id": "913100",
+            "name": "",
+            "group": "CRS_913_Scanner_Detection",
+            "attack": "Vulnerability scanner",
+            "hits": 295,
+            "custom": false,
+            "log_only": false
+          }
+        ],
+        "sources": {
+          "client_ip": [
+            {
+              "value": "ip-private-08",
+              "flagged": 0,
+              "rejected": 1874
+            },
+            {
+              "value": "ip-private-10",
+              "flagged": 0,
+              "rejected": 1337
+            }
+          ],
+          "client_location": [
+            {
+              "value": "NL",
+              "flagged": 0,
+              "rejected": 1874
+            },
+            {
+              "value": "BR",
+              "flagged": 0,
+              "rejected": 1337
+            }
+          ]
+        },
+        "selected_applications": [],
         "app_signatures": true,
         "positive_security_model": true,
         "learning": true,
@@ -2015,7 +2205,7 @@
         "enforcement": false,
         "paranoia": "LOW",
         "crs_version": "CRS-2023-1",
-        "crs_age_days": 1408,
+        "crs_age_days": 1414,
         "crs_total_rules": 233,
         "fails_open": true,
         "detection_only_rules": [],
@@ -2028,6 +2218,101 @@
         ],
         "coverage_pct": 78.5,
         "custom_rules": 0,
+        "rule_groups": [],
+        "rule_hits": [
+          {
+            "rule_id": "920170",
+            "name": "",
+            "group": "CRS_920_Protocol_Enforcement",
+            "attack": "Malformed or unusual request",
+            "hits": 15200,
+            "custom": false,
+            "log_only": true
+          },
+          {
+            "rule_id": "941100",
+            "name": "",
+            "group": "CRS_941_Application_Attack_XSS",
+            "attack": "Cross-site scripting",
+            "hits": 4120,
+            "custom": false,
+            "log_only": true
+          },
+          {
+            "rule_id": "932130",
+            "name": "",
+            "group": "CRS_932_Application_Attack_RCE",
+            "attack": "Remote command execution",
+            "hits": 2204,
+            "custom": false,
+            "log_only": true
+          },
+          {
+            "rule_id": "930100",
+            "name": "",
+            "group": "CRS_930_Application_Attack_LFI",
+            "attack": "Local file inclusion",
+            "hits": 1311,
+            "custom": false,
+            "log_only": true
+          },
+          {
+            "rule_id": "913100",
+            "name": "",
+            "group": "CRS_913_Scanner_Detection",
+            "attack": "Vulnerability scanner",
+            "hits": 567,
+            "custom": false,
+            "log_only": true
+          }
+        ],
+        "sources": {
+          "client_ip": [
+            {
+              "value": "ip-private-08",
+              "flagged": 9120,
+              "rejected": 0
+            },
+            {
+              "value": "ip-private-09",
+              "flagged": 8033,
+              "rejected": 0
+            },
+            {
+              "value": "ip-private-11",
+              "flagged": 4105,
+              "rejected": 0
+            },
+            {
+              "value": "ip-private-12",
+              "flagged": 2144,
+              "rejected": 0
+            }
+          ],
+          "client_location": [
+            {
+              "value": "NL",
+              "flagged": 9120,
+              "rejected": 0
+            },
+            {
+              "value": "Internal",
+              "flagged": 8033,
+              "rejected": 0
+            },
+            {
+              "value": "DE",
+              "flagged": 4105,
+              "rejected": 0
+            },
+            {
+              "value": "US",
+              "flagged": 2144,
+              "rejected": 0
+            }
+          ]
+        },
+        "selected_applications": [],
         "app_signatures": false,
         "positive_security_model": false,
         "learning": false,
@@ -2128,18 +2413,20 @@
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "TLS 1.2+",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
         },
         {
           "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
           "control": "TLS 1.2+",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2148,9 +2435,10 @@
         },
         {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "TLS 1.2+",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2160,6 +2448,7 @@
           "title": "No CNSA 1.0 suite (AES-256-GCM/SHA-384 with P-384 or RSA-3072)",
           "control": "AES-256, SHA-384, ECDH/ECDSA P-384, RSA 3072",
           "severity": "Low",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-06"
@@ -2170,39 +2459,43 @@
           "title": "Certificate key below CNSA 1.0 strength (RSA < 3072 / EC < P-384)",
           "control": "RSA 3072+ or ECDSA P-384",
           "severity": "Low",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-06"
           ]
         }
       ],
+      "recommendations": [],
       "note": "",
       "requirement_label": "Control",
       "reference": []
     },
     "CNSA2": {
       "framework": "CNSA 2.0",
-      "passed": 26,
-      "failed": 14,
-      "failed_partial": 4,
+      "passed": 24,
+      "failed": 13,
+      "failed_partial": 3,
       "needs_evidence": [],
-      "alignment_pct": 65.0,
+      "alignment_pct": 64.9,
       "status": "Partial",
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "TLS 1.3",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
         },
         {
           "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
           "control": "TLS 1.3",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2211,9 +2504,10 @@
         },
         {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "TLS 1.3",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2223,6 +2517,7 @@
           "title": "TLS 1.3 not enabled",
           "control": "TLS 1.3 required",
           "severity": "Medium",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2232,6 +2527,7 @@
           "title": "No post-quantum (ML-KEM) key exchange configured",
           "control": "ML-KEM-1024 key establishment",
           "severity": "Medium",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2243,18 +2539,22 @@
           "title": "No usable ML-DSA-87 (CNSA 2.0) certificate",
           "control": "ML-DSA-87 signatures",
           "severity": "Low",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-03",
             "vs-04",
             "vs-06"
           ]
-        },
+        }
+      ],
+      "recommendations": [
         {
           "check_id": "PQC-04",
-          "title": "Low post-quantum adoption in observed handshakes",
+          "title": "Fewer than half of requests use post-quantum key exchange",
           "control": "Transition monitoring",
           "severity": "Info",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
@@ -2275,9 +2575,10 @@
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "SP 800-52r2 3.1",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2287,26 +2588,17 @@
           "title": "Weak certificate key",
           "control": "SP 800-131A (RSA >= 2048, ECC >= P-256)",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
         },
         {
-          "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
-          "control": "SP 800-52r2 3.1",
-          "severity": "High",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-06"
-          ]
-        },
-        {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "SP 800-52r2 3.1",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2316,6 +2608,7 @@
           "title": "Weak certificate signature hash (SHA-1/MD5)",
           "control": "SP 800-131A (SHA-1 signatures disallowed)",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2325,6 +2618,7 @@
           "title": "TLS 1.3 not enabled",
           "control": "SP 800-52r2 3.1 (TLS 1.3 support)",
           "severity": "Medium",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2334,6 +2628,7 @@
           "title": "Non-FIPS-approved cipher suites enabled",
           "control": "Approved algorithms (SP 800-140C, SP 800-131A)",
           "severity": "Medium",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2345,6 +2640,7 @@
           "title": "Controller FIPS mode disabled",
           "control": "FIPS-validated module operation",
           "severity": "Low",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-03",
@@ -2352,8 +2648,21 @@
             "vs-05",
             "vs-06"
           ]
+        },
+        {
+          "check_id": "CRY-04",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
+          "control": "SP 800-52r2 3.1",
+          "severity": "High",
+          "level": "Supporting",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-06"
+          ]
         }
       ],
+      "recommendations": [],
       "note": "Checks evaluate approved-algorithm use (SP 800-52r2 / SP 800-131A) and controller FIPS mode. Module validation status must be confirmed against the NIST CMVP listing.",
       "requirement_label": "Control",
       "reference": []
@@ -2369,9 +2678,10 @@
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "SP 800-52r2 3.1",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2381,26 +2691,17 @@
           "title": "Weak certificate key",
           "control": "SP 800-131A",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
         },
         {
-          "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
-          "control": "SP 800-52r2 3.1",
-          "severity": "High",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-06"
-          ]
-        },
-        {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "SP 800-52r2 3.1",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2410,6 +2711,7 @@
           "title": "TLS 1.3 not enabled",
           "control": "SP 800-52r2 3.1",
           "severity": "Medium",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2419,6 +2721,7 @@
           "title": "Non-FIPS-approved cipher suites enabled",
           "control": "Annex A approved algorithms",
           "severity": "Medium",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2430,6 +2733,7 @@
           "title": "Controller FIPS mode disabled",
           "control": "FIPS-validated module operation",
           "severity": "Low",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-03",
@@ -2437,26 +2741,40 @@
             "vs-05",
             "vs-06"
           ]
+        },
+        {
+          "check_id": "CRY-04",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
+          "control": "SP 800-52r2 3.1",
+          "severity": "High",
+          "level": "Supporting",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-06"
+          ]
         }
       ],
+      "recommendations": [],
       "note": "FIPS 140-2 validations moved to the CMVP Historical list on 21 Sep 2026; new procurements need FIPS 140-3 modules. Algorithm checks are shared with 140-3.",
       "requirement_label": "Control",
       "reference": []
     },
     "GDPR": {
       "framework": "GDPR",
-      "passed": 57,
-      "failed": 33,
-      "failed_partial": 8,
+      "passed": 40,
+      "failed": 15,
+      "failed_partial": 4,
       "needs_evidence": [],
-      "alignment_pct": 63.3,
+      "alignment_pct": 72.7,
       "status": "Partial",
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "Art. 32(1)(a)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -2466,9 +2784,9 @@
           "title": "Certificate expired or nearing expiration",
           "control": "Art. 32(1)(a)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
-            "vs-02",
-            "vs-06"
+            "vs-02"
           ]
         },
         {
@@ -2476,6 +2794,7 @@
           "title": "Weak certificate key",
           "control": "Art. 32(1)(a)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -2485,28 +2804,18 @@
           "title": "No WAF policy on HTTP virtual service",
           "control": "Art. 32(1)(b)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04"
           ]
         },
         {
-          "check_id": "API-01",
-          "title": "API endpoints with no authentication signal",
-          "control": "Art. 25, Art. 32",
-          "severity": "Critical",
-          "vs": [
-            "vs-03",
-            "vs-04",
-            "vs-05",
-            "vs-06"
-          ]
-        },
-        {
           "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
           "control": "Art. 32(1)(a)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2515,9 +2824,10 @@
         },
         {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "Art. 32(1)(a)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -2527,44 +2837,28 @@
           "title": "Weak certificate signature hash (SHA-1/MD5)",
           "control": "Art. 32(1)(a)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
         },
         {
           "check_id": "TRN-01",
-          "title": "Plain HTTP listener without HTTPS redirect",
+          "title": "Plaintext HTTP listener without HTTPS redirect",
           "control": "Art. 32(1)(a)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
           ]
         },
         {
-          "check_id": "API-02",
-          "title": "Shadow or Zombie APIs receiving traffic",
-          "control": "Art. 25, Art. 32",
-          "severity": "High",
-          "vs": [
-            "vs-03",
-            "vs-05"
-          ]
-        },
-        {
           "check_id": "WAF-02",
-          "title": "WAF in detection-only mode",
+          "title": "WAF logs attacks but does not block them",
           "control": "Art. 32(1)(b)",
           "severity": "High",
-          "vs": [
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "WAF-03",
-          "title": "Critical CRS rule groups disabled or low coverage",
-          "control": "Art. 32(1)(b)",
-          "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -2574,8 +2868,55 @@
           "title": "Self-signed certificate on virtual service",
           "control": "Art. 32(1)(a)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02"
+          ]
+        },
+        {
+          "check_id": "GDP-01",
+          "title": "Logs may capture personal data without field masking",
+          "control": "Art. 5(1)(c) data minimisation, Art. 25",
+          "severity": "Medium",
+          "level": "Supporting",
+          "vs": [
+            "vs-06"
+          ]
+        }
+      ],
+      "recommendations": [
+        {
+          "check_id": "API-01",
+          "title": "API endpoints with no authentication signal",
+          "control": "Art. 25, Art. 32",
+          "severity": "High",
+          "level": "Recommended",
+          "vs": [
+            "vs-03",
+            "vs-04",
+            "vs-05",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "API-02",
+          "title": "Shadow or Zombie APIs receiving traffic",
+          "control": "Art. 25, Art. 32",
+          "severity": "High",
+          "level": "Recommended",
+          "vs": [
+            "vs-03",
+            "vs-05"
+          ]
+        },
+        {
+          "check_id": "WAF-03",
+          "title": "Critical CRS rule groups disabled or low coverage",
+          "control": "Art. 32(1)(b)",
+          "severity": "High",
+          "level": "Recommended",
+          "vs": [
+            "vs-06"
           ]
         },
         {
@@ -2583,6 +2924,7 @@
           "title": "HSTS not enabled or shorter than 365 days",
           "control": "Art. 32(1)(a)",
           "severity": "Medium",
+          "level": "Recommended",
           "vs": [
             "vs-02",
             "vs-06"
@@ -2590,9 +2932,10 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Non-significant logs off (only errors are logged)",
+          "title": "Only errors are logged (non-significant logs are off)",
           "control": "Art. 30 / Art. 32(1)(d)",
           "severity": "Medium",
+          "level": "Recommended",
           "vs": [
             "vs-02",
             "vs-04"
@@ -2603,6 +2946,7 @@
           "title": "No external log streaming (retention cannot be verified)",
           "control": "Art. 30 / Art. 32(1)(d)",
           "severity": "Medium",
+          "level": "Recommended",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2610,19 +2954,21 @@
           ]
         },
         {
-          "check_id": "WAF-04",
-          "title": "WAF CRS ruleset outdated (> 12 months)",
-          "control": "Art. 32(1)(b)",
+          "check_id": "CRT-01",
+          "title": "Certificate expired or nearing expiration",
+          "control": "Art. 32(1)(a)",
           "severity": "Medium",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
         },
         {
-          "check_id": "GDP-01",
-          "title": "Logs may capture personal data without field masking",
-          "control": "Art. 5(1)(c) data minimisation, Art. 25",
+          "check_id": "WAF-04",
+          "title": "WAF rule set (CRS) older than 12 months",
+          "control": "Art. 32(1)(b)",
           "severity": "Medium",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
@@ -2632,6 +2978,7 @@
           "title": "Secure/HttpOnly cookie flags not enforced",
           "control": "Art. 32",
           "severity": "Low",
+          "level": "Recommended",
           "vs": [
             "vs-02",
             "vs-06"
@@ -2644,18 +2991,19 @@
     },
     "HIPAA": {
       "framework": "HIPAA",
-      "passed": 63,
-      "failed": 42,
-      "failed_partial": 11,
+      "passed": 45,
+      "failed": 26,
+      "failed_partial": 6,
       "needs_evidence": [],
-      "alignment_pct": 60.0,
+      "alignment_pct": 63.4,
       "status": "Partial",
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "164.312(e)(1)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -2665,9 +3013,9 @@
           "title": "Certificate expired or nearing expiration",
           "control": "164.312(e)(1)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
-            "vs-02",
-            "vs-06"
+            "vs-02"
           ]
         },
         {
@@ -2675,18 +3023,9 @@
           "title": "Weak certificate key",
           "control": "164.312(e)(1)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
-          ]
-        },
-        {
-          "check_id": "WAF-01",
-          "title": "No WAF policy on HTTP virtual service",
-          "control": "164.308(a)(1)(ii)(B)",
-          "severity": "Critical",
-          "vs": [
-            "vs-02",
-            "vs-04"
           ]
         },
         {
@@ -2694,6 +3033,7 @@
           "title": "API endpoints with no authentication signal",
           "control": "164.312(d) entity authentication",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-03",
             "vs-04",
@@ -2703,9 +3043,10 @@
         },
         {
           "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
           "control": "164.312(e)(1)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2714,9 +3055,10 @@
         },
         {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "164.312(e)(1)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -2726,45 +3068,19 @@
           "title": "Weak certificate signature hash (SHA-1/MD5)",
           "control": "164.312(e)(1)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
         },
         {
           "check_id": "TRN-01",
-          "title": "Plain HTTP listener without HTTPS redirect",
+          "title": "Plaintext HTTP listener without HTTPS redirect",
           "control": "164.312(e)(1)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "API-02",
-          "title": "Shadow or Zombie APIs receiving traffic",
-          "control": "164.312(d) entity authentication",
-          "severity": "High",
-          "vs": [
-            "vs-03",
-            "vs-05"
-          ]
-        },
-        {
-          "check_id": "WAF-02",
-          "title": "WAF in detection-only mode",
-          "control": "164.308(a)(1)(ii)(B)",
-          "severity": "High",
-          "vs": [
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "WAF-03",
-          "title": "Critical CRS rule groups disabled or low coverage",
-          "control": "164.308(a)(1)(ii)(B)",
-          "severity": "High",
-          "vs": [
             "vs-06"
           ]
         },
@@ -2773,6 +3089,7 @@
           "title": "Non-FIPS-approved cipher suites enabled",
           "control": "164.312(e)(2)(ii)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2784,35 +3101,17 @@
           "title": "Self-signed certificate on virtual service",
           "control": "164.312(e)(1)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
         },
         {
-          "check_id": "DOS-01",
-          "title": "No rate limiting / DoS controls",
-          "control": "164.308(a)(7) (availability)",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "TRN-02",
-          "title": "HSTS not enabled or shorter than 365 days",
-          "control": "164.312(e)(1)",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-06"
-          ]
-        },
-        {
           "check_id": "LOG-01",
-          "title": "Non-significant logs off (only errors are logged)",
+          "title": "Only errors are logged (non-significant logs are off)",
           "control": "164.312(b) audit controls",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04"
@@ -2823,6 +3122,7 @@
           "title": "No external log streaming (retention cannot be verified)",
           "control": "164.312(b) audit controls",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -2834,17 +3134,9 @@
           "title": "Backend traffic is not encrypted, or the server is not verified",
           "control": "164.312(e)(1) (PHI in transit)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "WAF-04",
-          "title": "WAF CRS ruleset outdated (> 12 months)",
-          "control": "164.308(a)(1)(ii)(B)",
-          "severity": "Medium",
-          "vs": [
             "vs-06"
           ]
         },
@@ -2853,15 +3145,103 @@
           "title": "Logs may capture personal data without field masking",
           "control": "164.502(b) minimum necessary",
           "severity": "Medium",
+          "level": "Supporting",
+          "vs": [
+            "vs-06"
+          ]
+        }
+      ],
+      "recommendations": [
+        {
+          "check_id": "WAF-01",
+          "title": "No WAF policy on HTTP virtual service",
+          "control": "164.308(a)(1)(ii)(B)",
+          "severity": "Critical",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-04"
+          ]
+        },
+        {
+          "check_id": "API-02",
+          "title": "Shadow or Zombie APIs receiving traffic",
+          "control": "164.312(d) entity authentication",
+          "severity": "High",
+          "level": "Recommended",
+          "vs": [
+            "vs-03",
+            "vs-05"
+          ]
+        },
+        {
+          "check_id": "WAF-02",
+          "title": "WAF logs attacks but does not block them",
+          "control": "164.308(a)(1)(ii)(B)",
+          "severity": "High",
+          "level": "Recommended",
+          "vs": [
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "WAF-03",
+          "title": "Critical CRS rule groups disabled or low coverage",
+          "control": "164.308(a)(1)(ii)(B)",
+          "severity": "High",
+          "level": "Recommended",
+          "vs": [
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "DOS-01",
+          "title": "No rate limiting or DoS controls",
+          "control": "164.308(a)(7) (availability)",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "TRN-02",
+          "title": "HSTS not enabled or shorter than 365 days",
+          "control": "164.312(e)(1)",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "CRT-01",
+          "title": "Certificate expired or nearing expiration",
+          "control": "164.312(e)(1)",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "WAF-04",
+          "title": "WAF rule set (CRS) older than 12 months",
+          "control": "164.308(a)(1)(ii)(B)",
+          "severity": "Medium",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
         },
         {
           "check_id": "AUT-01",
-          "title": "No VS-level authentication (zero trust)",
+          "title": "No authentication at the virtual service",
           "control": "164.312(d)",
           "severity": "Low",
+          "level": "Recommended",
           "vs": [
             "vs-02",
             "vs-03",
@@ -2876,9 +3256,9 @@
     },
     "PCI": {
       "framework": "PCI-DSS 4.0.1",
-      "passed": 75,
-      "failed": 51,
-      "failed_partial": 12,
+      "passed": 57,
+      "failed": 27,
+      "failed_partial": 6,
       "needs_evidence": [
         {
           "check_id": "PQC-01",
@@ -2893,7 +3273,7 @@
         },
         {
           "check_id": "WAF-02",
-          "title": "WAF in detection-only mode",
+          "title": "WAF logs attacks but does not block them",
           "control": "6.4.2 (automated attack detection for public web apps)",
           "vs": [
             "vs-06"
@@ -2901,14 +3281,15 @@
           "evidence_needed": "6.4.2 allows detection mode when every alert is investigated immediately. Show the alerting and investigation process, or switch the WAF to enforcement."
         }
       ],
-      "alignment_pct": 59.5,
-      "status": "Gap",
+      "alignment_pct": 67.9,
+      "status": "Partial",
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "4.2.1",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2918,9 +3299,9 @@
           "title": "Certificate expired or nearing expiration",
           "control": "4.2.1 (valid certificates), ip-public-01",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
-            "vs-02",
-            "vs-06"
+            "vs-02"
           ]
         },
         {
@@ -2928,6 +3309,7 @@
           "title": "Weak certificate key",
           "control": "4.2.1 (valid certificates), ip-public-01",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2937,39 +3319,18 @@
           "title": "No WAF policy on HTTP virtual service",
           "control": "6.4.2 (automated attack detection for public web apps)",
           "severity": "Critical",
+          "level": "Mandated",
           "vs": [
             "vs-02",
             "vs-04"
           ]
         },
         {
-          "check_id": "API-01",
-          "title": "API endpoints with no authentication signal",
-          "control": "6.3.2 (software inventory), 6.4.2",
-          "severity": "Critical",
-          "vs": [
-            "vs-03",
-            "vs-04",
-            "vs-05",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
-          "control": "4.2.1",
-          "severity": "High",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-06"
-          ]
-        },
-        {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "4.2.1",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
@@ -2979,17 +3340,31 @@
           "title": "Weak certificate signature hash (SHA-1/MD5)",
           "control": "4.2.1 (valid certificates), ip-public-01",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02"
           ]
         },
         {
           "check_id": "TRN-01",
-          "title": "Plain HTTP listener without HTTPS redirect",
+          "title": "Plaintext HTTP listener without HTTPS redirect",
           "control": "4.2.1",
           "severity": "High",
+          "level": "Mandated",
           "vs": [
             "vs-02",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "CRY-04",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
+          "control": "4.2.1",
+          "severity": "High",
+          "level": "Supporting",
+          "vs": [
+            "vs-02",
+            "vs-04",
             "vs-06"
           ]
         },
@@ -2998,6 +3373,7 @@
           "title": "Shadow or Zombie APIs receiving traffic",
           "control": "6.3.2 (software inventory), 6.4.2",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-03",
             "vs-05"
@@ -3008,18 +3384,8 @@
           "title": "Critical CRS rule groups disabled or low coverage",
           "control": "6.4.2 (automated attack detection for public web apps)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "CRY-05",
-          "title": "Non-FIPS-approved cipher suites enabled",
-          "control": "4.2.1 (strong cryptography)",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
             "vs-06"
           ]
         },
@@ -3028,47 +3394,17 @@
           "title": "Self-signed certificate on virtual service",
           "control": "4.2.1 (valid certificates), ip-public-01",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
         },
         {
-          "check_id": "BOT-01",
-          "title": "No bot management policy",
-          "control": "6.4.2",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-05",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "DOS-01",
-          "title": "No rate limiting / DoS controls",
-          "control": "6.4.2",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "TRN-02",
-          "title": "HSTS not enabled or shorter than 365 days",
-          "control": "4.2.1",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-06"
-          ]
-        },
-        {
           "check_id": "LOG-01",
-          "title": "Non-significant logs off (only errors are logged)",
+          "title": "Only errors are logged (non-significant logs are off)",
           "control": "10.2.1, 10.5.1 (12-month retention)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04"
@@ -3079,17 +3415,7 @@
           "title": "No external log streaming (retention cannot be verified)",
           "control": "10.2.1, 10.5.1 (12-month retention)",
           "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "BKD-01",
-          "title": "Backend traffic is not encrypted, or the server is not verified",
-          "control": "4.2.1 (where in scope)",
-          "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3098,9 +3424,10 @@
         },
         {
           "check_id": "WAF-04",
-          "title": "WAF CRS ruleset outdated (> 12 months)",
+          "title": "WAF rule set (CRS) older than 12 months",
           "control": "6.4.2 (automated attack detection for public web apps)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -3110,37 +3437,19 @@
           "title": "Logs may capture personal data without field masking",
           "control": "3.3 / 3.5 (no SAD/PAN in logs)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "TRN-03",
-          "title": "Secure/HttpOnly cookie flags not enforced",
-          "control": "6.2.4",
-          "severity": "Low",
-          "vs": [
-            "vs-02",
             "vs-06"
           ]
         },
         {
           "check_id": "API-04",
-          "title": "API traffic seen but no OpenAPI baseline (SOZA cannot be fully classified)",
+          "title": "API traffic without an OpenAPI specification to compare with",
           "control": "6.3.2",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-03",
-            "vs-04",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "CRY-07",
-          "title": "TLS 1.3 0-RTT early data enabled",
-          "control": "6.2.4",
-          "severity": "Low",
-          "vs": [
             "vs-04",
             "vs-06"
           ]
@@ -3150,15 +3459,123 @@
           "title": "Orphaned APIs (documented, no traffic)",
           "control": "6.3.2",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-05"
+          ]
+        }
+      ],
+      "recommendations": [
+        {
+          "check_id": "API-01",
+          "title": "API endpoints with no authentication signal",
+          "control": "6.3.2 (software inventory), 6.4.2",
+          "severity": "High",
+          "level": "Recommended",
+          "vs": [
+            "vs-03",
+            "vs-04",
+            "vs-05",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "CRY-05",
+          "title": "Non-FIPS-approved cipher suites enabled",
+          "control": "4.2.1 (strong cryptography)",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "BOT-01",
+          "title": "No bot management policy",
+          "control": "6.4.2",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-05",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "DOS-01",
+          "title": "No rate limiting or DoS controls",
+          "control": "6.4.2",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "TRN-02",
+          "title": "HSTS not enabled or shorter than 365 days",
+          "control": "4.2.1",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "BKD-01",
+          "title": "Backend traffic is not encrypted, or the server is not verified",
+          "control": "4.2.1 (where in scope)",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "CRT-01",
+          "title": "Certificate expired or nearing expiration",
+          "control": "4.2.1 (valid certificates), ip-public-01",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "TRN-03",
+          "title": "Secure/HttpOnly cookie flags not enforced",
+          "control": "6.2.4",
+          "severity": "Low",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "CRY-07",
+          "title": "TLS 1.3 0-RTT early data enabled",
+          "control": "6.2.4",
+          "severity": "Low",
+          "level": "Recommended",
+          "vs": [
+            "vs-04",
+            "vs-06"
           ]
         },
         {
           "check_id": "WAF-05",
-          "title": "WAF paranoia level LOW",
+          "title": "WAF paranoia level is Low",
           "control": "6.4.2",
           "severity": "Low",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
@@ -3170,18 +3587,19 @@
     },
     "ZT": {
       "framework": "NIST SP 800-207",
-      "passed": 64,
-      "failed": 46,
-      "failed_partial": 9,
+      "passed": 59,
+      "failed": 37,
+      "failed_partial": 7,
       "needs_evidence": [],
-      "alignment_pct": 58.2,
-      "status": "Gap",
+      "alignment_pct": 61.5,
+      "status": "Partial",
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "Tenet 2: All communication is secured regardless of network location",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3191,9 +3609,9 @@
           "title": "Certificate expired or nearing expiration",
           "control": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
-            "vs-02",
-            "vs-06"
+            "vs-02"
           ]
         },
         {
@@ -3201,6 +3619,7 @@
           "title": "Weak certificate key",
           "control": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3210,6 +3629,7 @@
           "title": "No WAF policy on HTTP virtual service",
           "control": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04"
@@ -3220,6 +3640,7 @@
           "title": "API endpoints with no authentication signal",
           "control": "Tenet 1: All data sources and computing services are considered resources; Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-03",
             "vs-04",
@@ -3229,9 +3650,10 @@
         },
         {
           "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
           "control": "Tenet 2: All communication is secured regardless of network location",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3240,9 +3662,10 @@
         },
         {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "Tenet 2: All communication is secured regardless of network location",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3252,15 +3675,17 @@
           "title": "Weak certificate signature hash (SHA-1/MD5)",
           "control": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
         },
         {
           "check_id": "TRN-01",
-          "title": "Plain HTTP listener without HTTPS redirect",
+          "title": "Plaintext HTTP listener without HTTPS redirect",
           "control": "Tenet 2: All communication is secured regardless of network location",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
@@ -3271,6 +3696,7 @@
           "title": "Shadow or Zombie APIs receiving traffic",
           "control": "Tenet 1: All data sources and computing services are considered resources; Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-03",
             "vs-05"
@@ -3278,9 +3704,10 @@
         },
         {
           "check_id": "WAF-02",
-          "title": "WAF in detection-only mode",
+          "title": "WAF logs attacks but does not block them",
           "control": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -3290,6 +3717,7 @@
           "title": "Critical CRS rule groups disabled or low coverage",
           "control": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -3299,19 +3727,9 @@
           "title": "TLS 1.3 not enabled",
           "control": "Tenet 2: All communication is secured regardless of network location",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02"
-          ]
-        },
-        {
-          "check_id": "PQC-01",
-          "title": "No post-quantum (ML-KEM) key exchange configured",
-          "control": "Tenet 2: All communication is secured regardless of network location",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-06"
           ]
         },
         {
@@ -3319,20 +3737,9 @@
           "title": "Self-signed certificate on virtual service",
           "control": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02"
-          ]
-        },
-        {
-          "check_id": "BOT-01",
-          "title": "No bot management policy",
-          "control": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-05",
-            "vs-06"
           ]
         },
         {
@@ -3340,6 +3747,7 @@
           "title": "HSTS not enabled or shorter than 365 days",
           "control": "Tenet 2: All communication is secured regardless of network location",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
@@ -3347,9 +3755,10 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Non-significant logs off (only errors are logged)",
+          "title": "Only errors are logged (non-significant logs are off)",
           "control": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04"
@@ -3360,6 +3769,7 @@
           "title": "No external log streaming (retention cannot be verified)",
           "control": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3371,6 +3781,7 @@
           "title": "Backend traffic is not encrypted, or the server is not verified",
           "control": "Tenet 2: All communication is secured regardless of network location",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3379,22 +3790,61 @@
         },
         {
           "check_id": "WAF-04",
-          "title": "WAF CRS ruleset outdated (> 12 months)",
+          "title": "WAF rule set (CRS) older than 12 months",
           "control": "Tenet 5: The enterprise monitors and measures the integrity and security posture of all owned and associated assets",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
         },
         {
           "check_id": "AUT-01",
-          "title": "No VS-level authentication (zero trust)",
+          "title": "No authentication at the virtual service",
           "control": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-03",
             "vs-04",
+            "vs-06"
+          ]
+        }
+      ],
+      "recommendations": [
+        {
+          "check_id": "PQC-01",
+          "title": "No post-quantum (ML-KEM) key exchange configured",
+          "control": "Tenet 2: All communication is secured regardless of network location",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "BOT-01",
+          "title": "No bot management policy",
+          "control": "Tenet 7: The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-05",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "CRT-01",
+          "title": "Certificate expired or nearing expiration",
+          "control": "Tenet 6: All resource authentication and authorization are dynamic and strictly enforced before access is allowed",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
             "vs-06"
           ]
         },
@@ -3403,6 +3853,7 @@
           "title": "No positive security model or application learning",
           "control": "Tenet 4: Access to resources is determined by dynamic policy",
           "severity": "Low",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
@@ -3443,18 +3894,19 @@
     },
     "DODZT": {
       "framework": "DoD ZT RA 2.0",
-      "passed": 80,
-      "failed": 64,
-      "failed_partial": 13,
+      "passed": 73,
+      "failed": 54,
+      "failed_partial": 10,
       "needs_evidence": [],
-      "alignment_pct": 55.6,
+      "alignment_pct": 57.5,
       "status": "Gap",
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3464,9 +3916,9 @@
           "title": "Certificate expired or nearing expiration",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
-            "vs-02",
-            "vs-06"
+            "vs-02"
           ]
         },
         {
@@ -3474,6 +3926,7 @@
           "title": "Weak certificate key",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3483,6 +3936,7 @@
           "title": "No WAF policy on HTTP virtual service",
           "control": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04"
@@ -3493,6 +3947,7 @@
           "title": "API endpoints with no authentication signal",
           "control": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-03",
             "vs-04",
@@ -3502,9 +3957,10 @@
         },
         {
           "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3513,9 +3969,10 @@
         },
         {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar); 7.1.3 Log Analysis (Target, Visibility & Analytics pillar)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3525,15 +3982,17 @@
           "title": "Weak certificate signature hash (SHA-1/MD5)",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
         },
         {
           "check_id": "TRN-01",
-          "title": "Plain HTTP listener without HTTPS redirect",
+          "title": "Plaintext HTTP listener without HTTPS redirect",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
@@ -3544,6 +4003,7 @@
           "title": "Shadow or Zombie APIs receiving traffic",
           "control": "3.1.1 Application/Code Identification (Target, Application & Workload pillar)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-03",
             "vs-05"
@@ -3551,9 +4011,10 @@
         },
         {
           "check_id": "WAF-02",
-          "title": "WAF in detection-only mode",
+          "title": "WAF logs attacks but does not block them",
           "control": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar); 3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -3563,6 +4024,7 @@
           "title": "Critical CRS rule groups disabled or low coverage",
           "control": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -3572,6 +4034,7 @@
           "title": "TLS 1.3 not enabled",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3581,17 +4044,7 @@
           "title": "Non-FIPS-approved cipher suites enabled",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "PQC-01",
-          "title": "No post-quantum (ML-KEM) key exchange configured",
-          "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
-          "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3603,20 +4056,9 @@
           "title": "Self-signed certificate on virtual service",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar); 1.9.1 Enterprise PKI/IDP Pt1 (Target, User pillar)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02"
-          ]
-        },
-        {
-          "check_id": "BOT-01",
-          "title": "No bot management policy",
-          "control": "7.5.1 Cyber Threat Intelligence Program Pt1 (Target, Visibility & Analytics pillar)",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-05",
-            "vs-06"
           ]
         },
         {
@@ -3624,6 +4066,7 @@
           "title": "HSTS not enabled or shorter than 365 days",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
@@ -3631,9 +4074,10 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Non-significant logs off (only errors are logged)",
+          "title": "Only errors are logged (non-significant logs are off)",
           "control": "7.1.2 Log Parsing (Target, Visibility & Analytics pillar)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04"
@@ -3644,6 +4088,7 @@
           "title": "No external log streaming (retention cannot be verified)",
           "control": "7.2.1 Threat Alerting Pt1 (Target, Visibility & Analytics pillar)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3655,6 +4100,7 @@
           "title": "Backend traffic is not encrypted, or the server is not verified",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3663,9 +4109,10 @@
         },
         {
           "check_id": "WAF-04",
-          "title": "WAF CRS ruleset outdated (> 12 months)",
+          "title": "WAF rule set (CRS) older than 12 months",
           "control": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -3675,6 +4122,7 @@
           "title": "Logs may capture personal data without field masking",
           "control": "4.6.1 Implement Enforcement Points (Target, Data pillar)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -3684,6 +4132,7 @@
           "title": "No CNSA 1.0 suite (AES-256-GCM/SHA-384 with P-384 or RSA-3072)",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
@@ -3694,6 +4143,7 @@
           "title": "Certificate key below CNSA 1.0 strength (RSA < 3072 / EC < P-384)",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
@@ -3701,9 +4151,10 @@
         },
         {
           "check_id": "AUT-01",
-          "title": "No VS-level authentication (zero trust)",
+          "title": "No authentication at the virtual service",
           "control": "1.2.1 Implement App Based Permissions per Enterprise (Target, User pillar); 1.8.1 Single Authentication (Target, User pillar)",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-03",
@@ -3716,6 +4167,7 @@
           "title": "Controller FIPS mode disabled",
           "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-03",
@@ -3726,9 +4178,10 @@
         },
         {
           "check_id": "API-04",
-          "title": "API traffic seen but no OpenAPI baseline (SOZA cannot be fully classified)",
+          "title": "API traffic without an OpenAPI specification to compare with",
           "control": "3.1.1 Application/Code Identification (Target, Application & Workload pillar); 3.4.7 REST API Micro-Segments (Advanced, Application & Workload pillar)",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-03",
             "vs-04",
@@ -3740,15 +4193,54 @@
           "title": "Orphaned APIs (documented, no traffic)",
           "control": "3.1.1 Application/Code Identification (Target, Application & Workload pillar)",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-05"
+          ]
+        }
+      ],
+      "recommendations": [
+        {
+          "check_id": "PQC-01",
+          "title": "No post-quantum (ML-KEM) key exchange configured",
+          "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "BOT-01",
+          "title": "No bot management policy",
+          "control": "7.5.1 Cyber Threat Intelligence Program Pt1 (Target, Visibility & Analytics pillar)",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-05",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "CRT-01",
+          "title": "Certificate expired or nearing expiration",
+          "control": "5.4.4 Protect Data In Transit (Target, Network & Environment pillar)",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-06"
           ]
         },
         {
           "check_id": "WAF-05",
-          "title": "WAF paranoia level LOW",
+          "title": "WAF paranoia level is Low",
           "control": "3.3.2 Vulnerability Management Program Pt1 (Target, Application & Workload pillar)",
           "severity": "Low",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
@@ -3758,6 +4250,7 @@
           "title": "No positive security model or application learning",
           "control": "3.4.1 Resource Authorization Pt1 (Target, Application & Workload pillar)",
           "severity": "Low",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
@@ -3806,18 +4299,19 @@
     },
     "N53": {
       "framework": "NIST SP 800-53",
-      "passed": 80,
-      "failed": 65,
-      "failed_partial": 13,
+      "passed": 66,
+      "failed": 49,
+      "failed_partial": 10,
       "needs_evidence": [],
-      "alignment_pct": 55.2,
+      "alignment_pct": 57.4,
       "status": "Gap",
       "gaps": [
         {
           "check_id": "CRY-01",
-          "title": "Deprecated TLS/SSL versions enabled",
+          "title": "Outdated TLS or SSL versions enabled",
           "control": "SC-8, SC-13",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3827,9 +4321,9 @@
           "title": "Certificate expired or nearing expiration",
           "control": "SC-17, SC-12",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
-            "vs-02",
-            "vs-06"
+            "vs-02"
           ]
         },
         {
@@ -3837,6 +4331,7 @@
           "title": "Weak certificate key",
           "control": "SC-17, SC-12",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3846,6 +4341,7 @@
           "title": "No WAF policy on HTTP virtual service",
           "control": "SI-10, SC-7, SI-4",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04"
@@ -3856,6 +4352,7 @@
           "title": "API endpoints with no authentication signal",
           "control": "CM-8, AC-3, IA-2",
           "severity": "Critical",
+          "level": "Supporting",
           "vs": [
             "vs-03",
             "vs-04",
@@ -3865,9 +4362,10 @@
         },
         {
           "check_id": "CRY-04",
-          "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+          "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
           "control": "SC-8, SC-13",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3876,9 +4374,10 @@
         },
         {
           "check_id": "CRY-08",
-          "title": "Deprecated TLS observed in live traffic",
+          "title": "Clients still connect with TLS 1.1 or older",
           "control": "SC-8, SC-13",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3888,15 +4387,17 @@
           "title": "Weak certificate signature hash (SHA-1/MD5)",
           "control": "SC-17, SC-12",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
         },
         {
           "check_id": "TRN-01",
-          "title": "Plain HTTP listener without HTTPS redirect",
+          "title": "Plaintext HTTP listener without HTTPS redirect",
           "control": "SC-8",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
@@ -3907,6 +4408,7 @@
           "title": "Shadow or Zombie APIs receiving traffic",
           "control": "CM-8, AC-3, IA-2",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-03",
             "vs-05"
@@ -3914,9 +4416,10 @@
         },
         {
           "check_id": "WAF-02",
-          "title": "WAF in detection-only mode",
+          "title": "WAF logs attacks but does not block them",
           "control": "SI-10, SC-7, SI-4",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -3926,6 +4429,7 @@
           "title": "Critical CRS rule groups disabled or low coverage",
           "control": "SI-10, SC-7, SI-4",
           "severity": "High",
+          "level": "Supporting",
           "vs": [
             "vs-06"
           ]
@@ -3935,6 +4439,7 @@
           "title": "TLS 1.3 not enabled",
           "control": "SC-13",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
@@ -3944,17 +4449,7 @@
           "title": "Non-FIPS-approved cipher suites enabled",
           "control": "SC-13",
           "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "PQC-01",
-          "title": "No post-quantum (ML-KEM) key exchange configured",
-          "control": "SC-13, SC-12",
-          "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -3966,27 +4461,17 @@
           "title": "Self-signed certificate on virtual service",
           "control": "SC-17, SC-12",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02"
           ]
         },
         {
-          "check_id": "BOT-01",
-          "title": "No bot management policy",
-          "control": "SI-4, SC-5",
-          "severity": "Medium",
-          "vs": [
-            "vs-02",
-            "vs-04",
-            "vs-05",
-            "vs-06"
-          ]
-        },
-        {
           "check_id": "DOS-01",
-          "title": "No rate limiting / DoS controls",
+          "title": "No rate limiting or DoS controls",
           "control": "SC-5 (denial-of-service protection)",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
@@ -3997,6 +4482,7 @@
           "title": "HSTS not enabled or shorter than 365 days",
           "control": "SC-8",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-06"
@@ -4004,9 +4490,10 @@
         },
         {
           "check_id": "LOG-01",
-          "title": "Non-significant logs off (only errors are logged)",
+          "title": "Only errors are logged (non-significant logs are off)",
           "control": "AU-2, AU-11, AU-12",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04"
@@ -4017,6 +4504,7 @@
           "title": "No external log streaming (retention cannot be verified)",
           "control": "AU-2, AU-11, AU-12",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -4028,6 +4516,7 @@
           "title": "Backend traffic is not encrypted, or the server is not verified",
           "control": "SC-8",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-04",
@@ -4036,28 +4525,20 @@
         },
         {
           "check_id": "WAF-04",
-          "title": "WAF CRS ruleset outdated (> 12 months)",
+          "title": "WAF rule set (CRS) older than 12 months",
           "control": "SI-10, SC-7, SI-4",
           "severity": "Medium",
+          "level": "Supporting",
           "vs": [
-            "vs-06"
-          ]
-        },
-        {
-          "check_id": "TRN-03",
-          "title": "Secure/HttpOnly cookie flags not enforced",
-          "control": "SC-23",
-          "severity": "Low",
-          "vs": [
-            "vs-02",
             "vs-06"
           ]
         },
         {
           "check_id": "AUT-01",
-          "title": "No VS-level authentication (zero trust)",
+          "title": "No authentication at the virtual service",
           "control": "IA-2, AC-3",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-03",
@@ -4070,6 +4551,7 @@
           "title": "Controller FIPS mode disabled",
           "control": "SC-13",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
             "vs-02",
             "vs-03",
@@ -4079,22 +4561,72 @@
           ]
         },
         {
-          "check_id": "API-04",
-          "title": "API traffic seen but no OpenAPI baseline (SOZA cannot be fully classified)",
-          "control": "CM-8",
+          "check_id": "CRY-07",
+          "title": "TLS 1.3 0-RTT early data enabled",
+          "control": "SC-23 (session authenticity)",
           "severity": "Low",
+          "level": "Supporting",
           "vs": [
-            "vs-03",
+            "vs-04",
+            "vs-06"
+          ]
+        }
+      ],
+      "recommendations": [
+        {
+          "check_id": "PQC-01",
+          "title": "No post-quantum (ML-KEM) key exchange configured",
+          "control": "SC-13, SC-12",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
             "vs-04",
             "vs-06"
           ]
         },
         {
-          "check_id": "CRY-07",
-          "title": "TLS 1.3 0-RTT early data enabled",
-          "control": "SC-23 (session authenticity)",
-          "severity": "Low",
+          "check_id": "BOT-01",
+          "title": "No bot management policy",
+          "control": "SI-4, SC-5",
+          "severity": "Medium",
+          "level": "Recommended",
           "vs": [
+            "vs-02",
+            "vs-04",
+            "vs-05",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "CRT-01",
+          "title": "Certificate expired or nearing expiration",
+          "control": "SC-17, SC-12",
+          "severity": "Medium",
+          "level": "Recommended",
+          "vs": [
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "TRN-03",
+          "title": "Secure/HttpOnly cookie flags not enforced",
+          "control": "SC-23",
+          "severity": "Low",
+          "level": "Recommended",
+          "vs": [
+            "vs-02",
+            "vs-06"
+          ]
+        },
+        {
+          "check_id": "API-04",
+          "title": "API traffic without an OpenAPI specification to compare with",
+          "control": "CM-8",
+          "severity": "Low",
+          "level": "Recommended",
+          "vs": [
+            "vs-03",
             "vs-04",
             "vs-06"
           ]
@@ -4104,15 +4636,17 @@
           "title": "Orphaned APIs (documented, no traffic)",
           "control": "CM-7, CM-8",
           "severity": "Low",
+          "level": "Recommended",
           "vs": [
             "vs-05"
           ]
         },
         {
           "check_id": "WAF-05",
-          "title": "WAF paranoia level LOW",
+          "title": "WAF paranoia level is Low",
           "control": "SI-10",
           "severity": "Low",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
@@ -4122,6 +4656,7 @@
           "title": "No positive security model or application learning",
           "control": "SI-10, CM-7",
           "severity": "Low",
+          "level": "Recommended",
           "vs": [
             "vs-06"
           ]
@@ -4137,55 +4672,95 @@
       "vs-01": {
         "score": 100,
         "level": "High",
-        "counts": {}
+        "counts": {},
+        "open": {},
+        "deduction": 0.0,
+        "waf_limit": 0.0
       },
       "vs-02": {
-        "score": 4,
+        "score": 8,
         "level": "Low",
         "counts": {
           "Critical": 4,
           "High": 4,
+          "Medium": 9,
+          "Low": 2
+        },
+        "open": {
+          "Critical": 4,
+          "High": 4,
           "Medium": 10,
           "Low": 6
-        }
+        },
+        "deduction": 92.0,
+        "waf_limit": 0.0
       },
       "vs-03": {
-        "score": 84,
+        "score": 85,
         "level": "High",
         "counts": {
           "High": 2,
+          "Low": 2
+        },
+        "open": {
+          "High": 2,
           "Low": 4
-        }
+        },
+        "deduction": 15.0,
+        "waf_limit": 0.0
       },
       "vs-04": {
-        "score": 63,
+        "score": 66,
         "level": "Medium",
         "counts": {
           "Critical": 1,
           "High": 1,
+          "Medium": 5,
+          "Low": 4
+        },
+        "open": {
+          "Critical": 1,
+          "High": 1,
           "Medium": 6,
           "Low": 6
-        }
+        },
+        "deduction": 34.0,
+        "waf_limit": 0.0
       },
       "vs-05": {
-        "score": 75,
+        "score": 76,
         "level": "Medium",
         "counts": {
           "Critical": 1,
           "High": 1,
           "Medium": 1,
+          "Low": 1
+        },
+        "open": {
+          "Critical": 1,
+          "High": 1,
+          "Medium": 1,
           "Low": 2
-        }
+        },
+        "deduction": 24.5,
+        "waf_limit": 0.0
       },
       "vs-06": {
-        "score": 47,
-        "level": "Low",
+        "score": 56,
+        "level": "Medium",
         "counts": {
+          "High": 4,
+          "Medium": 10,
+          "Low": 6
+        },
+        "open": {
           "High": 4,
           "Medium": 11,
           "Low": 10,
           "Info": 1
-        }
+        },
+        "deduction": 44.0,
+        "waf_limit": 7.0
       }
     },
     "findings": [
@@ -4210,11 +4785,11 @@
         "residual_risk": "Critical",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
+          "PCI": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -4227,7 +4802,7 @@
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
-        "evidence": "cert-01: -6 days (2026-12-18)",
+        "evidence": "cert-01: -6 days (2026-12-24)",
         "remediation": "Renew and replace the certificate; enable automated renewal (ACME / Let's Encrypt or CA integration) under Templates > SSL/TLS Certificate.",
         "frameworks": {
           "PCI": "4.2.1 (valid certificates), ip-public-01",
@@ -4285,7 +4860,7 @@
       },
       {
         "check_id": "CRY-01",
-        "title": "Deprecated TLS/SSL versions enabled",
+        "title": "Outdated TLS or SSL versions enabled",
         "category": "crypto",
         "severity": "Critical",
         "status": "FAIL",
@@ -4330,7 +4905,7 @@
         "vs": "vs-04",
         "tenant": "tenant-01",
         "evidence": "WAF policy: none",
-        "remediation": "Attach a WAF policy (Applications > Virtual Services > Policies > WAF) using the current CRS; start in detection mode with learning, then move to enforcement.",
+        "remediation": "Attach a WAF policy with the current CRS. On Avi 31.2.1 and later, start with WAF evaluation (edit the virtual service and select Try out WAF): it inspects a sample of the traffic, never blocks a request and produces a report of the attacks it saw. On earlier releases, start in detection mode. Then tune and move to enforcement.",
         "frameworks": {
           "PCI": "6.4.2 (automated attack detection for public web apps)",
           "HIPAA": "164.308(a)(1)(ii)(B)",
@@ -4343,7 +4918,7 @@
         "control_effectiveness": "Not implemented",
         "framework_results": {
           "PCI": "Fail",
-          "HIPAA": "Fail",
+          "HIPAA": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "GDPR": "Fail",
@@ -4360,7 +4935,7 @@
         "vs": "vs-02",
         "tenant": "admin",
         "evidence": "WAF policy: none",
-        "remediation": "Attach a WAF policy (Applications > Virtual Services > Policies > WAF) using the current CRS; start in detection mode with learning, then move to enforcement.",
+        "remediation": "Attach a WAF policy with the current CRS. On Avi 31.2.1 and later, start with WAF evaluation (edit the virtual service and select Try out WAF): it inspects a sample of the traffic, never blocks a request and produces a report of the attacks it saw. On earlier releases, start in detection mode. Then tune and move to enforcement.",
         "frameworks": {
           "PCI": "6.4.2 (automated attack detection for public web apps)",
           "HIPAA": "164.308(a)(1)(ii)(B)",
@@ -4373,7 +4948,7 @@
         "control_effectiveness": "Not implemented",
         "framework_results": {
           "PCI": "Fail",
-          "HIPAA": "Fail",
+          "HIPAA": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "GDPR": "Fail",
@@ -4402,11 +4977,11 @@
         "residual_risk": "High",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
+          "PCI": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -4432,11 +5007,11 @@
         "residual_risk": "High",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
+          "PCI": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -4462,11 +5037,11 @@
         "residual_risk": "High",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
+          "PCI": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -4495,8 +5070,8 @@
           "PCI": "Partial",
           "N53": "Partial",
           "ZT": "Partial",
-          "HIPAA": "Partial",
-          "GDPR": "Partial",
+          "HIPAA": "Recommended",
+          "GDPR": "Recommended",
           "DODZT": "Partial"
         },
         "decision": null
@@ -4525,8 +5100,8 @@
           "PCI": "Partial",
           "N53": "Partial",
           "ZT": "Partial",
-          "HIPAA": "Partial",
-          "GDPR": "Partial",
+          "HIPAA": "Recommended",
+          "GDPR": "Recommended",
           "DODZT": "Partial"
         },
         "decision": null
@@ -4565,7 +5140,7 @@
       },
       {
         "check_id": "CRY-04",
-        "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+        "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
         "category": "crypto",
         "severity": "High",
         "status": "FAIL",
@@ -4603,13 +5178,13 @@
       },
       {
         "check_id": "CRY-08",
-        "title": "Deprecated TLS observed in live traffic",
+        "title": "Clients still connect with TLS 1.1 or older",
         "category": "crypto",
         "severity": "High",
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
-        "evidence": "8.1% of 44,810 handshakes used TLS 1.1 or older in the window",
+        "evidence": "8.1% of 44,810 logged requests in the window used TLS 1.1 or older",
         "remediation": "Identify clients from logs (filter ssl_version) and migrate them before disabling legacy TLS.",
         "frameworks": {
           "PCI": "4.2.1",
@@ -4641,13 +5216,13 @@
       },
       {
         "check_id": "TRN-01",
-        "title": "Plain HTTP listener without HTTPS redirect",
+        "title": "Plaintext HTTP listener without HTTPS redirect",
         "category": "transport",
         "severity": "High",
         "status": "FAIL",
         "vs": "vs-02",
         "tenant": "admin",
-        "evidence": "Plain ports: [80]; redirect: False",
+        "evidence": "Plaintext HTTP ports: [80]; redirect: False",
         "remediation": "Enable 'HTTP to HTTPS redirect' in the HTTP application profile (http_to_https) or add a redirect rule, or remove the non-SSL service port.",
         "frameworks": {
           "PCI": "4.2.1",
@@ -4671,13 +5246,13 @@
       },
       {
         "check_id": "TRN-01",
-        "title": "Plain HTTP listener without HTTPS redirect",
+        "title": "Plaintext HTTP listener without HTTPS redirect",
         "category": "transport",
         "severity": "High",
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
-        "evidence": "Plain ports: [80]; redirect: False",
+        "evidence": "Plaintext HTTP ports: [80]; redirect: False",
         "remediation": "Enable 'HTTP to HTTPS redirect' in the HTTP application profile (http_to_https) or add a redirect rule, or remove the non-SSL service port.",
         "frameworks": {
           "PCI": "4.2.1",
@@ -4701,14 +5276,14 @@
       },
       {
         "check_id": "WAF-02",
-        "title": "WAF in detection-only mode",
+        "title": "WAF logs attacks but does not block them",
         "category": "waf_presence",
         "severity": "High",
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
-        "evidence": "Mode: DETECTION_ONLY",
-        "remediation": "Set wafpolicy.mode to WAF_MODE_ENFORCEMENT after tuning false positives.",
+        "evidence": "Mode: detection; 23,402 suspicious requests were logged and let through; most matched: Malformed or unusual request (920170), Cross-site scripting (941100), Remote command execution (932130)",
+        "remediation": "Review the matched rules listed in the WAF section with the application owner. Add an exception for each rule that matches legitimate requests, run a full business cycle without new false positives, then set the policy to enforcement (wafpolicy.mode = WAF_MODE_ENFORCEMENT). To go step by step, turn on mode delegation and leave only the untuned rules in detection. A policy in evaluation mode moves to detection first, with adaptive sampling turned off.",
         "frameworks": {
           "PCI": "6.4.2 (automated attack detection for public web apps)",
           "HIPAA": "164.308(a)(1)(ii)(B)",
@@ -4721,7 +5296,7 @@
         "control_effectiveness": "Partially implemented",
         "framework_results": {
           "PCI": "Needs evidence",
-          "HIPAA": "Partial",
+          "HIPAA": "Recommended",
           "N53": "Partial",
           "ZT": "Partial",
           "GDPR": "Partial",
@@ -4751,10 +5326,10 @@
         "control_effectiveness": "Partially implemented",
         "framework_results": {
           "PCI": "Partial",
-          "HIPAA": "Partial",
+          "HIPAA": "Recommended",
           "N53": "Partial",
           "ZT": "Partial",
-          "GDPR": "Partial",
+          "GDPR": "Recommended",
           "DODZT": "Partial"
         },
         "decision": null
@@ -4782,7 +5357,7 @@
           "HIPAA": "Fail",
           "ZT": "Fail",
           "N53": "Fail",
-          "PCI": "Fail",
+          "PCI": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -4810,7 +5385,7 @@
           "HIPAA": "Fail",
           "ZT": "Fail",
           "N53": "Fail",
-          "PCI": "Fail",
+          "PCI": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -4834,10 +5409,10 @@
         "residual_risk": "Medium",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
-          "N53": "Fail",
-          "ZT": "Fail",
-          "DODZT": "Fail"
+          "PCI": "Recommended",
+          "N53": "Recommended",
+          "ZT": "Recommended",
+          "DODZT": "Recommended"
         },
         "decision": null
       },
@@ -4860,10 +5435,10 @@
         "residual_risk": "Medium",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
-          "N53": "Fail",
-          "ZT": "Fail",
-          "DODZT": "Fail"
+          "PCI": "Recommended",
+          "N53": "Recommended",
+          "ZT": "Recommended",
+          "DODZT": "Recommended"
         },
         "decision": null
       },
@@ -4886,10 +5461,10 @@
         "residual_risk": "Medium",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
-          "N53": "Fail",
-          "ZT": "Fail",
-          "DODZT": "Fail"
+          "PCI": "Recommended",
+          "N53": "Recommended",
+          "ZT": "Recommended",
+          "DODZT": "Recommended"
         },
         "decision": null
       },
@@ -4912,10 +5487,10 @@
         "residual_risk": "Medium",
         "control_effectiveness": "Partially implemented",
         "framework_results": {
-          "PCI": "Partial",
-          "N53": "Partial",
-          "ZT": "Partial",
-          "DODZT": "Partial"
+          "PCI": "Recommended",
+          "N53": "Recommended",
+          "ZT": "Recommended",
+          "DODZT": "Recommended"
         },
         "decision": null
       },
@@ -4927,7 +5502,7 @@
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
-        "evidence": "cert-06: 11 days (2027-01-04)",
+        "evidence": "cert-06: 11 days (2027-01-10)",
         "remediation": "Renew and replace the certificate; enable automated renewal (ACME / Let's Encrypt or CA integration) under Templates > SSL/TLS Certificate.",
         "frameworks": {
           "PCI": "4.2.1 (valid certificates), ip-public-01",
@@ -4940,12 +5515,12 @@
         "residual_risk": "Medium",
         "control_effectiveness": "Partially implemented",
         "framework_results": {
-          "PCI": "Partial",
-          "HIPAA": "Partial",
-          "N53": "Partial",
-          "ZT": "Partial",
-          "GDPR": "Partial",
-          "DODZT": "Partial"
+          "PCI": "Recommended",
+          "HIPAA": "Recommended",
+          "N53": "Recommended",
+          "ZT": "Recommended",
+          "GDPR": "Recommended",
+          "DODZT": "Recommended"
         },
         "decision": null
       },
@@ -5011,7 +5586,7 @@
       },
       {
         "check_id": "CRY-04",
-        "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+        "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
         "category": "crypto",
         "severity": "Medium",
         "status": "FAIL",
@@ -5049,7 +5624,7 @@
       },
       {
         "check_id": "CRY-04",
-        "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+        "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
         "category": "crypto",
         "severity": "Medium",
         "status": "FAIL",
@@ -5109,7 +5684,7 @@
           "FIPS3": "Partial",
           "FIPS2": "Partial",
           "N53": "Partial",
-          "PCI": "Partial",
+          "PCI": "Recommended",
           "HIPAA": "Partial",
           "DODZT": "Partial"
         },
@@ -5139,7 +5714,7 @@
           "FIPS3": "Partial",
           "FIPS2": "Partial",
           "N53": "Partial",
-          "PCI": "Partial",
+          "PCI": "Recommended",
           "HIPAA": "Partial",
           "DODZT": "Partial"
         },
@@ -5169,7 +5744,7 @@
           "FIPS3": "Partial",
           "FIPS2": "Partial",
           "N53": "Partial",
-          "PCI": "Partial",
+          "PCI": "Recommended",
           "HIPAA": "Partial",
           "DODZT": "Partial"
         },
@@ -5177,7 +5752,7 @@
       },
       {
         "check_id": "DOS-01",
-        "title": "No rate limiting / DoS controls",
+        "title": "No rate limiting or DoS controls",
         "category": "bot_ddos",
         "severity": "Medium",
         "status": "FAIL",
@@ -5194,14 +5769,14 @@
         "control_effectiveness": "Not implemented",
         "framework_results": {
           "N53": "Fail",
-          "PCI": "Fail",
-          "HIPAA": "Fail"
+          "PCI": "Recommended",
+          "HIPAA": "Recommended"
         },
         "decision": null
       },
       {
         "check_id": "DOS-01",
-        "title": "No rate limiting / DoS controls",
+        "title": "No rate limiting or DoS controls",
         "category": "bot_ddos",
         "severity": "Medium",
         "status": "FAIL",
@@ -5218,8 +5793,8 @@
         "control_effectiveness": "Not implemented",
         "framework_results": {
           "N53": "Fail",
-          "PCI": "Fail",
-          "HIPAA": "Fail"
+          "PCI": "Recommended",
+          "HIPAA": "Recommended"
         },
         "decision": null
       },
@@ -5251,7 +5826,7 @@
       },
       {
         "check_id": "LOG-01",
-        "title": "Non-significant logs off (only errors are logged)",
+        "title": "Only errors are logged (non-significant logs are off)",
         "category": "logging",
         "severity": "Medium",
         "status": "FAIL",
@@ -5272,7 +5847,7 @@
         "framework_results": {
           "PCI": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "DODZT": "Fail"
@@ -5281,7 +5856,7 @@
       },
       {
         "check_id": "LOG-01",
-        "title": "Non-significant logs off (only errors are logged)",
+        "title": "Only errors are logged (non-significant logs are off)",
         "category": "logging",
         "severity": "Medium",
         "status": "FAIL",
@@ -5302,7 +5877,7 @@
         "framework_results": {
           "PCI": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "DODZT": "Fail"
@@ -5332,7 +5907,7 @@
         "framework_results": {
           "PCI": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "DODZT": "Fail"
@@ -5362,7 +5937,7 @@
         "framework_results": {
           "PCI": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "DODZT": "Fail"
@@ -5392,7 +5967,7 @@
         "framework_results": {
           "PCI": "Fail",
           "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "DODZT": "Fail"
@@ -5420,10 +5995,10 @@
         "control_effectiveness": "Not implemented",
         "framework_results": {
           "CNSA2": "Fail",
-          "N53": "Fail",
-          "ZT": "Fail",
+          "N53": "Recommended",
+          "ZT": "Recommended",
           "PCI": "Needs evidence",
-          "DODZT": "Fail"
+          "DODZT": "Recommended"
         },
         "decision": null
       },
@@ -5448,10 +6023,10 @@
         "control_effectiveness": "Not implemented",
         "framework_results": {
           "CNSA2": "Fail",
-          "N53": "Fail",
-          "ZT": "Fail",
+          "N53": "Recommended",
+          "ZT": "Recommended",
           "PCI": "Needs evidence",
-          "DODZT": "Fail"
+          "DODZT": "Recommended"
         },
         "decision": null
       },
@@ -5476,10 +6051,10 @@
         "control_effectiveness": "Not implemented",
         "framework_results": {
           "CNSA2": "Fail",
-          "N53": "Fail",
-          "ZT": "Fail",
+          "N53": "Recommended",
+          "ZT": "Recommended",
           "PCI": "Needs evidence",
-          "DODZT": "Fail"
+          "DODZT": "Recommended"
         },
         "decision": null
       },
@@ -5504,9 +6079,9 @@
         "residual_risk": "Medium",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
-          "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "PCI": "Recommended",
+          "HIPAA": "Recommended",
+          "GDPR": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "DODZT": "Fail"
@@ -5534,9 +6109,9 @@
         "residual_risk": "Medium",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
-          "HIPAA": "Fail",
-          "GDPR": "Fail",
+          "PCI": "Recommended",
+          "HIPAA": "Recommended",
+          "GDPR": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
           "DODZT": "Fail"
@@ -5545,13 +6120,13 @@
       },
       {
         "check_id": "WAF-04",
-        "title": "WAF CRS ruleset outdated (> 12 months)",
+        "title": "WAF rule set (CRS) older than 12 months",
         "category": "waf",
         "severity": "Medium",
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
-        "evidence": "CRS-2023-1 (~1408 days old)",
+        "evidence": "CRS-2023-1 (~1414 days old)",
         "remediation": "Update to the latest CRS (Templates > WAF > CRS), or turn on Enable CRS auto-update in the WAF policy (wafpolicy.auto_update_crs), which needs Cloud Services.",
         "frameworks": {
           "PCI": "6.4.2 (automated attack detection for public web apps)",
@@ -5565,10 +6140,10 @@
         "control_effectiveness": "Ineffective",
         "framework_results": {
           "PCI": "Fail",
-          "HIPAA": "Fail",
+          "HIPAA": "Recommended",
           "N53": "Fail",
           "ZT": "Fail",
-          "GDPR": "Fail",
+          "GDPR": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -5591,7 +6166,7 @@
         "residual_risk": "Low",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "N53": "Fail",
+          "N53": "Recommended",
           "PCI": "Fail",
           "DODZT": "Fail"
         },
@@ -5599,7 +6174,7 @@
       },
       {
         "check_id": "API-04",
-        "title": "API traffic seen but no OpenAPI baseline (SOZA cannot be fully classified)",
+        "title": "API traffic without an OpenAPI specification to compare with",
         "category": "api",
         "severity": "Low",
         "status": "FAIL",
@@ -5615,7 +6190,7 @@
         "residual_risk": "Low",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "N53": "Fail",
+          "N53": "Recommended",
           "PCI": "Fail",
           "DODZT": "Fail"
         },
@@ -5623,7 +6198,7 @@
       },
       {
         "check_id": "API-04",
-        "title": "API traffic seen but no OpenAPI baseline (SOZA cannot be fully classified)",
+        "title": "API traffic without an OpenAPI specification to compare with",
         "category": "api",
         "severity": "Low",
         "status": "FAIL",
@@ -5639,7 +6214,7 @@
         "residual_risk": "Low",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "N53": "Fail",
+          "N53": "Recommended",
           "PCI": "Fail",
           "DODZT": "Fail"
         },
@@ -5647,7 +6222,7 @@
       },
       {
         "check_id": "API-04",
-        "title": "API traffic seen but no OpenAPI baseline (SOZA cannot be fully classified)",
+        "title": "API traffic without an OpenAPI specification to compare with",
         "category": "api",
         "severity": "Low",
         "status": "FAIL",
@@ -5663,7 +6238,7 @@
         "residual_risk": "Low",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "N53": "Fail",
+          "N53": "Recommended",
           "PCI": "Fail",
           "DODZT": "Fail"
         },
@@ -5671,7 +6246,7 @@
       },
       {
         "check_id": "AUT-01",
-        "title": "No VS-level authentication (zero trust)",
+        "title": "No authentication at the virtual service",
         "category": "auth",
         "severity": "Low",
         "status": "FAIL",
@@ -5690,14 +6265,14 @@
         "framework_results": {
           "ZT": "Fail",
           "N53": "Fail",
-          "HIPAA": "Fail",
+          "HIPAA": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
       },
       {
         "check_id": "AUT-01",
-        "title": "No VS-level authentication (zero trust)",
+        "title": "No authentication at the virtual service",
         "category": "auth",
         "severity": "Low",
         "status": "FAIL",
@@ -5716,14 +6291,14 @@
         "framework_results": {
           "ZT": "Fail",
           "N53": "Fail",
-          "HIPAA": "Fail",
+          "HIPAA": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
       },
       {
         "check_id": "AUT-01",
-        "title": "No VS-level authentication (zero trust)",
+        "title": "No authentication at the virtual service",
         "category": "auth",
         "severity": "Low",
         "status": "FAIL",
@@ -5742,14 +6317,14 @@
         "framework_results": {
           "ZT": "Fail",
           "N53": "Fail",
-          "HIPAA": "Fail",
+          "HIPAA": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
       },
       {
         "check_id": "AUT-01",
-        "title": "No VS-level authentication (zero trust)",
+        "title": "No authentication at the virtual service",
         "category": "auth",
         "severity": "Low",
         "status": "FAIL",
@@ -5768,7 +6343,7 @@
         "framework_results": {
           "ZT": "Fail",
           "N53": "Fail",
-          "HIPAA": "Fail",
+          "HIPAA": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -5794,7 +6369,7 @@
         "framework_results": {
           "ZT": "Fail",
           "N53": "Fail",
-          "PCI": "Fail",
+          "PCI": "Recommended",
           "DODZT": "Fail"
         },
         "decision": null
@@ -5905,7 +6480,7 @@
         "control_effectiveness": "Ineffective",
         "framework_results": {
           "N53": "Fail",
-          "PCI": "Fail"
+          "PCI": "Recommended"
         },
         "decision": null
       },
@@ -5927,7 +6502,7 @@
         "control_effectiveness": "Ineffective",
         "framework_results": {
           "N53": "Fail",
-          "PCI": "Fail"
+          "PCI": "Recommended"
         },
         "decision": null
       },
@@ -6159,9 +6734,9 @@
         "residual_risk": "Low",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
-          "N53": "Fail",
-          "GDPR": "Fail"
+          "PCI": "Recommended",
+          "N53": "Recommended",
+          "GDPR": "Recommended"
         },
         "decision": null
       },
@@ -6183,15 +6758,15 @@
         "residual_risk": "Low",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "PCI": "Fail",
-          "N53": "Fail",
-          "GDPR": "Fail"
+          "PCI": "Recommended",
+          "N53": "Recommended",
+          "GDPR": "Recommended"
         },
         "decision": null
       },
       {
         "check_id": "WAF-05",
-        "title": "WAF paranoia level LOW",
+        "title": "WAF paranoia level is Low",
         "category": "waf",
         "severity": "Low",
         "status": "FAIL",
@@ -6207,9 +6782,9 @@
         "residual_risk": "Low",
         "control_effectiveness": "Partially implemented",
         "framework_results": {
-          "N53": "Partial",
-          "PCI": "Partial",
-          "DODZT": "Partial"
+          "N53": "Recommended",
+          "PCI": "Recommended",
+          "DODZT": "Recommended"
         },
         "decision": null
       },
@@ -6231,21 +6806,21 @@
         "residual_risk": "Low",
         "control_effectiveness": "Not implemented",
         "framework_results": {
-          "N53": "Fail",
-          "ZT": "Fail",
-          "DODZT": "Fail"
+          "N53": "Recommended",
+          "ZT": "Recommended",
+          "DODZT": "Recommended"
         },
         "decision": null
       },
       {
         "check_id": "PQC-04",
-        "title": "Low post-quantum adoption in observed handshakes",
+        "title": "Fewer than half of requests use post-quantum key exchange",
         "category": "pqc",
         "severity": "Info",
         "status": "FAIL",
         "vs": "vs-06",
         "tenant": "tenant-03",
-        "evidence": "0.0% of handshakes used an ML-KEM group (log field ssl_key_exchange)",
+        "evidence": "0.0% of logged requests came over connections protected by ML-KEM (log field ssl_key_exchange)",
         "remediation": "Use logs (filter by key exchange / cipher) to find clients without ML-KEM support and plan upgrades.",
         "frameworks": {
           "CNSA2": "Transition monitoring"
@@ -6253,7 +6828,7 @@
         "residual_risk": "Info",
         "control_effectiveness": "Partially implemented",
         "framework_results": {
-          "CNSA2": "Partial"
+          "CNSA2": "Recommended"
         },
         "decision": null
       }
@@ -6261,7 +6836,7 @@
     "remediation_plan": [
       {
         "check_id": "CRY-01",
-        "title": "Deprecated TLS/SSL versions enabled",
+        "title": "Outdated TLS or SSL versions enabled",
         "severity": "Critical",
         "vs": [
           "vs-02"
@@ -6280,6 +6855,10 @@
         ],
         "remediation": "Templates > Security > SSL/TLS Profile: disable SSLv3, TLS 1.0 and TLS 1.1 (API: sslprofile.accepted_versions = [SSL_VERSION_TLS1_2, SSL_VERSION_TLS1_3]).",
         "residual_risk": "Critical",
+        "docs": {
+          "title": "Overview of SSL/TLS Termination (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/overview-of-ssl-tls-termination.html"
+        },
         "priority": "P1 (immediate)",
         "affected": 1
       },
@@ -6302,6 +6881,10 @@
         ],
         "remediation": "Reissue with RSA 3072+ or ECDSA P-384 (CNSA 1.0) or ML-DSA-87 (CNSA 2.0).",
         "residual_risk": "Critical",
+        "docs": {
+          "title": "SSL Certificates (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-administration-guide/access-settings/certificates/ssl-certificates.html"
+        },
         "priority": "P1 (immediate)",
         "affected": 1
       },
@@ -6325,6 +6908,10 @@
         ],
         "remediation": "Enforce authentication (JWT validation, SSO/OAuth, mTLS) at the VS or per path via API Protection policy; verify each flagged endpoint.",
         "residual_risk": "Critical",
+        "docs": {
+          "title": "JWT Validation (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/client-authentication/json-web-tokens-jwt-validation.html"
+        },
         "priority": "P1 (immediate)",
         "affected": 4
       },
@@ -6346,6 +6933,10 @@
         ],
         "remediation": "Renew and replace the certificate; enable automated renewal (ACME / Let's Encrypt or CA integration) under Templates > SSL/TLS Certificate.",
         "residual_risk": "Critical",
+        "docs": {
+          "title": "Automatic Certificate Renewal (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-administration-guide/access-settings/certificates/certificate-management-integration-for-csr-automation/automatic-certificate-renewal.html"
+        },
         "priority": "P1 (immediate)",
         "affected": 2
       },
@@ -6365,14 +6956,18 @@
           "NIST SP 800-53",
           "PCI-DSS 4.0.1"
         ],
-        "remediation": "Attach a WAF policy (Applications > Virtual Services > Policies > WAF) using the current CRS; start in detection mode with learning, then move to enforcement.",
+        "remediation": "Attach a WAF policy with the current CRS. On Avi 31.2.1 and later, start with WAF evaluation (edit the virtual service and select Try out WAF): it inspects a sample of the traffic, never blocks a request and produces a report of the attacks it saw. On earlier releases, start in detection mode. Then tune and move to enforcement.",
         "residual_risk": "Critical",
+        "docs": {
+          "title": "WAF Evaluation (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/virtual-services/virtual-service-policies/waf-evaluation.html"
+        },
         "priority": "P1 (immediate)",
         "affected": 2
       },
       {
         "check_id": "CRY-04",
-        "title": "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)",
+        "title": "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)",
         "severity": "High",
         "vs": [
           "vs-04",
@@ -6393,12 +6988,16 @@
         ],
         "remediation": "Remove 3DES and static-RSA key exchange ciphers; remove CBC-mode suites where clients allow. Keep ECDHE + AES-GCM for TLS 1.2.",
         "residual_risk": "High",
+        "docs": {
+          "title": "Overview of SSL/TLS Termination (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/overview-of-ssl-tls-termination.html"
+        },
         "priority": "P1 (immediate)",
         "affected": 3
       },
       {
         "check_id": "CRY-08",
-        "title": "Deprecated TLS observed in live traffic",
+        "title": "Clients still connect with TLS 1.1 or older",
         "severity": "High",
         "vs": [
           "vs-02"
@@ -6417,6 +7016,10 @@
         ],
         "remediation": "Identify clients from logs (filter ssl_version) and migrate them before disabling legacy TLS.",
         "residual_risk": "High",
+        "docs": {
+          "title": "Virtual Service Application Logs (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/monitoring-and-operability-guide/application-monitoring/vs-application-logs.html"
+        },
         "priority": "P1 (immediate)",
         "affected": 1
       },
@@ -6438,8 +7041,37 @@
         ],
         "remediation": "Reissue the certificate with SHA-256 or stronger (SHA-384 for CNSA 1.0).",
         "residual_risk": "High",
+        "docs": {
+          "title": "SSL Certificates (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-administration-guide/access-settings/certificates/ssl-certificates.html"
+        },
         "priority": "P1 (immediate)",
         "affected": 1
+      },
+      {
+        "check_id": "TRN-01",
+        "title": "Plaintext HTTP listener without HTTPS redirect",
+        "severity": "High",
+        "vs": [
+          "vs-02",
+          "vs-06"
+        ],
+        "frameworks": [
+          "DoD ZT RA 2.0",
+          "GDPR",
+          "HIPAA",
+          "NIST SP 800-207",
+          "NIST SP 800-53",
+          "PCI-DSS 4.0.1"
+        ],
+        "remediation": "Enable 'HTTP to HTTPS redirect' in the HTTP application profile (http_to_https) or add a redirect rule, or remove the non-SSL service port.",
+        "residual_risk": "High",
+        "docs": {
+          "title": "Application Profile (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/application-profile.html"
+        },
+        "priority": "P1 (immediate)",
+        "affected": 2
       },
       {
         "check_id": "API-02",
@@ -6459,33 +7091,16 @@
         ],
         "remediation": "Import the OpenAPI spec into the Avi API Protection policy, document or block Shadow endpoints and retire Zombie (deprecated) versions.",
         "residual_risk": "High",
-        "priority": "P1 (immediate)",
-        "affected": 2
-      },
-      {
-        "check_id": "TRN-01",
-        "title": "Plain HTTP listener without HTTPS redirect",
-        "severity": "High",
-        "vs": [
-          "vs-02",
-          "vs-06"
-        ],
-        "frameworks": [
-          "DoD ZT RA 2.0",
-          "GDPR",
-          "HIPAA",
-          "NIST SP 800-207",
-          "NIST SP 800-53",
-          "PCI-DSS 4.0.1"
-        ],
-        "remediation": "Enable 'HTTP to HTTPS redirect' in the HTTP application profile (http_to_https) or add a redirect rule, or remove the non-SSL service port.",
-        "residual_risk": "High",
-        "priority": "P1 (immediate)",
+        "docs": {
+          "title": "Application Security Guide (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/application-security-guide/security-overview-and-access.html"
+        },
+        "priority": "P2 (30 days)",
         "affected": 2
       },
       {
         "check_id": "WAF-02",
-        "title": "WAF in detection-only mode",
+        "title": "WAF logs attacks but does not block them",
         "severity": "High",
         "vs": [
           "vs-06"
@@ -6498,9 +7113,13 @@
           "NIST SP 800-53",
           "PCI-DSS 4.0.1"
         ],
-        "remediation": "Set wafpolicy.mode to WAF_MODE_ENFORCEMENT after tuning false positives.",
+        "remediation": "Review the matched rules listed in the WAF section with the application owner. Add an exception for each rule that matches legitimate requests, run a full business cycle without new false positives, then set the policy to enforcement (wafpolicy.mode = WAF_MODE_ENFORCEMENT). To go step by step, turn on mode delegation and leave only the untuned rules in detection. A policy in evaluation mode moves to detection first, with adaptive sampling turned off.",
         "residual_risk": "High",
-        "priority": "P1 (immediate)",
+        "docs": {
+          "title": "WAF Mode (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/application-security-guide/web-application-firewall/architecture/waf-policy/waf-mode.html"
+        },
+        "priority": "P2 (30 days)",
         "affected": 1
       },
       {
@@ -6520,7 +7139,11 @@
         ],
         "remediation": "Re-enable disabled attack groups (SQLi 942, XSS 941, RCE 932, LFI/RFI 930/931); tune with rule-level exceptions instead of disabling groups.",
         "residual_risk": "High",
-        "priority": "P1 (immediate)",
+        "docs": {
+          "title": "Configuring WAF Policy (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/application-security-guide/web-application-firewall/architecture/waf-policy/configuring-waf-policy.html"
+        },
+        "priority": "P2 (30 days)",
         "affected": 1
       },
       {
@@ -6542,6 +7165,10 @@
         ],
         "remediation": "Restrict ciphers to AES-GCM/AES-CBC with ECDHE/DHE (TLS 1.2) and TLS_AES_128/256_GCM (TLS 1.3); remove ChaCha20-Poly1305 and RSA key transport when FIPS alignment is required.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Overview of SSL/TLS Termination (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/overview-of-ssl-tls-termination.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 3
       },
@@ -6564,12 +7191,16 @@
         ],
         "remediation": "Configure client log streaming to a SIEM in the analytics profile (client_log_streaming_config) and retain logs for at least 12 months (3 months immediately available) for PCI-DSS.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Streaming Client Logs to an External Server (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/monitoring-and-operability-guide/application-monitoring/streaming-avi-vantage-client-logs-to-an-external-server.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 3
       },
       {
         "check_id": "LOG-01",
-        "title": "Non-significant logs off (only errors are logged)",
+        "title": "Only errors are logged (non-significant logs are off)",
         "severity": "Medium",
         "vs": [
           "vs-04",
@@ -6585,6 +7216,10 @@
         ],
         "remediation": "Turn on Non-significant logs on the Analytics tab of regulated virtual services (API: analytics_policy.full_client_logs.enabled). Set its duration to 0 to keep it on and its throttle to 0 to log every request. Full logging uses more Service Engine and Controller storage, so plan retention first.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Virtual Service Application Logs (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/monitoring-and-operability-guide/application-monitoring/vs-application-logs.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 2
       },
@@ -6606,6 +7241,10 @@
         ],
         "remediation": "Enable HSTS in the HTTP application profile (hsts_enabled, max-age >= 365 days, include subdomains).",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Application Profile (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/application-profile.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 2
       },
@@ -6626,6 +7265,10 @@
         ],
         "remediation": "Replace with a certificate issued by a trusted internal or public CA.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "SSL Certificates (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-administration-guide/access-settings/certificates/ssl-certificates.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -6646,12 +7289,16 @@
         ],
         "remediation": "Enable SSL_VERSION_TLS1_3 in the SSL/TLS profile. TLS 1.3 is a prerequisite for ML-KEM key exchange.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Overview of SSL/TLS Termination (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/overview-of-ssl-tls-termination.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 1
       },
       {
         "check_id": "WAF-04",
-        "title": "WAF CRS ruleset outdated (> 12 months)",
+        "title": "WAF rule set (CRS) older than 12 months",
         "severity": "Medium",
         "vs": [
           "vs-06"
@@ -6666,6 +7313,10 @@
         ],
         "remediation": "Update to the latest CRS (Templates > WAF > CRS), or turn on Enable CRS auto-update in the WAF policy (wafpolicy.auto_update_crs), which needs Cloud Services.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Updating CRS Rules (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-waf-guide/architecture/configuration/signatures-crs-rules.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 1
       },
@@ -6687,6 +7338,10 @@
         ],
         "remediation": "Attach an SSL profile to the pool (pool.ssl_profile_ref) so traffic is re-encrypted, and a PKI profile (pool.pki_profile_ref) so the Service Engine checks the server certificate.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "PKI Profile (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/security/client-ssl-certificate-validation/pki-profile.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 3
       },
@@ -6708,6 +7363,10 @@
         ],
         "remediation": "Set EC Named Curve on the SSL/TLS profile to a hybrid list, e.g. 'X25519MLKEM768:SecP384r1MLKEM1024:x25519:P-384' (HSM deployments: x25519_mlkem768 style). Requires TLS 1.3 and Avi 31.2.1+; not supported with FIPS mode or Intel QAT. A wrong string faults the VS: test on a cloned profile first.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Post Quantum Cryptography (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/security/ssl-tls-profile/ssl-profile-templates/post-quantum-cryptography.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 3
       },
@@ -6729,6 +7388,10 @@
         ],
         "remediation": "Attach a Bot Detection policy with IP reputation, IP location and user-agent detectors enabled.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Bot Management (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-waf-guide/bot-management.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 4
       },
@@ -6747,12 +7410,16 @@
         ],
         "remediation": "Add a sensitive log profile to the analytics profile to mask Authorization/Cookie headers, query parameters and WAF matched data.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Analytics Profile (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/analytics-profile.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 1
       },
       {
         "check_id": "DOS-01",
-        "title": "No rate limiting / DoS controls",
+        "title": "No rate limiting or DoS controls",
         "severity": "Medium",
         "vs": [
           "vs-02",
@@ -6765,6 +7432,10 @@
         ],
         "remediation": "Configure rate limits in the application profile DoS/RL settings or an HTTP security policy rate-limit rule, or a rate-limit rule in a network security policy. Allow and deny rules alone do not count.",
         "residual_risk": "Medium",
+        "docs": {
+          "title": "Rate Limiters (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/ddos-attack-mitigation/rate-limiters/static-rate-limiter.html"
+        },
         "priority": "P3 (90 days)",
         "affected": 2
       },
@@ -6787,12 +7458,16 @@
         ],
         "remediation": "Enable FIPS mode only where FIPS operation is mandated. Note: Avi 32.1 does not support PQC KEM/ML-DSA in FIPS mode, so FIPS and CNSA 2.0 PQC goals currently conflict on the same deployment.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "Post Quantum Cryptography (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/security/ssl-tls-profile/ssl-profile-templates/post-quantum-cryptography.html"
+        },
         "priority": "P4 (planned)",
         "affected": 5
       },
       {
         "check_id": "AUT-01",
-        "title": "No VS-level authentication (zero trust)",
+        "title": "No authentication at the virtual service",
         "severity": "Low",
         "vs": [
           "vs-03",
@@ -6808,12 +7483,16 @@
         ],
         "remediation": "Consider SSO/SAML/OAuth, JWT validation or mTLS at the VS for applications not handling their own auth.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "JWT Validation (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/client-authentication/json-web-tokens-jwt-validation.html"
+        },
         "priority": "P4 (planned)",
         "affected": 4
       },
       {
         "check_id": "API-04",
-        "title": "API traffic seen but no OpenAPI baseline (SOZA cannot be fully classified)",
+        "title": "API traffic without an OpenAPI specification to compare with",
         "severity": "Low",
         "vs": [
           "vs-03",
@@ -6827,6 +7506,10 @@
         ],
         "remediation": "Provide the OpenAPI spec (--openapi-spec VS=FILE) or enable Avi WAAP API discovery for full classification.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "Application Security Guide (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/application-security-guide/security-overview-and-access.html"
+        },
         "priority": "P4 (planned)",
         "affected": 3
       },
@@ -6845,6 +7528,10 @@
         ],
         "remediation": "Enable secure_cookie_enabled and httponly_enabled in the HTTP application profile.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "Application Profile (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/application-profile.html"
+        },
         "priority": "P4 (planned)",
         "affected": 2
       },
@@ -6862,12 +7549,16 @@
         ],
         "remediation": "Remove orphaned endpoints from the specification and backend, or confirm they are still required.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "Application Security Guide (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/application-security-guide/security-overview-and-access.html"
+        },
         "priority": "P4 (planned)",
         "affected": 1
       },
       {
         "check_id": "WAF-05",
-        "title": "WAF paranoia level LOW",
+        "title": "WAF paranoia level is Low",
         "severity": "Low",
         "vs": [
           "vs-06"
@@ -6879,6 +7570,10 @@
         ],
         "remediation": "Raise paranoia_level to MEDIUM or HIGH for sensitive applications and tune exceptions.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "Configuring WAF Policy (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/application-security-guide/web-application-firewall/architecture/waf-policy/configuring-waf-policy.html"
+        },
         "priority": "P4 (planned)",
         "affected": 1
       },
@@ -6896,6 +7591,10 @@
         ],
         "remediation": "Enable Application Learning and the Positive Security Model (PSM) groups for known-good request profiles.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "Positive Security and Learning (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/application-security-guide/web-application-firewall/architecture/positive-security-and-learning.html"
+        },
         "priority": "P4 (planned)",
         "affected": 1
       },
@@ -6913,6 +7612,10 @@
         ],
         "remediation": "Reissue with ECDSA P-384 or RSA 3072+.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "SSL Certificates (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-administration-guide/access-settings/certificates/ssl-certificates.html"
+        },
         "priority": "P4 (planned)",
         "affected": 2
       },
@@ -6930,6 +7633,10 @@
         ],
         "remediation": "Offer ECDHE-ECDSA-AES256-GCM-SHA384 / TLS_AES_256_GCM_SHA384 with P-384 curve and a P-384 or RSA-3072 certificate.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "Overview of SSL/TLS Termination (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/overview-of-ssl-tls-termination.html"
+        },
         "priority": "P4 (planned)",
         "affected": 2
       },
@@ -6947,6 +7654,10 @@
         ],
         "remediation": "Disable enable_early_data in the SSL profile unless every 0-RTT request path is idempotent.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "Overview of SSL/TLS Termination (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/load-balancing-overview/overview-of-ssl-tls-termination.html"
+        },
         "priority": "P4 (planned)",
         "affected": 2
       },
@@ -6965,12 +7676,16 @@
         ],
         "remediation": "Create an MLDSA certificate (Templates > SSL/TLS Certificate, Algorithm MLDSA, Key Size MLDSA87), attach it alongside the ECDSA/RSA certificate, and list MLDSA87 before the classical algorithm in the profile Signature Algorithm (for example MLDSA87:ECDSA+SHA384). Client support as of December 2026: macOS and Safari cannot trust ML-DSA certificates, Windows 11 needs current updates and your own root, and public CAs do not issue them. Until your clients support ML-DSA, keep an ECDSA or RSA certificate attached and protect traffic with hybrid key exchange (X25519MLKEM768). Hybrid key exchange protects confidentiality; it does not replace the certificate.",
         "residual_risk": "Low",
+        "docs": {
+          "title": "Post Quantum Cryptography (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/security/ssl-tls-profile/ssl-profile-templates/post-quantum-cryptography.html"
+        },
         "priority": "P4 (planned)",
         "affected": 4
       },
       {
         "check_id": "PQC-04",
-        "title": "Low post-quantum adoption in observed handshakes",
+        "title": "Fewer than half of requests use post-quantum key exchange",
         "severity": "Info",
         "vs": [
           "vs-06"
@@ -6980,6 +7695,10 @@
         ],
         "remediation": "Use logs (filter by key exchange / cipher) to find clients without ML-KEM support and plan upgrades.",
         "residual_risk": "Info",
+        "docs": {
+          "title": "Post Quantum Cryptography (32.1)",
+          "url": "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/security/ssl-tls-profile/ssl-profile-templates/post-quantum-cryptography.html"
+        },
         "priority": "P4 (planned)",
         "affected": 1
       }
@@ -7029,6 +7748,56 @@
       "action": "If the WAF cannot process a request, the request passes uninspected. Set the failure mode to Closed where blocking matters more than availability."
     }
   ],
+  "software": {
+    "rows": [
+      {
+        "component": "Controller",
+        "version": "32.1.4",
+        "engines": [],
+        "status": "Check",
+        "advisory": "CVE-2026-98432 (a Linux kernel flaw in the Controller and the Service Engines, reachable on their management interfaces) is fixed in 32.1.4-2p1. https://knowledge.broadcom.com/external/article/461453",
+        "action": "Confirm the installed patch, or that Broadcom's workaround is in place. The API does not show either one."
+      },
+      {
+        "component": "1 Service Engine(s): se-01",
+        "version": "32.1.3",
+        "engines": [
+          "se-01"
+        ],
+        "status": "Affected",
+        "advisory": "VMSA-2026-0011 (Medium): up to eight vulnerabilities, rated Moderate or Low for Avi; most need an administrator account (CVE-2026-123919 to CVE-2026-123926). https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626",
+        "action": "Upgrade to 32.1.4 or later."
+      },
+      {
+        "component": "1 Service Engine(s): se-01",
+        "version": "32.1.3",
+        "engines": [
+          "se-01"
+        ],
+        "status": "Check",
+        "advisory": "CVE-2026-98432 (a Linux kernel flaw in the Controller and the Service Engines, reachable on their management interfaces) is fixed in 32.1.4-2p1. https://knowledge.broadcom.com/external/article/461453",
+        "action": "Confirm the installed patch, or that Broadcom's workaround is in place. The API does not show either one."
+      },
+      {
+        "component": "2 Service Engine(s): se-02, se-03",
+        "version": "32.1.4",
+        "engines": [
+          "se-02",
+          "se-03"
+        ],
+        "status": "Check",
+        "advisory": "CVE-2026-98432 (a Linux kernel flaw in the Controller and the Service Engines, reachable on their management interfaces) is fixed in 32.1.4-2p1. https://knowledge.broadcom.com/external/article/461453",
+        "action": "Confirm the installed patch, or that Broadcom's workaround is in place. The API does not show either one."
+      }
+    ],
+    "note": "Compared with the list of Broadcom advisories last updated 2026-12-29. Check for newer ones. This table does not change a score.",
+    "list": {
+      "updated": "2026-12-29",
+      "age_days": 0,
+      "stale": false
+    },
+    "warning": ""
+  },
   "governance": null,
   "evaluations": [
     {

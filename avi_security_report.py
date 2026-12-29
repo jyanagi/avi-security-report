@@ -57,7 +57,7 @@ try:
 except ImportError:  # demo mode still works without requests
     requests = None
 
-SCRIPT_VERSION = "1.2.0-rc.1"
+SCRIPT_VERSION = "1.2.0-rc.2"
 DEFAULT_REPORT_TITLE = "VMware Avi Security Assessment Report"
 PRODUCT_NAME = "VMware Avi Load Balancer"
 LOG = logging.getLogger("avi_secreport")
@@ -140,6 +140,9 @@ PREFETCH_REFS = [("vsvip_ref", "vsvip"), ("pool_ref", "pool"), ("pool_group_ref"
                  ("analytics_profile_ref", "analyticsprofile")]
 LOG_FIELD_URI = "uri_path"
 LOG_FIELD_WAF_STATUS = "waf_log.status"
+WAF_SOURCE_FIELDS = ("client_ip", "client_location")  # confirmed on 32.1.4 with a filter on the WAF status
+LOG_FIELD_WAF_RULE = "waf_log.rule_logs.rule_id"  # confirmed on 32.1.4: one count per rule match, not per request
+EVALUATION_MIN_VERSION = (31, 2, 1)  # first release with WAF evaluation mode
 METRIC_DOS_ATTACKS = "dos.avg_attack_count"
 
 # Candidate native API discovery endpoints (Avi WAAP). The public API name is
@@ -659,6 +662,7 @@ class AviClient:
         if filt:
             params["filter"] = filt
         data = self.get("/api/analytics/logs", tenant, params)
+        self._check_window(data, duration)
         out: Dict[str, int] = {}
         leaf = field.split(".")[-1]
         for row in data.get("results", []):
@@ -667,6 +671,29 @@ class AviClient:
                 continue
             out[str(key)] = out.get(str(key), 0) + int(row.get("count", 0) or 0)
         return out
+
+    def waf_rule_sample(self, vs_uuid: str, tenant: str, duration: int, rule_id: str) -> Dict[str, str]:
+        """Name and group of a rule as one log entry recorded them; nothing else from the entry is kept."""
+        data = self.get("/api/analytics/logs", tenant, {
+            "type": 1, "virtualservice": vs_uuid, "duration": duration, "page_size": 1, "udf": "true", "nf": "true",
+            "filter": f"eq({LOG_FIELD_WAF_RULE},{rule_id})"})
+        for entry in data.get("results") or []:
+            for r in deep_get(entry, "waf_log", "rule_logs", default=[]) or []:
+                if str(r.get("rule_id")) == rule_id:
+                    return {"name": str(r.get("rule_name") or ""), "group": str(r.get("rule_group") or "")}
+        return {}
+
+    def _check_window(self, data: dict, duration: int) -> None:
+        """Say so once when the controller answers for a longer period than the report asked for."""
+        try:
+            start, end = (dt.datetime.fromisoformat(str(data[k])) for k in ("start", "end"))
+            days, asked = (end - start).total_seconds() / 86400, duration / 86400
+        except (KeyError, TypeError, ValueError):
+            return
+        if days > asked * 1.2 and not getattr(self, "_window_noted", False):
+            self._window_noted = True
+            self.gaps.append(f"The controller returned log totals for {days:.0f} days although {asked:.0f} were requested. "
+                             "Counts taken from logs in this report cover the longer period.")
 
     def metric_sum(self, vs_uuid: str, tenant: str, metric_id: str, duration: int) -> Optional[float]:
         step = 86400 if duration > 2 * 86400 else 3600
@@ -884,8 +911,9 @@ def demo_dataset() -> Dict[str, Any]:
                            {"name": "CRS_932_Application_Attack_RCE", "rule_overrides": [
                                {"rule_id": "932100", "mode": "WAF_MODE_DETECTION_ONLY"},
                                {"rule_id": "932110", "mode": "WAF_MODE_DETECTION_ONLY"}]}],
-         "pre_crs_groups": [{"name": "scm-virtual-patches", "rules": [{"rule_id": "4000001", "enable": True},
-                                                                       {"rule_id": "4000002", "enable": True}]}],
+         "pre_crs_groups": [{"name": "scm-virtual-patches", "rules": [
+             {"rule_id": "4000001", "name": "Block Log4Shell lookups (CVE-2021-44228)", "enable": True},
+             {"rule_id": "4000002", "name": "Block export path traversal", "enable": True}]}],
          "application_signatures": {"provider_ref": _ref("wafapplicationsignatureprovider", "sig-1",
                                                          "System-WafApplicationSignatureProvider")},
          "positive_security_model": {"group_refs": [_ref("wafpolicypsmgroup", "psm-1", "scm-psm")]},
@@ -1013,6 +1041,11 @@ def demo_dataset() -> Dict[str, Any]:
             "ssl_key_exchange": {"X25519MLKEM768": 598003, "SecP384r1MLKEM1024": 21544, "x25519": 270880,
                                  "P-384": 24123},
             "waf_log.status": {"PASSED": 901221, "FLAGGED": 9120, "REJECTED": 4209},
+            LOG_FIELD_WAF_RULE: {"920170": 7310, "942100": 2280, "4000001": 1604, "932100": 1490, "941110": 412, "930110": 233},
+            "client_ip|eq(waf_log.status,FLAGGED)": {"198.51.100.23": 5210, "203.0.113.77": 2904, "10.10.4.18": 1006},
+            "client_ip|eq(waf_log.status,REJECTED)": {"203.0.113.77": 2630, "198.51.100.23": 1022, "192.0.2.140": 557},
+            "client_location|eq(waf_log.status,FLAGGED)": {"US": 5210, "NL": 2904, "Internal": 1006},
+            "client_location|eq(waf_log.status,REJECTED)": {"NL": 2630, "US": 1022, "BR": 557},
             "uri_path": {"/api/v2/orders": 211000, "/api/v2/orders/10023": 8000, "/api/v2/orders/10077": 7400,
                          "/api/v1/orders": 3100, "/api/v2/inventory": 98000, "/api/v2/inventory/export": 1450,
                          "/api/internal/debug": 37, "/index.html": 300000, "/static/app.js": 250000},
@@ -1026,6 +1059,10 @@ def demo_dataset() -> Dict[str, Any]:
                            "ECDHE-RSA-AES128-GCM-SHA256": 210002, "ECDHE-RSA-AES128-SHA256": 91000},
             "ssl_key_exchange": {"x25519": 400100, "P-256": 121302},
             "waf_log.status": {"PASSED": 498000, "FLAGGED": 23402},
+            LOG_FIELD_WAF_RULE: {"920170": 15200, "941100": 4120, "932130": 2204, "930100": 1311, "913100": 567},
+            "client_ip|eq(waf_log.status,FLAGGED)": {"203.0.113.77": 9120, "10.10.4.18": 8033, "198.51.100.60": 4105,
+                                                     "192.0.2.15": 2144},
+            "client_location|eq(waf_log.status,FLAGGED)": {"NL": 9120, "Internal": 8033, "DE": 4105, "US": 2144},
             "uri_path": {"/login": 120000, "/records": 90000, "/api/patients/48213": 9000,
                          "/api/patients/48214": 8000, "/api/appointments": 30500},
             "uri_path|eq(response_code,401)": {"/api/appointments": 410},
@@ -1035,6 +1072,9 @@ def demo_dataset() -> Dict[str, Any]:
             "ssl_cipher": {"TLS_AES_256_GCM_SHA384": 402331},
             "ssl_key_exchange": {"mlkem1024": 120330, "SecP384r1MLKEM1024": 282001},
             "waf_log.status": {"PASSED": 399120, "REJECTED": 3211},
+            LOG_FIELD_WAF_RULE: {"942100": 1402, "942110": 903, "944150": 611, "913100": 295},
+            "client_ip|eq(waf_log.status,REJECTED)": {"203.0.113.77": 1874, "192.0.2.140": 1337},
+            "client_location|eq(waf_log.status,REJECTED)": {"NL": 1874, "BR": 1337},
         },
         "vs-intranet": {
             "ssl_version": {"TLSv1.2": 41200, "TLSv1.0": 3200, "TLSv1.1": 410},
@@ -1146,11 +1186,16 @@ class MockAviClient:
         key = f"{field}|{filt}" if filt else field
         vs_logs = self.data["logs"].get(vs_uuid, {})
         if key not in vs_logs:
-            if field in ("ssl_version", "ssl_cipher", "uri_path", "waf_log.status", "ssl_key_exchange") or filt:
+            if field in ("ssl_version", "ssl_cipher", "uri_path", "waf_log.status", "ssl_key_exchange",
+                         LOG_FIELD_WAF_RULE) or filt:
                 return {}  # a valid field with no data in the window
             raise AviApiError(400, "/api/analytics/logs", f"unknown groupby field {field}")
         scale = duration / (7 * 86400)
         return {k: max(1, int(v * scale)) for k, v in vs_logs[key].items()}
+
+    def waf_rule_sample(self, vs_uuid, tenant, duration, rule_id):
+        self._tick("analytics logs (WAF rule name)")
+        return dict(self.data["logs"].get(vs_uuid, {}).get("rule_samples", {}).get(rule_id, {}))
 
     def metric_sum(self, vs_uuid, tenant, metric_id, duration):
         self._tick(f"metrics ({metric_id})")
@@ -1653,6 +1698,102 @@ def analyze_traffic(client, vs_uuid: str, tenant: str, duration: int, kex_fields
 # Application security analysis
 # --------------------------------------------------------------------------
 
+# CRS rule number prefix -> attack type, and what to look at before enforcing
+ATTACK_TYPES = {
+    "911": "Disallowed HTTP method", "913": "Vulnerability scanner", "920": "Malformed or unusual request",
+    "921": "Protocol attack", "930": "Local file inclusion", "931": "Remote file inclusion",
+    "932": "Remote command execution", "933": "PHP injection", "934": "Application code injection",
+    "941": "Cross-site scripting", "942": "SQL injection", "943": "Session fixation", "944": "Java attack"}
+NOISY_PREFIXES = ("911", "920")  # protocol rules that legitimate but unusual clients often match
+CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.I)
+RULE_TEXT_ID = re.compile(r"\bid\s*:\s*'?(\d+)")
+MAX_RULE_HITS = 50
+MAX_RULE_LOOKUPS = 10  # rule names read from the logs, per virtual service
+MAX_WAF_SOURCES = 100
+
+
+def _rule_id(r: dict) -> Optional[str]:
+    """The rule's number: its own field, or the id inside the ModSecurity text of a custom rule."""
+    if r.get("rule_id") not in (None, ""):
+        return str(r["rule_id"])
+    m = RULE_TEXT_ID.search(str(r.get("rule") or ""))
+    return m.group(1) if m else None
+
+
+def waf_rule_groups(pol: dict) -> List[Dict[str, Any]]:
+    """The customer's own rule groups. The API does not label virtual patches, so a CVE number or the word 'patch'
+    in the group or its rules is what identifies one."""
+    out = []
+    for key, where in (("pre_crs_groups", "Before CRS"), ("post_crs_groups", "After CRS")):
+        for g in pol.get(key) or []:
+            rules = g.get("rules") or []
+            on = [r for r in rules if r.get("enable") is not False] if g.get("enable") is not False else []
+            text = " ".join([str(g.get("name") or "")] + [f"{r.get('name') or ''} {r.get('rule') or ''} "
+                                                         f"{' '.join(map(str, r.get('tags') or []))}" for r in rules])
+            names = " ".join([str(g.get("name") or "")] + [str(r.get("name") or "") for r in rules])
+            cves = sorted({c.upper() for c in CVE_RE.findall(text)})
+            delegated = pol.get("allow_mode_delegation") is not False
+            out.append({"name": g.get("name") or "unnamed", "position": where, "rules": len(rules), "enabled": len(on),
+                        "log_only": sum(1 for r in on if delegated and r.get("mode") == "WAF_MODE_DETECTION_ONLY"),
+                        "cves": cves, "virtual_patch": bool(cves or re.search(r"patch", names, re.I)),
+                        "rule_names": {i: str(r.get("name") or "") for r in rules if (i := _rule_id(r))}})
+    return out
+
+
+def waf_rule_hits(client, b: dict, ctx: dict, waf: Dict[str, Any], crs: dict, gaps: List[str]) -> List[Dict[str, Any]]:
+    """Rules that matched in the window, most matches first, with a name for each where the policy has one."""
+    try:
+        hits = client.logs_groupby(b["vs"]["uuid"], b["tenant"], ctx["duration"], LOG_FIELD_WAF_RULE)
+    except AviError as e:
+        gaps.append(f"{b['vs']['name']}: matched WAF rules unavailable ({e})")
+        return []
+    known = {str(r.get("rule_id")): (str(r.get("name") or ""), g.get("name") or "")
+             for g in (crs.get("groups") or []) + (b["waf_policy"].get("crs_groups") or []) for r in g.get("rules") or []}
+    own = {i: (n, g["name"]) for g in waf["rule_groups"] for i, n in g["rule_names"].items()}
+    out, lookups = [], 0
+    for rid, n in sorted(hits.items(), key=lambda x: (-x[1], x[0]))[:MAX_RULE_HITS]:
+        prefix = rid[:3] if len(rid) == 6 else ""
+        name, group = own.get(rid) or known.get(rid) or ("", "")
+        logged = {}
+        if not (name or group) and lookups < MAX_RULE_LOOKUPS:  # the logs still name rules that the policy no longer has
+            lookups += 1
+            try:
+                logged = client.waf_rule_sample(b["vs"]["uuid"], b["tenant"], ctx["duration"], rid)
+            except AviError as e:
+                gaps.append(f"{b['vs']['name']}: name of WAF rule {rid} unavailable ({e})")
+                lookups = MAX_RULE_LOOKUPS
+            name, group = logged.get("name", ""), logged.get("group", "")
+        kind = ("Virtual patch" if CVE_RE.search(name) and prefix not in ATTACK_TYPES else
+                "Custom rule" if rid in own else ATTACK_TYPES.get(prefix)) or "Not found in the policy"
+        out.append({"rule_id": rid, "name": name, "group": group, "attack": kind, "hits": n,
+                    "custom": rid in own or bool(logged),
+                    "log_only": not waf["enforcement"] or rid in waf["detection_only_rules"]})
+    return out
+
+
+def waf_sources(client, b: dict, ctx: dict, events: Dict[str, int], gaps: List[str]) -> Dict[str, List[Dict[str, Any]]]:
+    """Client addresses and locations of the requests the WAF flagged or rejected, most requests first."""
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    for field in WAF_SOURCE_FIELDS:
+        seen: Dict[str, Dict[str, int]] = defaultdict(lambda: {"FLAGGED": 0, "REJECTED": 0})
+        try:
+            for status in ("FLAGGED", "REJECTED"):
+                if not events.get(status):
+                    continue
+                got = client.logs_groupby(b["vs"]["uuid"], b["tenant"], ctx["duration"], field, f"eq({LOG_FIELD_WAF_STATUS},{status})")
+                # More than the WAF counted means that the filter did not work, and ordinary clients would be listed
+                if sum(got.values()) > events[status] * 1.1 + 10:
+                    raise AviError(f"the controller did not limit {field} to {status} requests")
+                for k, n in got.items():
+                    seen[k][status] += n
+        except AviError as e:
+            gaps.append(f"{b['vs']['name']}: WAF {field} totals unavailable ({e})")
+            continue
+        out[field] = [{"value": k, "flagged": v["FLAGGED"], "rejected": v["REJECTED"]} for k, v in
+                      sorted(seen.items(), key=lambda x: (-sum(x[1].values()), x[0]))[:MAX_WAF_SOURCES]]
+    return out
+
+
 CRITICAL_CRS_GROUPS = ("930", "931", "932", "933", "941", "942", "944")
 
 
@@ -1710,7 +1851,9 @@ def analyze_waf(b: dict, client, ctx: dict, gaps: List[str]) -> Dict[str, Any]:
         "rules_disabled": len(disabled), "groups_disabled": disabled_groups,
         "critical_groups_disabled": critical_disabled,
         "coverage_pct": pct(total - len(disabled), total) if total else None,
-        "custom_rules": custom,
+        "custom_rules": custom, "rule_groups": waf_rule_groups(pol), "rule_hits": [], "sources": {},
+        "selected_applications": sorted(str(x) for x in deep_get(pol, "application_signatures", "selected_applications",
+                                                                  default=[]) or []),
         "app_signatures": bool(deep_get(pol, "application_signatures", "provider_ref")),
         "positive_security_model": bool(deep_get(pol, "positive_security_model", "group_refs")),
         "learning": bool(pol.get("enable_app_learning")),
@@ -1722,6 +1865,9 @@ def analyze_waf(b: dict, client, ctx: dict, gaps: List[str]) -> Dict[str, Any]:
         try:
             st = client.logs_groupby(b["vs"]["uuid"], b["tenant"], ctx["duration"], LOG_FIELD_WAF_STATUS)
             out["waf_events"] = st
+            if st.get("FLAGGED") or st.get("REJECTED"):
+                out["rule_hits"] = waf_rule_hits(client, b, ctx, out, crs, gaps)
+                out["sources"] = waf_sources(client, b, ctx, st, gaps)
         except AviError as e:
             gaps.append(f"{b['vs']['name']}: WAF event analytics unavailable ({e})")
     return out
@@ -2108,7 +2254,7 @@ TLS_FW = {"PCI": "4.2.1", "HIPAA": "164.312(e)(1)", "GDPR": "Art. 32(1)(a)", "FI
           "CNSA2": "TLS 1.3"}
 
 
-@check("CRY-01", "Deprecated TLS/SSL versions enabled", "crypto", "Critical", TLS_FW,
+@check("CRY-01", "Outdated TLS or SSL versions enabled", "crypto", "Critical", TLS_FW,
        "Templates > Security > SSL/TLS Profile: disable SSLv3, TLS 1.0 and TLS 1.1 "
        "(API: sslprofile.accepted_versions = [SSL_VERSION_TLS1_2, SSL_VERSION_TLS1_3]).")
 def _c_deprecated_tls(f, ctx):
@@ -2142,7 +2288,7 @@ def _c_insecure_cipher(f, ctx):
     return (not bad, "Insecure: " + (", ".join(bad) if bad else "none"))
 
 
-@check("CRY-04", "Weak or legacy cipher suites enabled (3DES, non-PFS, CBC)", "crypto", "High", TLS_FW,
+@check("CRY-04", "Weak or legacy cipher suites enabled (3DES, CBC, no forward secrecy)", "crypto", "High", TLS_FW,
        "Remove 3DES and static-RSA key exchange ciphers; remove CBC-mode suites where clients allow. Keep ECDHE + "
        "AES-GCM for TLS 1.2.")
 def _c_weak_cipher(f, ctx):
@@ -2191,14 +2337,14 @@ def _c_early(f, ctx):
     return (not c["early_data"], f"0-RTT early data {'enabled' if c['early_data'] else 'disabled'}")
 
 
-@check("CRY-08", "Deprecated TLS observed in live traffic", "crypto", "High", TLS_FW,
+@check("CRY-08", "Clients still connect with TLS 1.1 or older", "crypto", "High", TLS_FW,
        "Identify clients from logs (filter ssl_version) and migrate them before disabling legacy TLS.")
 def _c_obs_tls(f, ctx):
     t = f["traffic"]
     if not t.get("available"):
         return None
     p = t.get("pct_deprecated") or 0
-    return (p == 0, f"{p}% of {t['total_handshakes']:,} handshakes used TLS 1.1 or older in the window")
+    return (p == 0, f"{p}% of {t['total_handshakes']:,} logged requests in the window used TLS 1.1 or older")
 
 
 PQC_FW = {"CNSA2": "ML-KEM-1024 key establishment", "N53": "SC-13, SC-12", "ZT": "Tenet 2",
@@ -2270,7 +2416,7 @@ def _c_mldsa(f, ctx):
     return ("87" in ok, ev, "Low")
 
 
-@check("PQC-04", "Low post-quantum adoption in observed handshakes", "pqc", "Info",
+@check("PQC-04", "Fewer than half of requests use post-quantum key exchange", "pqc", "Info",
        {"CNSA2": "Transition monitoring"},
        "Use logs (filter by key exchange / cipher) to find clients without ML-KEM support and plan upgrades.")
 def _c_pqc_obs(f, ctx):
@@ -2278,7 +2424,7 @@ def _c_pqc_obs(f, ctx):
     if not t.get("available") or t.get("pct_pqc_kex") is None:
         return None
     v = t["pct_pqc_kex"]
-    return (v >= 50, f"{v}% of handshakes used an ML-KEM group (log field {t['kex_field']})")
+    return (v >= 50, f"{v}% of logged requests came over connections protected by ML-KEM (log field {t['kex_field']})")
 
 
 CERT_FW = {"PCI": "4.2.1 (valid certificates), 4.2.1.1", "HIPAA": "164.312(e)(1)", "N53": "SC-17, SC-12",
@@ -2344,8 +2490,9 @@ WAF_FW = {"PCI": "6.4.2 (automated attack detection for public web apps)", "HIPA
 
 
 @check("WAF-01", "No WAF policy on HTTP virtual service", "waf_presence", "Critical", WAF_FW,
-       "Attach a WAF policy (Applications > Virtual Services > Policies > WAF) using the current CRS; start in "
-       "detection mode with learning, then move to enforcement.")
+       "Attach a WAF policy with the current CRS. On Avi 31.2.1 and later, start with WAF evaluation (edit the virtual "
+       "service and select Try out WAF): it inspects a sample of the traffic, never blocks a request and produces a report of "
+       "the attacks it saw. On earlier releases, start in detection mode. Then tune and move to enforcement.")
 def _c_waf_present(f, ctx):
     w = f["waf"]
     if not w.get("applicable"):
@@ -2353,13 +2500,24 @@ def _c_waf_present(f, ctx):
     return (w["present"], f"WAF policy: {w.get('policy') or 'none'}")
 
 
-@check("WAF-02", "WAF in detection-only mode", "waf_presence", "High", WAF_FW,
-       "Set wafpolicy.mode to WAF_MODE_ENFORCEMENT after tuning false positives.")
+@check("WAF-02", "WAF logs attacks but does not block them", "waf_presence", "High", WAF_FW,
+       "Review the matched rules listed in the WAF section with the application owner. Add an exception for each rule that "
+       "matches legitimate requests, run a full business cycle without new false positives, then set the policy to "
+       "enforcement (wafpolicy.mode = WAF_MODE_ENFORCEMENT). To go step by step, turn on mode delegation and leave only the "
+       "untuned rules in detection. A policy in evaluation mode moves to detection first, with adaptive sampling turned off.")
 def _c_waf_mode(f, ctx):
     w = f["waf"]
     if not w.get("present"):
         return None
-    return (w["enforcement"], f"Mode: {w['mode']}")
+    if w["enforcement"]:
+        return (True, "Mode: enforcement")
+    ev = "Mode: evaluation (a sample of the traffic is inspected)" if w["mode"] == "EVALUATION" else "Mode: detection"
+    n = (w.get("waf_events") or {}).get("FLAGGED")
+    if n:
+        ev += f"; {n:,} suspicious requests were logged and let through"
+        top = [f"{x['attack']} ({x['rule_id']})" for x in w["rule_hits"][:3]]
+        ev += f"; most matched: {', '.join(top)}" if top else ""
+    return (False, ev)
 
 
 @check("WAF-03", "Critical CRS rule groups disabled or low coverage", "waf", "High", WAF_FW,
@@ -2376,7 +2534,7 @@ def _c_waf_cov(f, ctx):
                 f"critical groups disabled: {', '.join(crit) or 'none'}", sev)
 
 
-@check("WAF-04", "WAF CRS ruleset outdated (> 12 months)", "waf", "Medium", WAF_FW,
+@check("WAF-04", "WAF rule set (CRS) older than 12 months", "waf", "Medium", WAF_FW,
        "Update to the latest CRS (Templates > WAF > CRS), or turn on Enable CRS auto-update in the WAF policy "
        "(wafpolicy.auto_update_crs), which needs Cloud Services.")
 def _c_waf_crs(f, ctx):
@@ -2386,11 +2544,11 @@ def _c_waf_crs(f, ctx):
     return (w["crs_age_days"] <= 365, f"{w['crs_version']} (~{w['crs_age_days']} days old)")
 
 
-@check("WAF-05", "WAF paranoia level LOW", "waf", "Low", {"N53": "SI-10", "PCI": "6.4.2"},
+@check("WAF-05", "WAF paranoia level is Low", "waf", "Low", {"N53": "SI-10", "PCI": "6.4.2"},
        "Raise paranoia_level to MEDIUM or HIGH for sensitive applications and tune exceptions.")
 def _c_waf_para(f, ctx):
     w = f["waf"]
-    if not w.get("present"):
+    if not w.get("present") or w["mode"] == "EVALUATION":  # evaluation mode only allows Low
         return None
     return (w["paranoia"] != "LOW", f"Paranoia: {w['paranoia']}")
 
@@ -2400,7 +2558,7 @@ def _c_waf_para(f, ctx):
        "Enable Application Learning and the Positive Security Model (PSM) groups for known-good request profiles.")
 def _c_waf_psm(f, ctx):
     w = f["waf"]
-    if not w.get("present"):
+    if not w.get("present") or w["mode"] == "EVALUATION":  # evaluation mode does not support a positive security model
         return None
     return (w["positive_security_model"] or w["learning"],
             f"PSM: {w['positive_security_model']}; learning: {w['learning']}")
@@ -2417,7 +2575,7 @@ def _c_bot(f, ctx):
     return (ok, f"Bot policy: {b.get('policy') or 'none'}; detectors enabled: {b.get('detectors_enabled', 0)}/3")
 
 
-@check("DOS-01", "No rate limiting / DoS controls", "bot_ddos", "Medium",
+@check("DOS-01", "No rate limiting or DoS controls", "bot_ddos", "Medium",
        {"N53": "SC-5 (denial-of-service protection)", "PCI": "6.4.2", "HIPAA": "164.308(a)(7) (availability)"},
        "Configure rate limits in the application profile DoS/RL settings or an HTTP security policy rate-limit rule, "
        "or a rate-limit rule in a network security policy. Allow and deny rules alone do not count.")
@@ -2432,7 +2590,7 @@ def _c_dos(f, ctx):
 HTTP_FW = {"PCI": "4.2.1", "HIPAA": "164.312(e)(1)", "GDPR": "Art. 32(1)(a)", "N53": "SC-8", "ZT": "Tenet 2"}
 
 
-@check("TRN-01", "Plain HTTP listener without HTTPS redirect", "transport", "High", HTTP_FW,
+@check("TRN-01", "Plaintext HTTP listener without HTTPS redirect", "transport", "High", HTTP_FW,
        "Enable 'HTTP to HTTPS redirect' in the HTTP application profile (http_to_https) or add a redirect rule, or "
        "remove the non-SSL service port.")
 def _c_redirect(f, ctx):
@@ -2440,7 +2598,7 @@ def _c_redirect(f, ctx):
     if not h.get("applicable"):
         return None
     ok = not h["plain_http_ports"] or h["https_redirect"]
-    return (ok, f"Plain ports: {h['plain_http_ports'] or 'none'}; redirect: {h['https_redirect']}")
+    return (ok, f"Plaintext HTTP ports: {h['plain_http_ports'] or 'none'}; redirect: {h['https_redirect']}")
 
 
 HSTS_MIN_DAYS = 365
@@ -2472,7 +2630,7 @@ LOG_FW = {"PCI": "10.2.1, 10.5.1 (12-month retention)", "HIPAA": "164.312(b) aud
           "GDPR": "Art. 30 / Art. 32(1)(d)", "N53": "AU-2, AU-11, AU-12", "ZT": "Tenet 7"}
 
 
-@check("LOG-01", "Non-significant logs off (only errors are logged)", "logging", "Medium", LOG_FW,
+@check("LOG-01", "Only errors are logged (non-significant logs are off)", "logging", "Medium", LOG_FW,
        "Turn on Non-significant logs on the Analytics tab of regulated virtual services (API: "
        "analytics_policy.full_client_logs.enabled). Set its duration to 0 to keep it on and its throttle to 0 to log "
        "every request. Full logging uses more Service Engine and Controller storage, so plan retention first.")
@@ -2545,7 +2703,7 @@ def _c_api_orphan(f, ctx):
     return (o == 0, f"Orphan: {o}")
 
 
-@check("API-04", "API traffic seen but no OpenAPI baseline (SOZA cannot be fully classified)", "api", "Low",
+@check("API-04", "API traffic without an OpenAPI specification to compare with", "api", "Low",
        {"N53": "CM-8", "PCI": "6.3.2"},
        "Provide the OpenAPI spec (--openapi-spec VS=FILE) or enable Avi WAAP API discovery for full classification.")
 def _c_api_spec(f, ctx):
@@ -2556,7 +2714,7 @@ def _c_api_spec(f, ctx):
     return (unk == 0, f"{unk} endpoint(s) without spec baseline")
 
 
-@check("AUT-01", "No VS-level authentication (zero trust)", "auth", "Low",
+@check("AUT-01", "No authentication at the virtual service", "auth", "Low",
        {"ZT": "Tenet 6 (dynamic, strict authentication)", "N53": "IA-2, AC-3", "HIPAA": "164.312(d)"},
        "Consider SSO/SAML/OAuth, JWT validation or mTLS at the VS for applications not handling their own auth.")
 def _c_vsauth(f, ctx):
@@ -2605,6 +2763,171 @@ DODZT_MAP = {  # check -> DoD ZT activity IDs
 }
 
 
+# How a check relates to a framework. Only Mandated and Supporting count in the alignment.
+#   Mandated     the framework's text asks for this
+#   Supporting   helps meet a requirement that does not name it
+#   Recommended  good practice; the framework does not ask for it
+# The algorithm suites state exact algorithms, so their mappings are mandated unless listed. The others set outcomes.
+LEVEL_DEFAULT = {"CNSA1": "Mandated", "CNSA2": "Mandated", "FIPS3": "Mandated", "FIPS2": "Mandated", "PCI": "Supporting",
+                 "HIPAA": "Supporting", "GDPR": "Supporting", "N53": "Supporting", "ZT": "Supporting", "DODZT": "Supporting"}
+MAPPING_LEVELS = {
+    "PCI": {"Mandated": ("CRY-01", "CRY-03", "CRY-08", "CRT-01", "CRT-02", "CRT-03", "WAF-01", "WAF-02", "TRN-01"),
+            "Recommended": ("CRY-05", "CRY-07", "WAF-05", "BOT-01", "DOS-01", "TRN-02", "TRN-03", "API-01", "BKD-01")},
+    "HIPAA": {"Recommended": ("WAF-01", "WAF-02", "WAF-03", "WAF-04", "DOS-01", "TRN-02", "API-02", "AUT-01")},
+    "GDPR": {"Recommended": ("WAF-03", "WAF-04", "TRN-02", "TRN-03", "LOG-01", "LOG-02", "API-01", "API-02")},
+    "N53": {"Recommended": ("PQC-01", "WAF-05", "WAF-06", "BOT-01", "TRN-03", "API-03", "API-04")},
+    "ZT": {"Recommended": ("PQC-01", "WAF-06", "BOT-01")},
+    "DODZT": {"Recommended": ("PQC-01", "WAF-05", "WAF-06", "BOT-01")},
+    "FIPS3": {"Supporting": ("CRY-04",)}, "FIPS2": {"Supporting": ("CRY-04",)},
+    "CNSA2": {"Recommended": ("PQC-04",)},
+}
+LEVEL_NOTE = ("Mandated: the framework's text asks for it. Supporting: it helps meet a requirement that does not name it. "
+              "Recommended: good practice the framework does not ask for; listed separately and not counted in the alignment. "
+              "The levels are this tool's reading of each framework. Confirm them with your assessor.")
+
+
+def mapping_level(cid: str, fk: str, severity: Optional[str] = None) -> str:
+    if cid == "CRT-01" and severity not in (None, "Critical"):
+        return "Recommended"  # the certificate is still valid; renewing it early is good practice
+    for level, cids in MAPPING_LEVELS.get(fk, {}).items():
+        if cid in cids:
+            return level
+    return LEVEL_DEFAULT[fk]
+
+
+# Broadcom documentation for each check, per major Avi version: 32.x links to the 32.1 documentation, 31.x to 31.2, 30.x to 30.2
+# and 22.x to 22.1. Where a release has no page on a topic, the link opens the closest section or guide of that same release.
+# For a new release, add a block here and its key to DOC_RELEASES.
+DOCS_BASE = "https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/"
+DOC_RELEASES = {32: "32-1", 31: "31-2", 30: "30-2", 22: "22-1"}
+_P = "vmware-avi-load-balancer-"
+_LB, _SEC = _P + "configuration-guide/load-balancing-overview/", _P + "configuration-guide/security/"
+_CERT, _MON = _P + "administration-guide/access-settings/certificates/", "monitoring-and-operability-guide/application-monitoring/"
+_WAF, _APPSEC = _P + "waf-guide/architecture/", "application-security-guide/web-application-firewall/architecture/"
+_CONFIG_GUIDE = ("Configuration Guide", _P + "configuration-guide")
+# The same page in every release
+_DOC_ALL = {
+    "tls": ("Overview of SSL/TLS Termination", _LB + "overview-of-ssl-tls-termination"),
+    "http": ("Application Profile", _LB + "application-profile"),
+    "analytics": ("Analytics Profile", _LB + "analytics-profile"),
+    "rate": ("DDoS Attack Mitigation", _P + "configuration-guide/ddos-attack-mitigation"),
+    "enable": ("Enabling WAF on Virtual Server", _WAF + "enabling-waf-on-virtual-server"),
+    "wafmode": ("WAF Mode", _WAF + "waf-policy/waf-mode"),
+    "wafpolicy": ("Configuring WAF Policy", _WAF + "waf-policy/configuring-waf-policy"),
+    "crs": ("Updating CRS Rules", _WAF + "configuration/signatures-crs-rules"),
+    "psm": ("Positive Security and Learning", _WAF + "positive-security-and-learning"),
+}
+# From 30.2 on
+_DOC_30 = {
+    **_DOC_ALL,
+    "cert": ("SSL Certificates", _CERT + "ssl-certificates"),
+    "renew": ("Automatic Certificate Renewal", _CERT + "certificate-management-integration-for-csr-automation/"
+                                                       "automatic-certificate-renewal"),
+    "pki": ("PKI Profile", _SEC + "client-ssl-certificate-validation/pki-profile"),
+    "logs": ("Virtual Service Application Logs", _MON + "vs-application-logs"),
+    "stream": ("Streaming Client Logs to an External Server", _MON + "streaming-avi-vantage-client-logs-to-an-external-server"),
+    "jwt": ("Client Authentication", _P + "configuration-guide/client-authentication"),
+}
+_PQC = ("Post Quantum Cryptography", _SEC + "ssl-tls-profile/ssl-profile-templates/post-quantum-cryptography")
+_EVAL = ("WAF Evaluation", _LB + "virtual-services/virtual-service-policies/waf-evaluation")
+_BOT = ("Bot Management", _P + "waf-guide/bot-management")
+DOC_PAGES = {
+    "32-1": {**_DOC_30, "pqc": _PQC, "eval": _EVAL, "bot": _BOT,
+             "wafmode": ("WAF Mode", _APPSEC + "waf-policy/waf-mode"),
+             "wafpolicy": ("Configuring WAF Policy", _APPSEC + "waf-policy/configuring-waf-policy"),
+             "psm": ("Positive Security and Learning", _APPSEC + "positive-security-and-learning"),
+             "enable": ("Enabling WAF on Virtual Server", _APPSEC + "enabling-waf-on-virtual-server"),
+             "rate": ("Rate Limiters", _P + "configuration-guide/ddos-attack-mitigation/rate-limiters/static-rate-limiter"),
+             "jwt": ("JWT Validation", _P + "configuration-guide/client-authentication/json-web-tokens-jwt-validation"),
+             "appsec": ("Application Security Guide", "application-security-guide/security-overview-and-access")},
+    "31-2": {**_DOC_30, "pqc": _PQC, "eval": _EVAL, "bot": _BOT, "appsec": _CONFIG_GUIDE,
+             "crs": ("Configuring CRS Rules for WAF Signatures", _WAF + "configuration")},
+    "30-2": {**_DOC_30, "pqc": ("Security", _P + "configuration-guide/security"), "eval": _DOC_ALL["enable"],
+             "bot": ("WAF Guide", _P + "waf-guide"), "appsec": _CONFIG_GUIDE},
+    "22-1": {**_DOC_ALL, "pqc": ("Security", _P + "configuration-guide/security"), "eval": _DOC_ALL["enable"],
+             "bot": ("WAF Guide", _P + "waf-guide"), "appsec": _CONFIG_GUIDE, "jwt": _CONFIG_GUIDE,
+             "pki": ("Security", _P + "configuration-guide/security"),
+             "cert": ("Administration Guide", _P + "administration-guide"),
+             "renew": ("Administration Guide", _P + "administration-guide"),
+             "logs": ("Monitoring and Operability Guide", "monitoring-and-operability-guide"),
+             "stream": ("Streaming Client Logs to an External Server",
+                        _MON + "streaming-avi-vantage-client-logs-to-an-external-server")},
+}
+CHECK_DOCS = {
+    "CRY-01": "tls", "CRY-02": "tls", "CRY-03": "tls", "CRY-04": "tls", "CRY-05": "tls", "CRY-06": "tls", "CRY-07": "tls",
+    "CRY-08": "logs", "PQC-01": "pqc", "PQC-02": "pqc", "PQC-03": "pqc", "PQC-04": "pqc", "CRT-01": "renew", "CRT-02": "cert",
+    "CRT-03": "cert", "CRT-04": "cert", "CRT-05": "cert", "WAF-01": "eval", "WAF-02": "wafmode", "WAF-03": "wafpolicy",
+    "WAF-04": "crs", "WAF-05": "wafpolicy", "WAF-06": "psm", "BOT-01": "bot", "DOS-01": "rate", "TRN-01": "http",
+    "TRN-02": "http", "TRN-03": "http", "LOG-01": "logs", "LOG-02": "stream", "GDP-01": "analytics", "API-01": "jwt",
+    "API-02": "appsec", "API-03": "appsec", "API-04": "appsec", "AUT-01": "jwt", "BKD-01": "pki", "PLT-01": "pqc",
+}
+
+
+def doc_release(version: Optional[str]) -> str:
+    """Documentation release for a Controller version: the same major version, or the newest one the tool knows."""
+    major = parse_version(version)[0]
+    if major in DOC_RELEASES:
+        return DOC_RELEASES[major]
+    older = [m for m in DOC_RELEASES if m < major]
+    return DOC_RELEASES[max(older)] if older and major < max(DOC_RELEASES) else DOC_RELEASES[max(DOC_RELEASES)]
+
+
+def doc_link(cid: str, version: Optional[str]) -> Optional[Dict[str, str]]:
+    """Title and address of the documentation for a check, for the Controller's version. Platform Security rules cite their
+    guide instead."""
+    if cid not in CHECK_DOCS:
+        return None
+    rel, topic = doc_release(version), CHECK_DOCS[cid]
+    if topic == "eval" and (0,) < parse_version(version) < EVALUATION_MIN_VERSION:
+        topic = "enable"  # no evaluation mode in this version
+    title, page = DOC_PAGES[rel][topic]
+    return {"title": f"{title} ({rel.replace('-', '.')})", "url": f"{DOCS_BASE}{rel}/{page}.html"}
+
+
+# Why a check has its default severity. Critical: exploitable now or no protection at all. High: a known weakness on an exposed
+# service. Medium: a missing layer, or a weakness that needs other conditions. Low: hardening.
+CHECK_WHY = {
+    "CRY-01": "SSLv3 and TLS 1.0 have published attacks and are banned by payment and government rules. TLS 1.1 alone is High.",
+    "CRY-02": "TLS 1.2 is still secure, but post-quantum key exchange needs TLS 1.3.",
+    "CRY-03": "These ciphers offer little or no protection, so traffic can be read or changed.",
+    "CRY-04": "Without forward secrecy, one stolen server key exposes recorded traffic. Only CBC left is Medium.",
+    "CRY-05": "ChaCha20 is strong; it matters only where FIPS is required. High with --require-fips.",
+    "CRY-06": "Applies to national security systems. It does not mean the current ciphers are weak.",
+    "CRY-07": "Early data can be replayed, which matters only for requests that change something.",
+    "CRY-08": "Clients depend on a weak protocol now, so it cannot simply be turned off.",
+    "PQC-01": "Traffic recorded today could be decrypted later. Medium when the setting is auto, because the groups are not known.",
+    "PQC-02": "ML-KEM-768 protects traffic; only CNSA 2.0 asks for ML-KEM-1024.",
+    "PQC-03": "Most clients cannot use ML-DSA certificates yet, so this is planning work.",
+    "PQC-04": "Depends on client upgrades, not on the load balancer.",
+    "CRT-01": "Expired is Critical because clients are refused or warned. High inside the critical window, Medium inside the warning window.",
+    "CRT-02": "Keys this short can be broken, which allows impersonation of the service.",
+    "CRT-03": "SHA-1 and MD5 signatures can be forged.",
+    "CRT-04": "Clients cannot verify the service, but an attacker still has to intercept traffic.",
+    "CRT-05": "Applies to national security systems. RSA 2048 is still accepted elsewhere.",
+    "WAF-01": "Nothing inspects requests for attacks, so every application flaw is reachable.",
+    "WAF-02": "Attacks are seen but still reach the application. Less severe than no WAF, because they are at least visible.",
+    "WAF-03": "A disabled critical group leaves a whole attack class uninspected. Low coverage alone is Medium.",
+    "WAF-04": "Older rules still work but miss newer techniques.",
+    "WAF-05": "Low is Avi's default and a sound starting point. Raising it adds depth and more tuning.",
+    "WAF-06": "An added layer on top of signatures.",
+    "BOT-01": "Automated abuse needs other weaknesses to do lasting damage.",
+    "DOS-01": "Affects availability, and other layers often limit traffic too.",
+    "TRN-01": "Credentials and data can cross the network unencrypted.",
+    "TRN-02": "Needs an attacker on the network at the client's first visit. A short max-age is Low.",
+    "TRN-03": "Matters only together with another flaw, such as cross-site scripting.",
+    "LOG-01": "Does not expose data, but limits any investigation.",
+    "LOG-02": "Local logs are overwritten, so evidence can be lost before anyone looks.",
+    "GDP-01": "Logs can become a second copy of personal data.",
+    "API-01": "Anyone may be able to call these endpoints. Critical when the path suggests sensitive data.",
+    "API-02": "Endpoints nobody tracks are rarely patched or monitored.",
+    "API-03": "Unused, so little exposure; mostly housekeeping.",
+    "API-04": "Limits what the report can classify; not a weakness by itself.",
+    "AUT-01": "Many applications authenticate users themselves, which this tool cannot see.",
+    "BKD-01": "Needs access to the internal network. Encrypted but unverified traffic is Low.",
+    "PLT-01": "Matters only where FIPS is required. High with --require-fips.",
+}
+
+
 def _finalize_check_mappings() -> None:
     for c in CHECKS:
         c.frameworks = dict(c.frameworks)  # checks share mapping dicts; give each its own copy
@@ -2617,6 +2940,17 @@ def _finalize_check_mappings() -> None:
 
 
 _finalize_check_mappings()
+
+
+# These measure one algorithm suite's own requirement and are not a weakness elsewhere. They run only when a framework that
+# lists them is selected, count in that framework's compliance result, and never change the security score.
+COMPLIANCE_ONLY = {"CRY-05", "CRY-06", "CRT-05", "PQC-02", "PQC-03", "PQC-04", "PLT-01"}
+
+
+def checks_to_run(scope: set, frameworks: List[str]) -> List[Check]:
+    """Every security check of the report type, whatever frameworks are selected, plus their compliance-only checks."""
+    sel = set(frameworks)
+    return [c for c in CHECKS if c.category in scope and (c.cid not in COMPLIANCE_ONLY or sel.intersection(c.frameworks))]
 
 
 def checks_in_scope(scope: set, frameworks: List[str]) -> List[Check]:
@@ -2680,7 +3014,7 @@ def evaluate(facts_list: List[dict], ctx: dict, scope: set,
     sel = set(frameworks)
     findings, evals = [], []
     for f in facts_list:
-        for c in checks_in_scope(scope, frameworks):
+        for c in checks_to_run(scope, frameworks):
             try:
                 res = c.fn(f, ctx)
             except Exception as e:  # never let one check kill the report
@@ -2691,21 +3025,25 @@ def evaluate(facts_list: List[dict], ctx: dict, scope: set,
                 evals.append({"check_id": c.cid, "vs": f["name"], "vs_uuid": f["uuid"], "status": "N/A"})
                 continue
             passed, evidence = res[0], res[1]
+            # The result must not depend on the selection: a check passes only if no framework at all is left unmet
+            passed = passed or not _open_frameworks(c, res, set(c.frameworks))
             fws = _open_frameworks(c, res, sel)
-            passed = passed or not fws
             sev = res[2] if len(res) > 2 else c.severity
             status = "PASS" if passed else "FAIL"
             evals.append({"check_id": c.cid, "vs": f["name"], "vs_uuid": f["uuid"], "status": status,
                           "severity": sev})
             if not passed:
                 evals[-1]["met"] = [k for k in c.frameworks if k in sel and k not in fws]
-                ask = evals[-1]["needs_evidence"] = [k for k in fws if k in NEEDS_EVIDENCE.get(c.cid, {})]
+                ask = evals[-1]["needs_evidence"] = [
+                    k for k in fws if k in NEEDS_EVIDENCE.get(c.cid, {})
+                    and not (c.cid == "WAF-02" and f["waf"]["mode"] == "EVALUATION")]  # a sample is not continuous detection
                 eff = control_effectiveness(c.cid, sev, evidence)
                 evals[-1]["control_effectiveness"] = eff
                 findings.append(Finding(c.cid, c.title, c.category, sev, status, f["name"], f["tenant"],
                                         evidence, c.remediation, fws, residual_risk=sev, control_effectiveness=eff,
                                         framework_results={
-                                            k: "Needs evidence" if k in ask else
+                                            k: "Recommended" if mapping_level(c.cid, k, sev) == "Recommended" else
+                                            "Needs evidence" if k in ask else
                                             "Partial" if eff == "Partially implemented" else "Fail" for k in fws}))
     findings.sort(key=lambda x: (SEVERITY_ORDER.index(x.severity), x.check_id, x.vs))
     return findings, evals
@@ -2841,9 +3179,17 @@ def framework_rollup(evals: List[dict], frameworks: Optional[List[str]] = None) 
         p = fl = partial = 0
         asks: Dict[str, Dict[str, Any]] = {}
         gaps: Dict[str, Dict[str, Any]] = {}
+        advice: Dict[str, Dict[str, Any]] = {}  # failing checks the framework does not ask for
         for e in evals:
             c = by_id[e["check_id"]]
             if fk not in c.frameworks or e["status"] == "N/A":
+                continue
+            level = mapping_level(c.cid, fk, e.get("severity") if e["status"] == "FAIL" else None)
+            if level == "Recommended":
+                if e["status"] == "FAIL" and fk not in e.get("met", ()):
+                    advice.setdefault(c.cid, {"check_id": c.cid, "title": c.title, "control": c.frameworks[fk],
+                                              "severity": e.get("severity", c.severity), "level": level,
+                                              "vs": []})["vs"].append(e["vs"])
                 continue
             if e["status"] == "PASS" or fk in e.get("met", ()):
                 p += 1
@@ -2854,7 +3200,7 @@ def framework_rollup(evals: List[dict], frameworks: Optional[List[str]] = None) 
                 fl += 1
                 partial += e.get("control_effectiveness") == "Partially implemented"
                 g = gaps.setdefault(c.cid, {"check_id": c.cid, "title": c.title, "control": c.frameworks[fk],
-                                            "severity": e.get("severity", c.severity), "vs": []})
+                                            "severity": e.get("severity", c.severity), "level": level, "vs": []})
                 g["vs"].append(e["vs"])
                 if SEVERITY_ORDER.index(e.get("severity", c.severity)) < SEVERITY_ORDER.index(g["severity"]):
                     g["severity"] = e["severity"]
@@ -2863,7 +3209,9 @@ def framework_rollup(evals: List[dict], frameworks: Optional[List[str]] = None) 
         status = "Not assessed" if align is None else "Aligned" if align >= 90 else "Partial" if align >= 60 else "Gap"
         out[fk] = {"framework": fname, "passed": p, "failed": fl,
                    "failed_partial": partial, "needs_evidence": list(asks.values()), "alignment_pct": align, "status": status,
-                   "gaps": sorted(gaps.values(), key=lambda g: SEVERITY_ORDER.index(g["severity"])),
+                   "gaps": sorted(gaps.values(), key=lambda g: (g["level"] != "Mandated",
+                                                                SEVERITY_ORDER.index(g["severity"]))),
+                   "recommendations": sorted(advice.values(), key=lambda g: SEVERITY_ORDER.index(g["severity"])),
                    "note": FRAMEWORK_NOTES.get(fk, ""), "requirement_label": REQUIREMENT_LABEL.get(fk, "Control"),
                    "reference": [{"id": i, "text": t} for i, t in FRAMEWORK_REFERENCE.get(fk, [])]}
     return out
@@ -2894,16 +3242,45 @@ def posture_level(score: float) -> str:
     return "High" if score > 80 else "Medium" if score >= 50 else "Low"
 
 
+# Findings about how a WAF is set up. Together they never cost as much as having no WAF, so adding one never lowers a score.
+WAF_TUNING_CHECKS = {"WAF-02", "WAF-03", "WAF-04", "WAF-05", "WAF-06"}
+WAF_TUNING_CAP = 10
+SCORE_NOTE = ("The score always covers every security check of the report type, whichever frameworks are selected. Checks that only "
+              "measure a CNSA or FIPS requirement (CRY-05, CRY-06, CRT-05, PQC-02 to PQC-04, PLT-01) count in "
+              "those frameworks' compliance results and cost no points.")
+
+
+NO_FRAMEWORK = "None of the selected frameworks"
+SCORE_BASIS = "all security checks"  # saved in each report: its score does not depend on the selected frameworks
+
+
+def severity_deduction(counts: Dict[str, int]) -> float:
+    return float(sum(min(SEVERITY_CAP[s], SEVERITY_WEIGHT[s] * n) for s, n in counts.items()))
+
+
+def vs_deduction(fs: List[Finding]) -> Tuple[float, float]:
+    """(points lost, points the WAF limit gave back) for the findings of one virtual service."""
+    full = severity_deduction(Counter(x.severity for x in fs))
+    if not any(x.check_id in WAF_TUNING_CHECKS for x in fs):
+        return full, 0.0
+    other = Counter(x.severity for x in fs if x.check_id not in WAF_TUNING_CHECKS)
+    no_waf = severity_deduction(other + Counter(["Critical"]))
+    ded = min(full, severity_deduction(other) + WAF_TUNING_CAP, no_waf)
+    return ded, full - ded
+
+
 def score_vs(facts_list: List[dict], findings: List[Finding]) -> Dict[str, Dict[str, Any]]:
     out = {}
     for f in facts_list:
-        fs = [x for x in findings if x.vs == f["name"]]
+        every = [x for x in findings if x.vs == f["name"]]
+        fs = [x for x in every if x.check_id not in COMPLIANCE_ONLY]
         counts = Counter(x.severity for x in fs)
-        ded = sum(min(SEVERITY_CAP[s], SEVERITY_WEIGHT[s] * n) for s, n in counts.items())
+        ded, credit = vs_deduction(fs)
         score = int(round(max(0.0, 100.0 - float(ded))))
         if counts.get("Critical"):
             score = min(score, CRITICAL_SCORE_CAP)
-        out[f["name"]] = {"score": score, "level": posture_level(score), "counts": dict(counts)}
+        out[f["name"]] = {"score": score, "level": posture_level(score), "counts": dict(counts),
+                          "open": dict(Counter(x.severity for x in every)), "deduction": ded, "waf_limit": credit}
     return out
 
 
@@ -2913,20 +3290,22 @@ def overall_score(scores: Dict[str, Dict[str, Any]]) -> int:
     return min(avg, CRITICAL_SCORE_CAP) if any(s["counts"].get("Critical") for s in scores.values()) else avg
 
 
-def remediation_plan(findings: List[Finding]) -> List[Dict[str, Any]]:
+def remediation_plan(findings: List[Finding], version: Optional[str] = None) -> List[Dict[str, Any]]:
     grouped: Dict[str, Dict[str, Any]] = {}
     for x in findings:
         g = grouped.setdefault(x.check_id, {"check_id": x.check_id, "title": x.title, "severity": x.severity, "open": set(),
                                             "vs": [], "frameworks": sorted(FRAMEWORKS[k] for k in x.frameworks),
-                                            "remediation": x.remediation, "residual_risk": x.residual_risk})
+                                            "remediation": x.remediation, "residual_risk": x.residual_risk,
+                                            "docs": doc_link(x.check_id, version)})
         g["vs"].append(x.vs)
-        g["open"] |= {k for k, v in x.framework_results.items() if v != "Needs evidence"}
+        g["open"] |= {k for k, v in x.framework_results.items() if v in ("Fail", "Partial")
+                      and mapping_level(x.check_id, k, x.severity) == "Mandated"}
         g["residual_risk"] = _worse(g["residual_risk"], x.residual_risk)
         if SEVERITY_ORDER.index(x.severity) < SEVERITY_ORDER.index(g["severity"]):
             g["severity"] = x.severity
     plan = []
     for g in grouped.values():
-        regulated = g.pop("open") & {"PCI", "HIPAA", "CNSA2"}
+        regulated = g.pop("open") & {"PCI", "HIPAA", "CNSA2"}  # only what the framework mandates
         rank = g["residual_risk"]  # the technical severity, unless the customer set another rating
         if rank == "Critical" or (rank == "High" and regulated):
             pr = "P1 (immediate)"
@@ -3199,7 +3578,9 @@ def rule_fingerprints(ctx: dict) -> Dict[str, str]:
         except (OSError, TypeError):
             src = SCRIPT_VERSION  # source not available, for example in a packaged build
         out[c.cid] = h(c.severity, src, settings.get(c.cid))
-    out["_scoring"] = h(SEVERITY_WEIGHT, SEVERITY_CAP, CRITICAL_SCORE_CAP, PQC_POINTS)
+    out["_scoring"] = h(SEVERITY_WEIGHT, SEVERITY_CAP, CRITICAL_SCORE_CAP, PQC_POINTS, WAF_TUNING_CAP,
+                        sorted(WAF_TUNING_CHECKS), sorted(COMPLIANCE_ONLY), SCORE_BASIS)
+    out["_mappings"] = h(LEVEL_DEFAULT, MAPPING_LEVELS)
     return out
 
 
@@ -3231,7 +3612,8 @@ def _history_run(raw: dict) -> Dict[str, Any]:
         "report_type": m["report_type"], "frameworks": sorted(m["framework_keys"]), "demo": bool(m.get("demo")),
         "sanitized": bool(m.get("sanitized")), "duration": str(m.get("duration_label", "")),
         "version": str(m.get("script_version", "")), "rules": m.get("rule_fingerprints") or {},
-        "score": int(es["overall_score"]),
+        "score": int(es["overall_score"]), "score_basis": m.get("score_basis"),
+        "pqc_target": m.get("pqc_target") or "CNSA 2.0",
         # before profiles, every score was measured against CNSA 2.0
         "pqc": int(es["pqc_score"]) if es.get("pqc_score") is not None
         and (m.get("pqc_target") or "CNSA 2.0") == pqc_target(m["framework_keys"]) else None,
@@ -3281,8 +3663,22 @@ def load_history(folder: str) -> Dict[str, Any]:
     return {"runs": runs, "skipped": dict(skipped)}
 
 
+def load_baseline(path: str) -> Dict[str, Any]:
+    """One saved JSON report to compare with, whatever ran in between."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            run = _history_run(json.load(fh))
+    except (OSError, ValueError, RecursionError, KeyError, TypeError, AttributeError, OverflowError) as e:
+        raise HistoryError(f"{path} is not a JSON report from this tool ({type(e).__name__})")
+    if run["sanitized"]:
+        raise HistoryError(f"{path} is a sanitized report. Its placeholders differ between runs, so it cannot be a baseline")
+    return run
+
+
 def find_history(args) -> Optional[Dict[str, Any]]:
-    """Earlier reports for this run: from --history, or by default from the folder this tool writes to."""
+    """Earlier reports for this run: --baseline, --history, or by default the folder this tool writes to."""
+    if getattr(args, "_baseline", None):
+        return {"runs": [args._baseline], "skipped": {}, "baseline": True}
     if getattr(args, "no_history", False):
         return None
     if getattr(args, "history", None):
@@ -3296,7 +3692,7 @@ def _comparable(old: Dict[str, Any], now: Dict[str, Any]) -> Optional[str]:
         return "different controller"
     if old["report_type"] != now["report_type"]:
         return "different report type"
-    if old["frameworks"] != now["frameworks"]:
+    if old["frameworks"] != now["frameworks"] and not (old["score_basis"] and old["score_basis"] == now["score_basis"]):
         return "different platform baseline" if now["report_type"] == "platform" else "different frameworks"
     if old["report_id"] and old["report_id"] == now["report_id"]:
         return "copy of another report"
@@ -3416,13 +3812,18 @@ def compare_history(history: Dict[str, Any], report: Dict[str, Any]) -> Dict[str
                     ([f"{len(added)} added"] if added else []) + ([f"{len(gone)} not included"] if gone else [])))
             if r["rules"] and prev["rules"]:
                 n = sum(1 for k in set(r["rules"]) | set(prev["rules"]) if r["rules"].get(k) != prev["rules"].get(k)
-                        and k != "_scoring")
+                        and not k.startswith("_"))
                 if n:
                     notes.append(f"{n} check rule(s) changed")
                 if r["rules"].get("_scoring") != prev["rules"].get("_scoring"):
                     notes.append("scoring changed")
+                if r["rules"].get("_mappings") != prev["rules"].get("_mappings"):
+                    notes.append("framework mappings changed, so alignment is not comparable")
             elif r["version"] != prev["version"]:
                 notes.append(f"tool version changed to {r['version']}")
+            if r["frameworks"] != prev["frameworks"]:
+                notes.append("frameworks changed; the score still covers the same checks" if r["score_basis"] == prev["score_basis"]
+                             else "frameworks changed")
             if r["duration"] != prev["duration"]:
                 notes.append("traffic window changed")
         out = sum(1 for s in r["states"].values() if s == "Ruled out")
@@ -3430,7 +3831,8 @@ def compare_history(history: Dict[str, Any], report: Dict[str, Any]) -> Dict[str
         if out != before:
             notes.append(f"{out} result(s) ruled not applicable" + (f" (was {before})" if prev else ""))
         return {"generated": r["ts"].strftime("%Y-%m-%d %H:%M"), "report_id": r["report_id"], "score": r["score"],
-                "level": posture_level(r["score"]), "pqc": r["pqc"], "severity_counts": r["severity_counts"],
+                "level": posture_level(r["score"]),
+                "pqc": r["pqc"] if r["pqc_target"] == now["pqc_target"] else None, "severity_counts": r["severity_counts"],
                 "alignment": r["alignment"], "services": len(r["services"]), "notes": notes}
 
     trend = [row(r, timeline[i - 1] if i else None) for i, r in enumerate(timeline)]
@@ -3441,7 +3843,7 @@ def compare_history(history: Dict[str, Any], report: Dict[str, Any]) -> Dict[str
             like = {"services": len(common),
                     "before": overall_score({u: runs[-1]["vs_scores"][u] for u in common}),
                     "after": overall_score({u: now["vs_scores"][u] for u in common})}
-    return {"compared": len(runs), "skipped": dict(sorted(skipped.items())), "trend": trend, "same_services": like,
+    return {"compared": len(runs), "baseline": bool(history.get("baseline")), "skipped": dict(sorted(skipped.items())), "trend": trend, "same_services": like,
             "changes": {k: changes[k] for k in CHANGE_LABELS}, "resolved": resolved,
             "rule_changed_passing": rule_changed, "ruled_out": ruled_out,
             "not_assessed": [{**g, "counts": {s: g["counts"][s] for s in SEVERITY_ORDER if g["counts"][s]}}
@@ -3502,10 +3904,11 @@ def review_calendar(report: dict) -> Optional[str]:
 
 
 def build_report(meta: dict, facts_list: List[dict], findings: List[Finding], evals: List[dict],
-                 global_gaps: List[str], governance: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                 global_gaps: List[str], governance: Optional[Dict[str, Any]] = None,
+                 software: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     scores = score_vs(facts_list, findings)
     rollup = framework_rollup(evals, meta.get("framework_keys"))
-    plan = remediation_plan(findings)
+    plan = remediation_plan(findings, meta["controller_version"])
     sev_counts = Counter(f.severity for f in findings)
     tls_vs = [f for f in facts_list if f["pqc"].get("applicable")]
     pqc_ready = [f for f in tls_vs if f["pqc"]["score"] >= 2 and not f["pqc"]["fips_conflict"]]
@@ -3579,6 +3982,7 @@ def build_report(meta: dict, facts_list: List[dict], findings: List[Finding], ev
         "compliance_mapping": rollup,
         "risk": {"vs_scores": scores, "findings": [asdict(f) for f in findings], "remediation_plan": plan},
         "advisories": advisories,
+        "software": software,
         "governance": governance,
         "evaluations": evals,
         "data_gaps": global_gaps + [g for f in facts_list for g in f["gaps"]],
@@ -3916,6 +4320,8 @@ class Sanitizer:
                 self.token(c.get("issuer"), "issuer")
             w = f.get("waf") or {}
             self.token(w.get("policy"), "wafpolicy")
+            for g in w.get("rule_groups") or []:
+                self.token(g["name"], "wafgroup")
             self.token((f.get("bot") or {}).get("policy"), "botpolicy")
             d = f.get("ddos") or {}
             self.token(d.get("network_security_policy"), "nsp")
@@ -3964,6 +4370,20 @@ class Sanitizer:
     def sanitize_report(self, report: dict, facts_list: List[dict]) -> dict:
         self.learn(report, facts_list)
         report = self.scrub_policy(report)
+        for a in report.get("application_security", []):  # names the customer gave to their own rules
+            for g in a["waf"].get("rule_groups") or []:
+                g["rule_names"] = {i: "[custom rule]" for i in g["rule_names"]}
+            for x in a["waf"].get("rule_hits") or []:
+                if x["custom"]:
+                    x["name"] = "[custom rule]"
+                    x["group"] = self.token(x["group"], "wafgroup") if x["group"] else ""
+            for x in (a["waf"].get("sources") or {}).get("client_location") or []:
+                # Country codes stay; a location the customer named in a geo database does not
+                if not re.fullmatch(r"[A-Z]{2}|Internal|Unknown", x["value"]):
+                    x["value"] = self.token(x["value"], "location")
+        for r in (report.get("software") or {}).get("rows", []):
+            for n in r["engines"]:
+                self.token(n, "se")
         for name, tenant in (report.get("history") or {}).pop("names", []):
             self.token(name, "vs")
             self.token(tenant, "tenant")
@@ -4052,10 +4472,10 @@ def write_csvs(report: dict, outdir: str, stem: str) -> List[str]:
         files.append(p)
 
     w("findings", ["severity", "check_id", "title", "category", "virtual_service", "tenant", "evidence",
-                   "frameworks", "remediation", "residual_risk", "control_effectiveness"],
+                   "frameworks", "remediation", "residual_risk", "control_effectiveness", "documentation"],
       [[f["severity"], f["check_id"], f["title"], f["category"], f["vs"], f["tenant"], f["evidence"],
         "; ".join(f"{FRAMEWORKS[k]}: {v}" for k, v in f["frameworks"].items()), f["remediation"],
-        f["residual_risk"], f["control_effectiveness"]]
+        f["residual_risk"], f["control_effectiveness"], (doc_link(f["check_id"], report["meta"]["controller_version"]) or {}).get("url", "")]
        for f in report["risk"]["findings"]])
     scores = report["risk"]["vs_scores"]
     w("vs_inventory", ["virtual_service", "tenant", "cloud", "vip", "ports", "app_type", "posture_score",
@@ -4096,12 +4516,20 @@ def write_csvs(report: dict, outdir: str, stem: str) -> List[str]:
                          e["sensitive_data"], a["api"]["source"]])
     w("api_inventory", ["virtual_service", "path", "method", "classification", "hits", "auth_signal",
                         "sensitive_data", "source"], rows)
+    w("waf_rule_matches", ["virtual_service", "waf_policy", "waf_mode", "rule_id", "attack_type", "rule_name", "rule_group",
+                           "matches", "logged_only"],
+      [[a["vs"], a["waf"]["policy"], a["waf"]["mode"], x["rule_id"], x["attack"], x["name"], x["group"], x["hits"], x["log_only"]]
+       for a in report["application_security"] for x in a["waf"].get("rule_hits") or []])
+    w("waf_sources", ["virtual_service", "type", "source", "requests_blocked", "requests_let_through"],
+      [[a["vs"], f, x["value"], x["rejected"], x["flagged"]] for a in report["application_security"]
+       for f, items in (a["waf"].get("sources") or {}).items() for x in items])
     w("compliance_matrix", ["framework", "status", "alignment_pct", "passed", "failed", "gap_check", "control",
-                            "severity", "affected_vs", "evidence_needed"],
+                            "severity", "affected_vs", "evidence_needed", "mapping_level"],
       [[r["framework"], r["status"], r["alignment_pct"], r["passed"], r["failed"], g["check_id"], g["control"],
-        g["severity"], " ".join(sorted(set(g["vs"]))), g.get("evidence_needed", "")]
-       for r in report["compliance_mapping"].values()
-       for g in (r["gaps"] + [dict(x, severity="Needs evidence") for x in r["needs_evidence"]]
+        g["severity"], " ".join(sorted(set(g["vs"]))), g.get("evidence_needed", ""), g.get("level", "")]
+       for k, r in report["compliance_mapping"].items()
+       for g in (r["gaps"] + [dict(x, severity="Needs evidence", level=mapping_level(x["check_id"], k))
+                              for x in r["needs_evidence"]] + r["recommendations"]
                  or [{"check_id": "", "control": "", "severity": "", "vs": []}])])
     write_tracking_csvs(report, w)
     return files
@@ -4227,17 +4655,24 @@ def build_history_view(report: dict) -> Optional[Dict[str, Any]]:
     number = 7 if report.get("governance") else 6
     skipped = ", ".join(f"{n} {k}" for k, n in h["skipped"].items())
     skip_note = f" Not compared: {skipped}." if skipped else ""
+    title = "Changes Since the Baseline" if h.get("baseline") else "Changes Since Last Assessment"
+    if h.get("baseline") and not h["compared"]:
+        return {"number": number, "title": title, "tiles": [], "tables": [], "summary_tables": [], "rows": [],
+                "lead": f"The baseline report cannot be compared with this one: {', '.join(h['skipped'])}. Both need the same "
+                        "controller and report type or baseline, and older reports the same frameworks."}
     if not h["compared"]:
-        return {"number": number, "tiles": [], "tables": [], "summary_tables": [], "rows": [],
+        return {"number": number, "title": title, "tiles": [], "tables": [], "summary_tables": [], "rows": [],
                 "lead": "No earlier comparable report was found, so this run is the starting point. Comparable reports "
-                        "have the same controller, report type and frameworks or baseline." + skip_note}
+                        "have the same controller and report type or baseline." + skip_note}
     fnd, ch = report["risk"]["findings"], h["changes"]
     plat = report["meta"]["report_type"] == "platform"
     score_name = "Platform Security Score" if plat else "Security Posture Score"
     prev, cur = h["trend"][-2], h["trend"][-1]
     name = lambda f: f"{f['check_id']} {f['title']}"  # noqa: E731
-    lead = (f"Compared with {h['compared']} earlier report(s). The previous one is from {prev['generated']} UTC. The "
-            f"{score_name} went from {prev['score']} to {cur['score']}")
+    lead = ((f"Compared with the baseline from {prev['generated']} UTC, not with reports made in between. The " if
+             h.get("baseline") else
+             f"Compared with {h['compared']} earlier report(s). The previous one is from {prev['generated']} UTC. The ")
+            + f"{score_name} went from {prev['score']} to {cur['score']}")
     s = h["same_services"]
     if s and (s["before"], s["after"]) != (prev["score"], cur["score"]):
         lead += f"; on the {s['services']} service(s) in both runs it went from {s['before']} to {s['after']}"
@@ -4295,7 +4730,7 @@ def build_history_view(report: dict) -> Optional[Dict[str, Any]]:
     short = [dict(t, rows=t["rows"][:10], title=t["title"] + (f" (first 10 of {len(t['rows'])})"
                                                               if len(t["rows"]) > 10 else ""))
              for t in tables if t["title"].startswith(("New and", "Resolved", "Critical and"))]
-    return {"number": number, "lead": lead, "tiles": tiles, "tables": tables, "summary_tables": short,
+    return {"number": number, "title": title, "lead": lead, "tiles": tiles, "tables": tables, "summary_tables": short,
             "rows": [dict(r, score_label="Platform security") for r in rows] if plat else rows}
 
 
@@ -4372,7 +4807,7 @@ def _md_history(report: dict, summary: bool) -> List[str]:
     v = build_history_view(report)
     if not v:
         return []
-    L = ["", "## Changes since last assessment" if summary else f"## {v['number']}. Changes Since Last Assessment", "",
+    L = ["", f"## {v['title'].capitalize()}" if summary else f"## {v['number']}. {v['title']}", "",
          md(v["lead"]), ""]
     L += [f"- {md(label)}: **{n}**" for n, _, label in v["tiles"]]
     for t in (v["summary_tables"] if summary else v["tables"]):
@@ -4402,18 +4837,22 @@ def write_markdown(report: dict, path: str) -> None:
           _md_table(["Framework", "Status", "Alignment", "Gaps"],
                     [[g["framework"], g["status"], f"{g['alignment_pct']}%" if g["alignment_pct"] is not None
                       else "n/a", g["gap_count"]] for g in es["compliance_gaps"]])]
+    sw = software_table(report)
+    if sw:
+        L += ["", f"### {sw['title']}", "", _md_table(sw["header"], [[_cell_text(c) for c in r] for r in sw["rows"]]), "",
+              f"*{md(sw['note'])}*"]
     cp = report["cryptographic_posture"]
     L += ["", "## 2. Cryptographic Posture", "", "### TLS version inventory", "",
           _md_table(["TLS version", "VS count", "Virtual services"],
                     [[k, len(v), ", ".join(v)] for k, v in sorted(cp["tls_version_inventory"].items())]),
           "", "### Cipher suite analysis", "",
-          _md_table(["VS", "Profile", "Strong", "Legacy", "Weak", "Insecure", "Non-FIPS", "Observed TLS1.3 %"],
+          _md_table(["VS", "Profile", "Strong", "Legacy", "Weak", "Insecure", "Non-FIPS", "Requests over TLS 1.3 %"],
                     [[v["vs"], v["profile"], (v["cipher_counts"] or {}).get("strong", 0),
                       (v["cipher_counts"] or {}).get("legacy", 0), (v["cipher_counts"] or {}).get("weak", 0),
                       (v["cipher_counts"] or {}).get("insecure", 0), len(v["non_fips"] or []),
                       v["traffic"].get("pct_tls13", "n/a")] for v in cp["virtual_services"]]),
           "", "### PQC readiness", "",
-          _md_table(["VS", "Readiness", "ML-KEM groups", "ML-DSA cert", "Observed PQC KEX %", "Notes"],
+          _md_table(["VS", "Readiness", "ML-KEM groups", "ML-DSA cert", "Requests over PQC connections %", "Notes"],
                     [[v["vs"], v["pqc"]["level"], ", ".join(p["group"] for p in v["pqc"]["pqc_groups"]) or "none",
                       ", ".join(v["pqc"]["cert_mldsa_levels"]) or "none", v["traffic"].get("pct_pqc_kex", "n/a"),
                       " ".join(v["pqc"]["notes"])] for v in cp["virtual_services"]]),
@@ -4431,7 +4870,13 @@ def write_markdown(report: dict, path: str) -> None:
                     [[c["name"], f"{c['algorithm']} {c['key_size'] or c['mldsa_level'] or ''}",
                       c["signature_algorithm"], c["not_after"], c["days_to_expiry"], c["expiry_status"],
                       ", ".join(c["used_by"])] for c in cp["certificates"]])]
-    L += ["", "## 3. Application Security", "", "### WAF signature coverage", "",
+    L += ["", "## 3. Application Security"]
+    for t in (waf_path_table(report), waf_top_table(report), *(waf_source_table(report, f) for f in WAF_SOURCE_FIELDS),
+              waf_vpatch_table(report)):
+        if t and t["rows"]:
+            L += ["", f"### {t['title']}", "", _md_table(t["header"], [[_cell_text(c) for c in r] for r in t["rows"]])]
+            L += ["", f"*{md(t['note'])}*"] if t.get("note") else []
+    L += ["", "### WAF signature coverage", "",
           _md_table(["VS", "Policy", "Mode", "Paranoia", "CRS", "Coverage", "Disabled groups", "PSM/Learning",
                      "Events (pass/flag/reject)"],
                     [[a["vs"], a["waf"].get("policy", "none" if a["waf"].get("applicable") else "n/a"),
@@ -4466,7 +4911,7 @@ def write_markdown(report: dict, path: str) -> None:
     if _advisory_rows(report, "logging"):
         L += ["", "### Logging warnings (not scored)", "",
               _md_table(["VS", "Warning", "Evidence", "What to do"], _advisory_rows(report, "logging"))]
-    L += ["", "## 4. Compliance Mapping", ""]
+    L += ["", "## 4. Compliance Mapping", "", f"*{md(LEVEL_NOTE)}*", ""]
     for r in report["compliance_mapping"].values():
         L += [f"### {r['framework']}: {r['status']} ({r['alignment_pct']}% aligned, {r['passed']} pass / "
               f"{r['failed']} fail)" if r["alignment_pct"] is not None else f"### {r['framework']}: not assessed"]
@@ -4475,14 +4920,19 @@ def write_markdown(report: dict, path: str) -> None:
         if r.get("reference"):
             L += [""] + [f"- **{x['id']}**: {x['text']}" for x in r["reference"]]
         if r["gaps"]:
-            L += ["", _md_table(["Check", r.get("requirement_label", "Control"), "Severity", "Gap", "Affected VS"],
-                                [[g["check_id"], g["control"], g["severity"], g["title"],
+            L += ["", _md_table(["Check", r.get("requirement_label", "Control"), "Level", "Severity", "Gap", "Affected VS"],
+                                [[g["check_id"], g["control"], g["level"], g["severity"], g["title"],
                                   ", ".join(sorted(set(g["vs"])))] for g in r["gaps"]])]
         if r["needs_evidence"]:
             L += ["", "**Needs your evidence** (neither passed nor failed)", "",
                   _md_table(["Check", r.get("requirement_label", "Control"), "Finding", "What to show", "Affected VS"],
                             [[g["check_id"], g["control"], g["title"], g["evidence_needed"],
                               ", ".join(sorted(set(g["vs"])))] for g in r["needs_evidence"]])]
+        if r["recommendations"]:
+            L += ["", "**Recommended, not required by this framework** (not counted in the alignment)", "",
+                  _md_table(["Check", "Related " + r.get("requirement_label", "Control").lower(), "Severity", "Recommendation",
+                             "Affected VS"], [[g["check_id"], g["control"], g["severity"], g["title"],
+                                               ", ".join(sorted(set(g["vs"])))] for g in r["recommendations"]])]
         L.append("")
     rk = report["risk"]
     L += ["## 5. Risk Ratings and Remediation", "", "### Severity scoring by virtual service", "",
@@ -4492,7 +4942,8 @@ def write_markdown(report: dict, path: str) -> None:
           "", "### Compliance-driven remediation priorities", "",
           _md_table(["Priority", "Severity", "Issue", "Affected", "Frameworks", "Recommended fix"],
                     [[p["priority"], p["severity"], f"{p['check_id']} {p['title']}", ", ".join(p["vs"]),
-                      ", ".join(p["frameworks"]), p["remediation"]] for p in rk["remediation_plan"]]),
+                      ", ".join(p["frameworks"]) or NO_FRAMEWORK, p["remediation"] + (
+                          f" Documentation: {p['docs']['url']}" if p["docs"] else "")] for p in rk["remediation_plan"]]),
           "", "### All findings", "",
           _md_table(["Severity", "Check", "VS", "Evidence"],
                     [[f["severity"], f"{f['check_id']} {f['title']}", f["vs"], f["evidence"]] for f in rk["findings"]])]
@@ -4586,8 +5037,8 @@ PROJECTS = [
      "Key strength and signature hashes also determine CNSA and FIPS alignment."),
     ("waf", "Enforce Web Application Firewall Protection", ["WAF-01", "WAF-02", "WAF-03", "WAF-04", "WAF-05",
                                                              "WAF-06"],
-     "Public web applications need automated attack detection (PCI-DSS 6.4.2). Detection-only mode, disabled "
-     "rule groups and outdated rule sets leave known attack classes unblocked."),
+     "Public web applications need automated attack detection (PCI-DSS 6.4.2). A policy that only logs, disabled rule groups "
+     "and outdated rule sets leave known attacks unblocked. Virtual patches cover a known flaw while the application is fixed."),
     ("api", "Secure API Endpoints", ["API-01", "API-02", "API-03", "API-04", "AUT-01"],
      "Undocumented, deprecated and unauthenticated APIs are a leading cause of data exposure. A complete API "
      "inventory with enforced authentication closes those paths."),
@@ -4595,7 +5046,7 @@ PROJECTS = [
      "Automated traffic drives credential stuffing, scraping and denial of service. Bot detection and rate "
      "limits protect availability and accounts."),
     ("transport", "Enforce Secure Transport", ["TRN-01", "TRN-02", "TRN-03", "BKD-01"],
-     "Plain HTTP listeners, missing HSTS, unprotected cookies and unencrypted server-side traffic expose "
+     "Plaintext HTTP listeners, missing HSTS, unprotected cookies and unencrypted server-side traffic expose "
      "sessions and regulated data in transit."),
     ("logging", "Improve Logging and Visibility", ["LOG-01", "LOG-02", "GDP-01"],
      "Complete, retained and privacy-aware logs are required for incident response and audits (PCI-DSS 10, "
@@ -4608,19 +5059,19 @@ CONTROLLER_LEVEL_CHECKS = {"PLT-01": ("Controller FIPS mode", "Disabled")}
 # Which checks each curated project metric represents (by metric label)
 METRIC_CHECKS = {
     "TLS services without ML-KEM key exchange": ("PQC-01",), "Below CNSA 2.0 level (ML-KEM-1024)": ("PQC-02",),
-    "Without a usable ML-DSA-87 certificate": ("PQC-03",), "Observed handshakes using ML-KEM": ("PQC-04",),
+    "Without a usable ML-DSA-87 certificate": ("PQC-03",), "Requests over post-quantum connections (ML-KEM)": ("PQC-04",),
     "TLS services allowing TLS 1.1 or older": ("CRY-01",),
     "Insecure or weak cipher suites enabled": ("CRY-03", "CRY-04"), "Non-FIPS cipher suites enabled": ("CRY-05",),
-    "Observed handshakes using deprecated TLS": ("CRY-08",),
+    "Requests over TLS 1.1 or older": ("CRY-08",),
     "Expired certificates": ("CRT-01",), "Expiring within warning window": ("CRT-01",),
     "Weak keys or SHA-1/MD5 signatures": ("CRT-02", "CRT-03"), "Self-signed certificates": ("CRT-04",),
-    "HTTP services without a WAF policy": ("WAF-01",), "WAF in detection-only mode": ("WAF-02",),
+    "HTTP services without a WAF policy": ("WAF-01",), "WAF policies that log but do not block": ("WAF-02",),
     "Critical rule groups disabled": ("WAF-03",), "Rule set older than 12 months": ("WAF-04",),
     "Endpoints without an authentication signal": ("API-01",),
     "Shadow or Zombie APIs receiving traffic": ("API-02",), "Orphaned APIs": ("API-03",),
     "HTTP services without VS-level authentication": ("AUT-01",),
     "HTTP services without bot management": ("BOT-01",), "Services without rate limiting or DoS controls": ("DOS-01",),
-    "Plain HTTP without HTTPS redirect": ("TRN-01",), "HSTS disabled": ("TRN-02",),
+    "Plaintext HTTP without HTTPS redirect": ("TRN-01",), "HSTS disabled": ("TRN-02",),
     "Cookie flags not enforced": ("TRN-03",), "Unencrypted backend pools": ("BKD-01",), "Encrypted pools that do not verify the server": ("BKD-01",),
     "Services logging errors only (non-significant logs off)": ("LOG-01",), "Services without external log streaming": ("LOG-02",),
     "Full logging without field masking": ("GDP-01",),
@@ -4629,7 +5080,7 @@ METRIC_CHECKS = {
 TERMS = [
     ("Security Posture Score", "0 to 100 per virtual service. Each service starts at 100 and loses points per open "
      "finding (Critical 15, High 7, Medium 2, Low 0.5, capped per severity). Low below 50, Medium 50 to 80, High "
-     "above 80. Any Critical finding caps the score at 80."),
+     "above 80. Any Critical finding caps the score at 80. Findings about an existing WAF cost at most 10 points together."),
     ("PQC Readiness Score", "Average post-quantum readiness level of TLS services, scaled to 100: no TLS 1.3 = 0, "
      "TLS 1.3 only = 25, hybrid ML-KEM = 50, ML-KEM-1024 = 75, ML-KEM-1024 plus ML-DSA-87 certificate = 100."),
     ("ML-KEM", "Module-Lattice Key Encapsulation Mechanism (FIPS 203). Post-quantum key exchange; ML-KEM-1024 is "
@@ -4645,8 +5096,19 @@ TERMS = [
     ("Forward secrecy", "Key exchange (ECDHE, DHE, TLS 1.3) that protects past sessions if the server key is later "
      "compromised."),
     ("Deprecated TLS", "SSLv3, TLS 1.0 and TLS 1.1. TLS 1.2 is the minimum for PCI-DSS and NIST SP 800-52r2."),
-    ("Observed metrics", "Values measured from application logs in the report window (handshakes, ciphers, key "
-     "exchange groups, WAF events, URI paths), as opposed to configuration."),
+    ("Logged requests", "Percentages of traffic are counted from Avi application logs in the report window: one log entry per "
+     "HTTP request, or per connection for services that are not HTTP. They show what clients did, not what the configuration "
+     "allows. When a service logs only errors, they describe those entries and not all traffic."),
+    ("Requests over post-quantum connections", "Share of logged requests whose TLS connection agreed its keys with ML-KEM. "
+     "Offering ML-KEM is a server setting; a connection uses it only when the client supports it too. A low share with ML-KEM "
+     "enabled therefore points to older clients, not to a wrong setting. Traffic on the other connections could be recorded "
+     "today and decrypted once large quantum computers exist."),
+    ("Mandated / Supporting / Recommended", "How a check relates to a framework. Mandated: the text asks for it. Supporting: it "
+     "helps meet a requirement that does not name it. Recommended: good practice the framework does not ask for; it is listed "
+     "but does not count in the alignment."),
+    ("WAF evaluation, detection, enforcement", "Evaluation inspects a sample of the traffic and reports what it saw. Detection "
+     "inspects all of it and logs matches. Only enforcement blocks requests."),
+    ("Virtual patch", "A WAF rule that blocks attempts to exploit a known vulnerability until the application itself is fixed."),
     ("Active / Shadow / Zombie / Orphan API", "Active: documented and in use. Shadow: receiving traffic but not "
      "documented. Zombie: deprecated or older version still receiving traffic. Orphan: documented but unused."),
     ("Authentication signal", "VS-level authentication (JWT, SSO, SAML, LDAP, mTLS) or 401/403 responses observed "
@@ -4702,13 +5164,13 @@ def build_projects(report: dict) -> List[Dict[str, Any]]:
                  cnt(tls, lambda v: v["pqc"]["score"] < 2 or v["pqc"]["fips_conflict"]), tlsn),
                 ("Below CNSA 2.0 level (ML-KEM-1024)", cnt(tls, lambda v: v["pqc"]["score"] < 3), tlsn),
                 ("Without a usable ML-DSA-87 certificate", cnt(tls, lambda v: "87" not in v["pqc"]["mldsa_usable_levels"]), tlsn),
-                ("Observed handshakes using ML-KEM", _weighted_pct(tls, "pct_pqc_kex"), "%")],
+                ("Requests over post-quantum connections (ML-KEM)", _weighted_pct(tls, "pct_pqc_kex"), "%")],
         "tls": [("TLS services allowing TLS 1.1 or older", cnt(tls, lambda v: any(
             x in DEPRECATED_TLS for x in v["tls_versions"] or [])), tlsn),
                 ("Insecure or weak cipher suites enabled", len({c["name"] for v in tls for c in v["ciphers"] or []
                                                                 if c["strength"] in ("insecure", "weak")}), None),
                 ("Non-FIPS cipher suites enabled", len({n for v in tls for n in v["non_fips"] or []}), None),
-                ("Observed handshakes using deprecated TLS", _weighted_pct(tls, "pct_deprecated"), "%")],
+                ("Requests over TLS 1.1 or older", _weighted_pct(tls, "pct_deprecated"), "%")],
         "cert": [("Expired certificates", cnt(certs, lambda c: c["expiry_status"] == "expired"), len(certs)),
                  ("Expiring within warning window",
                   cnt(certs, lambda c: c["expiry_status"] in ("critical", "warning")), len(certs)),
@@ -4716,7 +5178,7 @@ def build_projects(report: dict) -> List[Dict[str, Any]]:
                   cnt(certs, lambda c: c["key_strength"] == "weak" or c["weak_signature"]), len(certs)),
                  ("Self-signed certificates", cnt(certs, lambda c: c["self_signed"]), len(certs))],
         "waf": [("HTTP services without a WAF policy", cnt(http, lambda a: not a["waf"].get("present")), len(http)),
-                ("WAF in detection-only mode", cnt(waf, lambda a: not a["waf"]["enforcement"]), len(waf)),
+                ("WAF policies that log but do not block", cnt(waf, lambda a: not a["waf"]["enforcement"]), len(waf)),
                 ("Critical rule groups disabled", cnt(waf, lambda a: a["waf"]["critical_groups_disabled"]), len(waf)),
                 ("Rule set older than 12 months", cnt(waf, lambda a: (a["waf"].get("crs_age_days") or 0) > 365),
                  len(waf))],
@@ -4732,7 +5194,7 @@ def build_projects(report: dict) -> List[Dict[str, Any]]:
                  len(svc)),
                 ("DoS attack events in window", int(sum((a["ddos"].get("dos_attacks_in_window") or 0) for a in app)),
                  None)],
-        "transport": [("Plain HTTP without HTTPS redirect", cnt(http, lambda a: a["http"].get("plain_http_ports")
+        "transport": [("Plaintext HTTP without HTTPS redirect", cnt(http, lambda a: a["http"].get("plain_http_ports")
                                                              and not a["http"].get("https_redirect")), len(http)),
                       ("HSTS disabled", cnt(http, lambda a: a["ssl_enabled"] and not a["http"].get("hsts")),
                        cnt(http, lambda a: a["ssl_enabled"])),
@@ -4848,7 +5310,7 @@ def build_view(report: dict) -> Dict[str, Any]:
     rtype_short = {"app": "Application security", "web": "Web security", "full": "Full assessment"}[m["report_type"]]
 
     info = [("Report period", f"{days} days ({m.get('period_start', '')} to {m.get('period_end', '')})"),
-            ("Traffic analyzed", f"{_fmt_num(total_hs)} TLS handshakes" if total_hs else "n/a"),
+            ("Traffic analyzed", f"{_fmt_num(total_hs)} logged TLS requests" if total_hs else "n/a"),
             ("Controller", m["controller"]),
             ("Virtual services", f"{len(inv)} ({len(tls)} TLS, {len(http)} HTTP)"),
             ("Avi version", m["controller_version"]),
@@ -4879,7 +5341,7 @@ def build_view(report: dict) -> Dict[str, Any]:
                              ("ML-DSA-87 certificates", "CNSA 2.0 certificate signatures",
                               sum(1 for v in tls if "87" in v["pqc"]["mldsa_usable_levels"]) / n,
                               f"{sum(1 for v in tls if '87' in v['pqc']['mldsa_usable_levels'])}/{n}"),
-                             ("Observed PQC handshakes", "Share of handshakes negotiating ML-KEM",
+                             ("Requests over PQC connections", "Share of logged requests protected by ML-KEM",
                               (kex_pct / 100) if kex_pct is not None else None,
                               f"{kex_pct}%" if kex_pct is not None else "N/A")],
                     "foot": "Refer to Appendix C for the full breakdown"}
@@ -4915,15 +5377,15 @@ def build_view(report: dict) -> Dict[str, Any]:
         order = ["TLSv1.3", "TLSv1.2", "TLSv1.1", "TLSv1.0", "SSLv3"]
         colmap = {"TLSv1.3": "#4f9a1a", "TLSv1.2": "#67a9cf", "TLSv1.1": "#ffa600", "TLSv1.0": "#e05a00",
                   "SSLv3": "#c21d00"}
-        stacks.append({"title": f"Observed TLS handshakes by version (total {_fmt_num(sum(tls_mix.values()))})",
+        stacks.append({"title": f"Logged requests by TLS version (total {_fmt_num(sum(tls_mix.values()))})",
                        "parts": [(k, tls_mix[k], colmap.get(k, "#8c989d")) for k in order if tls_mix.get(k)]})
 
     vs_rows = []
     for v in ex["vs"]:
         vs_rows.append([v["vs"], v["tenant"], {"posture": v["score"]}, v["critical"], v["high"],
-                        rk["vs_scores"][v["vs"]]["counts"].get("Medium", 0), v["pqc"],
+                        rk["vs_scores"][v["vs"]]["open"].get("Medium", 0), v["pqc"],
                         {"sev": v["top_sev"], "t": v["top_issue"]} if v["top_sev"] != "PASS" else "No open findings"])
-    overview = {"tiles": tiles, "stacks": stacks,
+    overview = {"tiles": tiles, "stacks": stacks, "software": software_table(report),
                 "vs_table": {"title": "Virtual Services and Security Posture",
                              "header": ["Virtual service", "Tenant", "Security posture", "Critical", "High",
                                         "Medium", "PQC", "Most severe issue"],
@@ -4944,11 +5406,16 @@ def build_view(report: dict) -> Dict[str, Any]:
         comp.append({"framework": r["framework"], "status": r["status"], "alignment": r["alignment_pct"],
                      "passed": r["passed"], "failed": r["failed"], "note": r["note"],
                      "reference": r.get("reference") or [],
-                     "gaps": {"title": None, "header": ["Check", r.get("requirement_label", "Control"), "Severity",
+                     "gaps": {"title": None, "header": ["Check", r.get("requirement_label", "Control"), "Level", "Severity",
                                                         "Gap", "Affected services"],
-                              "widths": [0.7, 2.4, 0.8, 2.4, 2.0],
-                              "rows": [[g["check_id"], g["control"], {"sev": g["severity"]}, g["title"],
+                              "widths": [0.7, 2.2, 0.95, 0.8, 2.2, 1.7],
+                              "rows": [[g["check_id"], g["control"], g["level"], {"sev": g["severity"]}, g["title"],
                                         ", ".join(sorted(set(g["vs"])))] for g in r["gaps"]]},
+                     "advice": {"title": "Recommended, Not Required by This Framework", "widths": [0.7, 2.5, 0.8, 2.6, 1.9],
+                                "header": ["Check", "Related " + r.get("requirement_label", "Control").lower(), "Severity",
+                                           "Recommendation", "Affected services"],
+                                "rows": [[g["check_id"], g["control"], {"sev": g["severity"]}, g["title"],
+                                          ", ".join(sorted(set(g["vs"])))] for g in r["recommendations"]]},
                      "evidence": {"title": "Needs Your Evidence", "widths": [0.7, 1.6, 2.0, 2.8, 1.4],
                                   "header": ["Check", r.get("requirement_label", "Control"), "Finding", "What to show",
                                              "Affected services"],
@@ -4967,11 +5434,12 @@ def build_view(report: dict) -> Dict[str, Any]:
         for row, r in zip(comp_table["rows"], report["compliance_mapping"].values()):
             row.insert(5, sum(len(g["vs"]) for g in r["needs_evidence"]))
 
-    remediation = {"title": "Compliance-Driven Remediation Priorities",
+    remediation = {"title": "Remediation Priorities",
                    "header": ["Priority", "Severity", "Issue", "Affected services", "Frameworks", "Recommended fix"],
-                   "widths": [0.9, 0.8, 1.7, 1.5, 1.7, 3.0],
+                   "widths": [1.2, 0.8, 1.65, 1.45, 1.6, 2.9],
                    "rows": [[pl["priority"], {"sev": pl["severity"]}, f"{pl['check_id']} {pl['title']}",
-                             ", ".join(pl["vs"]), ", ".join(pl["frameworks"]), pl["remediation"]]
+                             ", ".join(pl["vs"]), ", ".join(pl["frameworks"]) or NO_FRAMEWORK,
+                             {"t": pl["remediation"], "doc": pl["docs"]}]
                             for pl in rk["remediation_plan"]]}
     all_findings = {"title": "All Findings", "header": ["Severity", "Check", "Virtual service", "Tenant", "Evidence"],
                     "widths": [0.8, 2.2, 1.3, 1.0, 3.6],
@@ -4999,6 +5467,8 @@ def build_view(report: dict) -> Dict[str, Any]:
             d = min(SEVERITY_CAP[s], SEVERITY_WEIGHT[s] * n)
             total += d
             cells.append(f"{n} (-{d:g})" if n else "0")
+        total = sc["deduction"]
+        cells.append(f"+{sc['waf_limit']:g}" if sc["waf_limit"] else "0")
         capped = sc["counts"].get("Critical") and (100 - total) > CRITICAL_SCORE_CAP
         cells += [f"-{total:g}", "Yes" if capped else "No", {"posture": sc["score"]}]
         brk_rows.append(cells)
@@ -5008,10 +5478,14 @@ def build_view(report: dict) -> Dict[str, Any]:
                     "widths": [1.2, 1.2, 1.2],
                     "rows": [[{"sev": s}, f"{SEVERITY_WEIGHT[s]:g}", f"{SEVERITY_CAP[s]:g}"]
                              for s in SEVERITY_ORDER[:4]]},
+        "why": {"title": "Why each check has its severity", "header": ["Check", "Default severity", "Reason"],
+                "widths": [2.6, 0.9, 4.6],
+                "rows": [[f"{c.cid} {c.title}", {"sev": c.severity},
+                          CHECK_WHY[c.cid] + (" Costs no points." if c.cid in COMPLIANCE_ONLY else "")] for c in CHECKS if c.cid in scope]},
         "per_vs": {"title": "Score breakdown by virtual service",
-                   "header": ["Virtual service", "Critical", "High", "Medium", "Low", "Total deduction",
+                   "header": ["Virtual service", "Critical", "High", "Medium", "Low", "WAF limit", "Total deduction",
                               "Critical cap (80)", "Score"],
-                   "widths": [1.5, 0.85, 0.85, 0.85, 0.8, 1.0, 1.0, 1.25], "rows": brk_rows},
+                   "widths": [1.5, 0.85, 0.85, 0.85, 0.8, 0.7, 0.95, 0.9, 1.25], "rows": brk_rows},
         "projects": {"title": "Checks passing by project", "header": ["Project", "Checks in scope", "Passing",
                                                                       "Pass rate"],
                      "widths": [3.0, 1.0, 1.0, 1.6],
@@ -5052,9 +5526,154 @@ def build_view(report: dict) -> Dict[str, Any]:
             "header": f"{m['report_type_label']} | {m.get('period_start', '')} to {m.get('period_end', '')}"}
 
 
+def software_table(report: dict) -> Optional[Dict[str, Any]]:
+    """Controller and Service Engine versions against the published security advisories."""
+    sw = report.get("software")
+    if not sw:
+        return None
+    cls = {"Affected": "bad", "Check": "warn", "No match": "ok"}
+    return {"title": "Software Versions and Security Advisories",
+            "header": ["Component", "Version", "Status", "Advisory", "What to do"], "widths": [1.3, 0.9, 0.8, 3.2, 2.6],
+            "rows": [[r["component"], r["version"], _status_cell(r["status"], cls[r["status"]]), r["advisory"], r["action"]]
+                     for r in sw["rows"]], "note": sw["note"]}
+
+
 def _advisory_rows(report: dict, area: str) -> List[List[str]]:
     return [[x["vs"], x["title"], x["evidence"], x["action"]] for x in report.get("advisories") or []
             if x["area"] == area]
+
+
+WAF_TOP = 10
+
+
+def waf_path_table(report: dict) -> Dict[str, Any]:
+    """Where each HTTP service stands on the way to blocking attacks, with what this run saw and the next step."""
+    can_eval = parse_version(report["meta"]["controller_version"]) >= EVALUATION_MIN_VERSION
+    order = {"No WAF": 0, "Evaluation": 1, "Detection": 2, "Enforcement": 3}
+    rows = []
+    for a in report["application_security"]:
+        w, api = a["waf"], a["api"]
+        if not w.get("applicable"):
+            continue
+        ev = w.get("waf_events") or {}
+        if not w.get("present"):
+            seen = ["Requests reach the application without inspection"]
+            if api.get("applicable") and api.get("endpoints"):
+                n, u = len(api["endpoints"]), len(api["unauthenticated"])
+                seen.append(f"{n} API endpoint(s) seen" + (f", {u} without an authentication signal" if u else ""))
+            if a["ddos"].get("dos_attacks_in_window"):
+                seen.append(f"{int(a['ddos']['dos_attacks_in_window']):,} DoS attack event(s) in the window")
+            stage, cls = "No WAF", "bad"
+            step = ("Start WAF evaluation: it inspects a sample of the traffic, never blocks a request, and its report shows the "
+                    "attacks on this application and the capacity a WAF needs.") if can_eval else \
+                ("Attach a WAF policy in detection mode: it logs attacks and never blocks a request. WAF evaluation needs Avi "
+                 "31.2.1 or later.")
+        else:
+            flagged, rejected = ev.get("FLAGGED", 0), ev.get("REJECTED", 0)
+            kinds: Dict[str, int] = defaultdict(int)
+            for x in w.get("rule_hits") or []:
+                kinds[x["attack"]] += x["hits"]
+            seen = [f"{flagged:,} request(s) flagged and let through, {rejected:,} blocked"] if ev else ["No WAF events in the window"]
+            if kinds:
+                seen.append("Rule matches by type: " + ", ".join(f"{k} {n:,}" for k, n in
+                                                                 sorted(kinds.items(), key=lambda x: -x[1])[:3]))
+            if w["enforcement"]:
+                stage, cls = "Enforcement", "ok"
+                step = (f"Move the {len(w['detection_only_rules'])} rule(s) still in detection to enforcement once tuned."
+                        if w["detection_only_rules"] else "Keep the rule set current and review new exceptions.")
+            elif w["mode"] == "EVALUATION":
+                stage, cls = "Evaluation", "warn"
+                step = ("Generate the WAF Evaluation Report, tune false positives, then switch to detection and turn off adaptive "
+                        "sampling. Do not go straight to enforcement.")
+            else:
+                stage, cls = "Detection", "warn"
+                noisy = [x["rule_id"] for x in w.get("rule_hits") or [] if x["rule_id"][:3] in NOISY_PREFIXES
+                         and not x["custom"] and len(x["rule_id"]) == 6]
+                step = ("Review the matched rules below with the application owner"
+                        + (f", starting with {', '.join(noisy[:3])}, which legitimate clients often match" if noisy else "")
+                        + ". Add exceptions where needed, then enforce.") if w.get("rule_hits") else \
+                    "Confirm that logs cover normal use of the application, then enforce."
+        rows.append((order[stage], [a["vs"], _status_cell(stage, cls), ". ".join(seen), step]))
+    return {"title": "Path to WAF enforcement", "header": ["Virtual service", "Stage", "What this run saw", "Next step"],
+            "widths": [1.1, 0.9, 2.8, 3.3], "rows": [r for _, r in sorted(rows, key=lambda x: (x[0], x[1][0]))]}
+
+
+def waf_top_table(report: dict) -> Optional[Dict[str, Any]]:
+    """The rules that matched most, across every service with a WAF. None when no matches were read."""
+    top: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    for a in report["application_security"]:
+        for x in a["waf"].get("rule_hits") or []:
+            # a custom rule number can mean something else in another policy, so those are kept per policy
+            g = top.setdefault((x["rule_id"], a["waf"]["policy"] if x["custom"] or len(x["rule_id"]) != 6 else ""),
+                               {**x, "hits": 0, "vs": [], "logged": []})
+            g["hits"] += x["hits"]
+            g["vs"].append(a["vs"])
+            if x["log_only"]:
+                g["logged"].append(a["vs"])
+    if not top:
+        return None
+    best = sorted(top.values(), key=lambda g: (-g["hits"], g["rule_id"]))[:WAF_TOP]
+    return {"title": f"Top {WAF_TOP} matched WAF rules, all applications",
+            "header": ["Rule", "Attack type", "Name or group", "Matches", "Virtual services", "Rule setting"],
+            "widths": [0.75, 1.5, 2.1, 0.75, 1.6, 1.5],
+            "rows": [[g["rule_id"], g["attack"], g["name"] or g["group"], f"{g['hits']:,}", ", ".join(sorted(g["vs"])),
+                      _status_cell("Set to block", "ok") if not g["logged"] else
+                      _status_cell("Logs only" if len(g["logged"]) == len(g["vs"]) else
+                                   f"Logs only on {', '.join(sorted(g['logged']))}", "warn")] for g in best],
+            "note": "A request that matches several rules counts once for each. The rule setting is what the policy "
+                    "says now; the coverage table counts the requests that were really rejected. A match is not proof of an attack: rules for "
+                    "unusual requests (911 and 920) often match legitimate clients. \"Not found in the policy\" means that "
+                    "neither the policy nor the logs name the rule."}
+
+
+def waf_source_table(report: dict, field: str) -> Optional[Dict[str, Any]]:
+    """Where the flagged and rejected requests came from, across every service with a WAF."""
+    top: Dict[str, Dict[str, Any]] = {}
+    for a in report["application_security"]:
+        for x in (a["waf"].get("sources") or {}).get(field) or []:
+            g = top.setdefault(x["value"], {"flagged": 0, "rejected": 0, "vs": []})
+            g["flagged"] += x["flagged"]
+            g["rejected"] += x["rejected"]
+            g["vs"].append(a["vs"])
+    if not top:
+        return None
+    best = sorted(top.items(), key=lambda g: (-g[1]["flagged"] - g[1]["rejected"], g[0]))[:WAF_TOP]
+    ip = field == "client_ip"
+    return {"title": f"Top {WAF_TOP} {'client IP addresses' if ip else 'client locations'} in WAF events, all applications",
+            "header": ["Client IP" if ip else "Location", "Requests", "Blocked", "Let through", "Virtual services"],
+            "widths": [1.8, 0.9, 0.9, 0.9, 3.6],
+            "rows": [[k, f"{g['flagged'] + g['rejected']:,}", f"{g['rejected']:,}", f"{g['flagged']:,}",
+                      ", ".join(sorted(g["vs"]))] for k, g in best],
+            "note": ("Requests that matched a WAF rule, counted once each. An address can belong to a proxy, a CDN or a shared "
+                     "connection, and an internal one can be a scanner or a test. Check before blocking it." if ip else
+                     "Locations as Avi recorded them for the client address. Internal means a private address.")}
+
+
+def waf_vpatch_table(report: dict) -> Dict[str, Any]:
+    rows = []
+    for a in report["application_security"]:
+        w = a["waf"]
+        if not w.get("present"):
+            continue
+        hits = {x["rule_id"]: x["hits"] for x in w.get("rule_hits") or [] if x["custom"]}
+        for g in w["rule_groups"]:
+            blocks = w["enforcement"] and g["enabled"] > g["log_only"]
+            state = ("Disabled", "bad") if not g["enabled"] else ("Set to block", "ok") if blocks else ("Logs only", "warn")
+            rows.append([a["vs"], g["name"], "Virtual patch" if g["virtual_patch"] else "Custom rules",
+                         ", ".join(g["cves"]) or "none named", f"{g['enabled']}/{g['rules']}",
+                         f"{sum(hits.get(i, 0) for i in g['rule_names']):,}", _status_cell(*state)])
+        if w["selected_applications"]:
+            sa = w["selected_applications"]
+            rows.append([a["vs"], "Application signatures", "Virtual patch", "in Avi's signature feed",
+                         ", ".join(sa[:4]) + (f" and {len(sa) - 4} more" if len(sa) > 4 else ""), "n/a",
+                         _status_cell("Set to block", "ok") if w["enforcement"] else _status_cell("Logs only", "warn")])
+    return {"title": "Virtual patches and custom rules",
+            "header": ["Virtual service", "Rule group", "Type", "Vulnerabilities", "Rules on", "Matches", "Rule setting"],
+            "widths": [1.2, 1.5, 1.0, 1.4, 1.0, 0.75, 0.95], "rows": rows,
+            "note": "A virtual patch blocks attempts to exploit a known vulnerability while the application waits for its own "
+                    "fix. Avi 32.1.3 and later can add signatures by CVE on the Virtual Patching tab of the WAF policy; they "
+                    "block only when the policy is in enforcement mode. The API does not mark a group as a virtual patch, so "
+                    "this table goes by CVE numbers and the word \"patch\" in names."}
 
 
 def _project_tables(pid: str, report: dict) -> List[Dict[str, Any]]:
@@ -5064,7 +5683,7 @@ def _project_tables(pid: str, report: dict) -> List[Dict[str, Any]]:
     pqc_cls = {0: "bad", 1: "warn", 2: "warn", 3: "ok", 4: "ok"}
     if pid == "pqc":
         return [{"title": "PQC readiness by virtual service",
-                 "header": ["Virtual service", "Readiness", "ML-KEM groups", "ML-DSA", "Observed PQC", "Notes"],
+                 "header": ["Virtual service", "Readiness", "ML-KEM groups", "ML-DSA", "Requests over PQC", "Notes"],
                  "widths": [1.2, 1.8, 1.8, 0.8, 1.2, 2.4],
                  "rows": [[v["vs"], _status_cell(v["pqc"]["level"], "bad" if v["pqc"]["fips_conflict"] else
                                                  pqc_cls.get(v["pqc"]["score"], "na")),
@@ -5090,7 +5709,7 @@ def _project_tables(pid: str, report: dict) -> List[Dict[str, Any]]:
                            _status_cell("Current", "ok"), ", ".join(vv)] for k, vv in sorted(inv.items())]},
                 {"title": "Cipher suite analysis",
                  "header": ["Virtual service", "SSL profile", "Versions", "Strong", "Legacy", "Weak", "Insecure",
-                            "Non-FIPS", "Observed TLS 1.3", "Observed deprecated"],
+                            "Non-FIPS", "Requests over TLS 1.3", "Requests over TLS 1.1 or older"],
                  "widths": [1.2, 1.25, 1.05, 0.65, 0.65, 0.55, 0.72, 0.75, 1.12, 1.18],
                  "rows": [[v["vs"], v["profile"], " ".join(v["tls_versions"] or []),
                            (v["cipher_counts"] or {}).get("strong", 0), (v["cipher_counts"] or {}).get("legacy", 0),
@@ -5112,7 +5731,9 @@ def _project_tables(pid: str, report: dict) -> List[Dict[str, Any]]:
                            f"{'Yes' if c['cnsa1_key'] else 'No'} / {'Yes' if c['cnsa2_key'] else 'No'}",
                            ", ".join(c["used_by"])] for c in cp["certificates"]]}]
     if pid == "waf":
-        return [{"title": "WAF coverage",
+        top = waf_top_table(report)
+        return [waf_path_table(report), *([top] if top else []),
+                *[t for t in (waf_source_table(report, f) for f in WAF_SOURCE_FIELDS) if t], waf_vpatch_table(report), {"title": "WAF coverage",
                  "header": ["Virtual service", "Policy", "Mode", "Paranoia", "CRS", "Coverage", "Disabled groups",
                             "Events pass / flag / reject"],
                  "widths": [1.45, 1.3, 1.15, 0.75, 0.95, 1.1, 1.2, 1.15],
@@ -5162,7 +5783,7 @@ def _project_tables(pid: str, report: dict) -> List[Dict[str, Any]]:
                            if a["ddos"].get("dos_attacks_in_window") is not None else "n/a"] for a in http]}]
     if pid == "transport":
         return [{"title": "Transport hardening",
-                 "header": ["Virtual service", "Plain HTTP ports", "HTTPS redirect", "HSTS", "Secure cookies",
+                 "header": ["Virtual service", "Plaintext HTTP ports", "HTTPS redirect", "HSTS", "Secure cookies",
                             "HttpOnly", "Backend encryption"],
                  "widths": [1.4, 1.0, 1.0, 0.7, 0.9, 0.8, 1.8],
                  "rows": [[a["vs"], ", ".join(str(x) for x in a["http"].get("plain_http_ports") or []) or "none",
@@ -5260,7 +5881,7 @@ font-size:11.5px;font-weight:500;-webkit-print-color-adjust:exact;print-color-ad
 .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:6px}
 .pcard .phead h4{margin:0}
 .b{display:inline-block;padding:1px 9px;border-radius:10px;font-size:11.5px;font-weight:500;color:#fff;
-white-space:nowrap}.st{font-weight:500;white-space:nowrap}code{font-family:Consolas,Menlo,monospace;font-size:12px;
+white-space:nowrap}.st{font-weight:500}.lw{overflow-wrap:anywhere}code{font-family:Consolas,Menlo,monospace;font-size:12px;
 background:#fff;border:1px solid #d7e7ee;border-radius:4px;padding:0 4px}
 .nw{white-space:nowrap}.cbar{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.cbar .mbar{width:70px}
 .actions{margin:4px 0 0;padding:0;list-style:none}.actions li{border-left:3px solid var(--bar);padding:4px 0 4px 12px;
@@ -5270,6 +5891,7 @@ margin:8px 0;font-size:13px}.actions li b{display:block}
 color:var(--muted);font-size:12px}.foot img{max-height:22px}
 .banner{background:#7a1d12;color:#fff;padding:7px 52px;font-size:12.5px;font-weight:500}
 @media print{body{background:#fff}.page{box-shadow:none;max-width:none}}
+@media screen and (max-width:1080px){.content{padding:4px 20px 30px}table.dt th,table.dt td{padding-left:6px;padding-right:6px}}
 @media (max-width:800px){.projects,.info{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
 """
 
@@ -5288,11 +5910,13 @@ def _html_cell(c: Any) -> str:
         if "sev" in c:
             col = SEV_COLOR.get(c["sev"], "#6b767c")
             badge = f"<span class='b' style='background:{col}'>{_h(c.get('as', c['sev']))}</span>"
-            return badge + (f" {_h(c['t'])}" if c.get("t") else "")
+            return badge + (f" {_hw(c['t'])}" if c.get("t") else "")
         if "badge" in c:
-            return f"<span class='st' style='color:{STATUS_COLOR.get(c.get('cls'), '#6b767c')}'>{_h(c['badge'])}</span>"
+            return f"<span class='st' style='color:{STATUS_COLOR.get(c.get('cls'), '#6b767c')}'>{_hw(c['badge'])}</span>"
         if "code" in c:
-            return f"<code>{_h(c['code'])}</code>"
+            return f"<code>{_hw(c['code'])}</code>"
+        if "doc" in c:
+            return f"{_hw(c['t'])}{_html_doc(c['doc'])}"
         if "bar" in c:
             v = c["bar"]
             if v is None:
@@ -5300,11 +5924,16 @@ def _html_cell(c: Any) -> str:
             col = "#e05a00" if c.get("bad") and v > 0 else "var(--bar)"
             return (f"<span class='cbar'><span class='mbar'><i style='width:{max(0, min(100, v))}%;"
                     f"background:{col}'></i></span>{v:g}%</span>")
-        return _h(c.get("t", ""))
+        return _hw(c.get("t", ""))
     text = "" if c is None else str(c)
     if text and " " not in text and len(text) <= 14:  # short identifiers such as CRY-01 stay on one line
         return f"<span class='nw'>{_h(text)}</span>"
-    return _h(c)
+    return _hw(c)
+
+
+def _html_doc(d: Optional[Dict[str, str]]) -> str:
+    return (f"<div class='small'>Documentation: <a href='{_h(d['url'])}' rel='noopener'>{_h(d['title'])}</a></div>"
+            if d else "")
 
 
 def _html_table(t: Dict[str, Any], heading: str = "h3") -> str:
@@ -5313,11 +5942,25 @@ def _html_table(t: Dict[str, Any], heading: str = "h3") -> str:
         return out + "<div class='empty'>No Data Found</div>"
     th = "".join(f"<th>{_h(x)}</th>" for x in t["header"])
     body = "".join("<tr>" + "".join(f"<td>{_html_cell(c)}</td>" for c in r) + "</tr>" for r in t["rows"])
-    return out + f"<table class='dt'><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>"
+    return out + f"<table class='dt'><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>" + (
+        f"<p class='small'>{_h(t['note'])}</p>" if t.get("note") else "")
 
 
 def _h(x: Any) -> str:
     return html.escape("" if x is None else str(x))
+
+
+LONG_WORD = 18  # a word longer than this may be split inside a table cell
+
+
+def _hw(x: Any) -> str:
+    """Escaped text for a table cell. Long names can wrap, so they never push the table out of the page."""
+    def word(w: str) -> str:
+        if len(w) <= LONG_WORD:
+            return _h(w)
+        parts = re.findall(r"[^._/:,=@-]*[._/:,=@-]+|[^._/:,=@-]+", w)  # prefer a break after a separator
+        return "<wbr>".join(f"<span class='lw'>{_h(p)}</span>" if len(p) > LONG_WORD else _h(p) for p in parts)
+    return re.sub(r"\S+", lambda m: word(m.group(0)), "" if x is None else str(x)) if x else _h(x)
 
 
 def _html_metric(label: str, val: Any, denom: Any, big: bool = False) -> Tuple[str, str]:
@@ -5387,8 +6030,7 @@ def _html_history(v: Dict[str, Any], summary: bool) -> str:
     h = v["history"]
     if not h:
         return ""
-    head = ("<h2>Changes Since Last Assessment</h2>" if summary else
-            f"<h1 id='s7'>{h['number']}. Changes Since Last Assessment</h1>")
+    head = f"<h2>{h['title']}</h2>" if summary else f"<h1 id='s7'>{h['number']}. {h['title']}</h1>"
     chart = trend_svg(h["rows"])
     return (f"{head}<p class='lead'>{_h(h['lead'])}</p>" + (_html_tiles(h["tiles"], 4) if h["tiles"] else "")
             + (f"<h3>Scores by assessment</h3>{chart}" if chart else "")
@@ -5460,7 +6102,7 @@ def write_html(report: dict, path: str) -> None:
     if v["governance"]:
         toc.append(("s6", "6. Risk Governance", False))
     if v["history"]:
-        toc.append(("s7", f"{v['history']['number']}. Changes Since Last Assessment", False))
+        toc.append(("s7", f"{v['history']['number']}. {v['history']['title']}", False))
     toc += [("apA", "Appendix A. Terminology", False), ("apB", "Appendix B. Security Posture Score Breakdown", False)]
     if v["appendix_c"]:
         toc.append(("apC", "Appendix C. PQC Readiness Score Breakdown", False))
@@ -5472,7 +6114,7 @@ def write_html(report: dict, path: str) -> None:
     parts.append(f"<h1 id='s2'>2. Overview of Current Security Posture</h1><p class='lead'>Where the selected "
                  f"virtual services stand today: open risk, cryptographic exposure and protection coverage.</p>"
                  f"{_html_tiles(ov['tiles'])}{''.join(_html_stack(x) for x in ov['stacks'])}"
-                 + _html_table(ov["vs_table"], "h3"))
+                 + _html_table(ov["vs_table"], "h3") + (_html_table(ov["software"]) if ov["software"] else ""))
     parts.append("<h1 id='s3'>3. Recommended Project Details</h1>")
     for i, d in enumerate(v["details"], 1):
         tiles = []
@@ -5480,6 +6122,7 @@ def write_html(report: dict, path: str) -> None:
             txt, cls = _html_metric(label, val, denom)
             tiles.append(f"<div class='tile'><div class='n {cls}'>{txt}</div><div class='l'>{_h(label)}</div></div>")
         acts = "".join(f"<li><b>{_h(a['check_id'])} {_h(a['title'])}</b>{_h(a['remediation'])}"
+                       f"{_html_doc(doc_link(a['check_id'], report['meta']['controller_version']))}"
                        f"<div class='small'>Affected: {_h(', '.join(sorted(set(a['vs']))))}</div></li>"
                        for a in d["actions"])
         parts.append(f"<h2 id='p-{d['id']}'>3.{i} Project: {_h(d['title'])}</h2><p class='lead'>{_h(d['why'])}</p>"
@@ -5489,7 +6132,7 @@ def write_html(report: dict, path: str) -> None:
                      + (f"<ul class='actions'>{acts}</ul>" if acts else "<div class='empty'>No open findings</div>"))
     comp = ["<h1 id='s4'>4. Compliance Mapping</h1><p class='lead'>Alignment of load balancer controls with the "
             "selected frameworks. Mappings reflect technical controls observable at the load balancer and are not a "
-            "certification.</p>", _html_table(v["comp_table"])]
+            "certification.</p><p class='small'>" + _h(LEVEL_NOTE) + "</p>", _html_table(v["comp_table"])]
     st_cls = {"Aligned": "ok", "Partial": "warn", "Gap": "bad", "Not assessed": "na"}
     for c in v["compliance"]:
         comp.append(f"<h3>{_h(c['framework'])} <span class='st' style='color:"
@@ -5504,7 +6147,9 @@ def write_html(report: dict, path: str) -> None:
         if c["gaps"]["rows"]:
             comp.append(_html_table(c["gaps"]))
         if c["evidence"]["rows"]:
-            comp.append(_html_table(c["evidence"]))
+            comp.append(_html_table(c["evidence"], "h4"))
+        if c["advice"]["rows"]:
+            comp.append(_html_table(c["advice"], "h4"))
     parts.append("".join(comp))
     parts.append("<h1 id='s5'>5. Risk Ratings and Remediation</h1>" + _html_table(v["remediation"])
                  + _html_table(v["all_findings"]) + _html_governance(v, summary=False)
@@ -5515,9 +6160,11 @@ def write_html(report: dict, path: str) -> None:
     b = v["appendix_b"]
     parts.append("<h1 id='apB'>Appendix B. Security Posture Score Breakdown</h1><p class='lead'>Each virtual service "
                  "starts at 100 and loses points for every open finding, capped per severity so many low findings "
-                 "cannot outweigh a critical one. Any Critical finding caps the score at 80. The overall score is "
-                 "the average across virtual services, with the same cap.</p>"
-                 + _html_table(b["weights"]) + _html_table(b["per_vs"]) + _html_table(b["projects"]))
+                 "cannot outweigh a critical one. Findings about an existing WAF (WAF-02 to WAF-06) cost at most 10 "
+                 "points together and never more than having no WAF; the WAF limit column shows the points given back. Any "
+                 "Critical finding caps the score at 80. The overall score is the average across virtual services, with the "
+                 "same cap. " + _h(SCORE_NOTE) + "</p>"
+                 + _html_table(b["weights"]) + _html_table(b["per_vs"]) + _html_table(b["projects"]) + _html_table(b["why"]))
     if v["appendix_c"]:
         c = v["appendix_c"]
         parts.append("<h1 id='apC'>Appendix C. PQC Readiness Score Breakdown</h1><p class='lead'>The PQC Readiness "
@@ -5659,6 +6306,8 @@ def _pdf_cell(c: Any, st: dict, F: dict, width: Optional[float] = None):
         if "badge" in c:
             return Paragraph(f"<font name='{F['medium']}' color='{STATUS_COLOR.get(c.get('cls'), '#6b767c')}'>"
                              f"{html.escape(str(c['badge']))}</font>", st["cell"])
+        if "doc" in c:
+            return Paragraph(html.escape(c["t"]) + _pdf_doc(c["doc"]), st["cell"])
         if "code" in c:
             return Paragraph(_pdf_wrap(str(c["code"]), "Courier", st["code"].fontSize, width), st["code"])
         if "bar" in c:
@@ -5676,6 +6325,11 @@ def _pdf_cell(c: Any, st: dict, F: dict, width: Optional[float] = None):
                          st["cell"])
     return Paragraph(_pdf_wrap("" if c is None else str(c), st["cell"].fontName, st["cell"].fontSize, width),
                      st["cell"])
+
+
+def _pdf_doc(d: Optional[Dict[str, str]]) -> str:
+    return (f"<br/><font color='{BRAND['muted']}' size='7.2'>Documentation: <link href='{html.escape(d['url'])}' "
+            f"color='#0079ad'>{html.escape(d['title'])}</link></font>" if d else "")
 
 
 def _pdf_table(t: Dict[str, Any], avail: float, st: dict, F: dict, C) -> List[Any]:
@@ -5700,7 +6354,7 @@ def _pdf_table(t: Dict[str, Any], avail: float, st: dict, F: dict, C) -> List[An
                             ("LINEBELOW", (0, 0), (-1, 0), 0.6, C("#d3dce0")),
                             ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
                             ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5)]))
-    return out + [tb, Spacer(1, 4)]
+    return out + [tb, Spacer(1, 4)] + ([Paragraph(html.escape(t["note"]), st["small"]), Spacer(1, 4)] if t.get("note") else [])
 
 
 def _pdf_metric(label, val, denom, st, F) -> Any:
@@ -6044,8 +6698,8 @@ def _pdf_history(v, H_, avail, st, F, C, summary: bool) -> List[Any]:
     if not h:
         return []
     out = [CondPageBreak(6 * 72) if summary else PageBreak(),
-           Paragraph("Changes Since Last Assessment", st["h1"]) if summary
-           else H_(0, f"{h['number']}. Changes Since Last Assessment"), Paragraph(html.escape(h["lead"]), st["lead"])]
+           Paragraph(h["title"], st["h1"]) if summary
+           else H_(0, f"{h['number']}. {h['title']}"), Paragraph(html.escape(h["lead"]), st["lead"])]
     if h["tiles"]:
         out += [_pdf_tiles(h["tiles"], avail, st, F, C, per_row=4), Spacer(1, 4)]
     chart = _pdf_trend(h["rows"], avail, F, C)
@@ -6071,6 +6725,8 @@ def write_pdf(report: dict, path: str) -> bool:
         for stk in ov["stacks"]:
             s += [Spacer(1, 6)] + _pdf_stack(stk, avail, st, F, C)
         s += _pdf_table(ov["vs_table"], avail, st, F, C)
+        if ov["software"]:
+            s += _pdf_table(ov["software"], avail, st, F, C)
         s += [PageBreak(), H_(0, "3. Recommended Project Details")]
         for i, d in enumerate(v["details"], 1):
             s += [CondPageBreak(3.2 * 72), H_(1, f"3.{i} Project: {d['title']}"),
@@ -6085,12 +6741,13 @@ def write_pdf(report: dict, path: str) -> bool:
             for a in d["actions"]:
                 s.append(KeepTogether([Paragraph(
                     f"<font name='{F['medium']}'>{html.escape(a['check_id'])} {html.escape(a['title'])}</font>"
-                    f"<br/>{html.escape(a['remediation'])}<br/><font color='{BRAND['muted']}' size='7.2'>Affected: "
+                    f"<br/>{html.escape(a['remediation'])}{_pdf_doc(doc_link(a['check_id'], report['meta']['controller_version']))}<br/><font color='{BRAND['muted']}' size='7.2'>Affected: "
                     f"{html.escape(', '.join(sorted(set(a['vs']))))}</font>",
                     st["body"].clone("act", leftIndent=8, borderPadding=(0, 0, 0, 6), spaceAfter=5))]))
         s += [PageBreak(), H_(0, "4. Compliance Mapping"),
               Paragraph("Alignment of load balancer controls with the selected frameworks. Mappings reflect technical "
-                        "controls observable at the load balancer and are not a certification.", st["lead"])]
+                        "controls observable at the load balancer and are not a certification.", st["lead"]),
+              Paragraph(html.escape(LEVEL_NOTE), st["small"])]
         s += _pdf_table(v["comp_table"], avail, st, F, C)
         st_cls = {"Aligned": "ok", "Partial": "warn", "Gap": "bad", "Not assessed": "na"}
         for c in v["compliance"]:
@@ -6109,6 +6766,8 @@ def write_pdf(report: dict, path: str) -> bool:
                 s += _pdf_table(c["gaps"], avail, st, F, C)
             if c["evidence"]["rows"]:
                 s += _pdf_table(c["evidence"], avail, st, F, C)
+            if c["advice"]["rows"]:
+                s += _pdf_table(c["advice"], avail, st, F, C)
         s += [PageBreak(), H_(0, "5. Risk Ratings and Remediation")]
         s += _pdf_table(v["remediation"], avail, st, F, C) + _pdf_table(v["all_findings"], avail, st, F, C)
         s += _pdf_governance(v, H_, avail, st, F, C, summary=False)
@@ -6119,11 +6778,14 @@ def write_pdf(report: dict, path: str) -> bool:
         b = v["appendix_b"]
         s += [PageBreak(), H_(0, "Appendix B. Security Posture Score Breakdown"),
               Paragraph("Each virtual service starts at 100 and loses points for every open finding, capped per "
-                        "severity so many low findings cannot outweigh a critical one. Any Critical finding caps the "
-                        "score at 80. The overall score is the average across virtual services, with the same cap.",
+                        "severity so many low findings cannot outweigh a critical one. Findings about an existing WAF "
+                        "(WAF-02 to WAF-06) cost at most 10 points together and never more than having no WAF; the WAF "
+                        "limit column shows the points given back. Any Critical finding caps the score at 80. The overall "
+                        "score is the average across virtual services, with the same cap. "
+                        + html.escape(SCORE_NOTE),
                         st["lead"])]
         s += _pdf_table(b["weights"], avail * 0.6, st, F, C) + _pdf_table(b["per_vs"], avail, st, F, C) + \
-            _pdf_table(b["projects"], avail, st, F, C)
+            _pdf_table(b["projects"], avail, st, F, C) + _pdf_table(b["why"], avail, st, F, C)
         if v["appendix_c"]:
             c = v["appendix_c"]
             s += [PageBreak(), H_(0, "Appendix C. PQC Readiness Score Breakdown"),
@@ -6210,8 +6872,8 @@ def build_exec_summary(report: dict) -> Dict[str, Any]:
     if tls_vs and m["pqc_in_report"]:
         msg = (f"Post-quantum readiness: {pq['pqc_kex']} of {pq['tls_vs']} TLS services offer ML-KEM key exchange"
                + (f" and {pq['cnsa2_kem']} reach the CNSA 2.0 ML-KEM-1024 level." if m["pqc_target"] == "CNSA 2.0" else "."))
-        if pq["pqc_kex"] < pq["tls_vs"] and "PQC-01" not in scope_checks:
-            msg += (" No selected framework requires it. A hybrid group such as X25519MLKEM768 in the SSL/TLS profile's EC "
+        if pq["pqc_kex"] < pq["tls_vs"] and not {"CNSA2", "N53", "ZT", "PCI", "DODZT"} & set(m["framework_keys"]):
+            msg += (" No selected framework asks for it, but it counts in the security score. A hybrid group such as X25519MLKEM768 in the SSL/TLS profile's EC "
                     "Named Curve protects sessions recorded today.")
         not_ready = [v["vs"] for v in tls_vs if v["pqc"]["score"] == 0]
         if not_ready:
@@ -6223,6 +6885,10 @@ def build_exec_summary(report: dict) -> Dict[str, Any]:
     if warn:
         msgs.append(f"Client compatibility: {len(warn)} service(s) accept only ML-DSA signatures, so clients without "
                     f"ML-DSA support cannot connect ({', '.join(x['vs'] for x in warn)}).")
+    outside = sum(1 for f in report["risk"]["findings"] if not f["frameworks"])
+    if outside:
+        msgs.append(f"{outside} finding(s) come from checks that the selected frameworks do not cover. They count in the security "
+                    "score but not in a compliance result.")
     if len(rollup) == 1:
         r = rollup[0]
         msgs.append(f"{r['framework']} alignment is {r['alignment_pct']}% ({r['status']}) with {len(r['gaps'])} open "
@@ -6251,6 +6917,14 @@ def build_exec_summary(report: dict) -> Dict[str, Any]:
     if app_bits:
         msgs.append("Application exposure: " + "; ".join(app_bits) + ".")
 
+    hit = [r for r in (report.get("software") or {}).get("rows", []) if r["status"] != "No match"]
+    if hit:
+        bad = sorted({r["component"] for r in hit if r["status"] == "Affected"})
+        msgs.append("Software: " + (f"{', '.join(bad)} run a version affected by a published security advisory. " if bad else "")
+                    + ("Other versions need a patch check. " if bad and len(hit) > len(bad) else "" if bad else
+                       "check that the latest security patch is installed. ") + "The overview lists the versions and fixes.")
+    if (report.get("software") or {}).get("warning"):
+        msgs.append(report["software"]["warning"])
     g = report.get("governance")
     if g:
         msgs.append(f"Customer decisions: {g['lowered']} finding(s) rated lower, {g['raised']} rated higher and "
@@ -6359,13 +7033,16 @@ def parse_args(argv=None) -> argparse.Namespace:
     a = p.add_argument_group("analysis")
     a.add_argument("--cert-warn-days", type=int, default=30)
     a.add_argument("--cert-crit-days", type=int, default=7)
-    a.add_argument("--require-fips", action="store_true", help="Raise FIPS findings to High")
+    a.add_argument("--require-fips", action="store_true", help="Raise FIPS findings to High (priority and compliance; the score is not affected)")
     a.add_argument("--risk-policy", metavar="FILE",
                    help="YAML or JSON file that marks checks as not applicable or sets your own residual risk")
     hist = a.add_mutually_exclusive_group()
     hist.add_argument("--history", metavar="FOLDER",
                       help="Compare with earlier JSON reports in FOLDER and its subfolders (default: the --output-dir "
                            "folder); adds score trends and finding changes")
+    hist.add_argument("--baseline", metavar="REPORT.json",
+                      help="Compare with this one saved JSON report, for example the first assessment, and ignore reports made "
+                           "in between")
     hist.add_argument("--no-history", action="store_true", help="Do not compare with earlier reports")
     a.add_argument("--openapi-spec", action="append", default=[], metavar="VS_NAME=FILE",
                    help="OpenAPI spec used as the SOZA baseline for a VS (JSON, or YAML with PyYAML)")
@@ -6394,6 +7071,11 @@ def parse_args(argv=None) -> argparse.Namespace:
     o.add_argument("--brand-logo", metavar="FILE",
                    help="PNG or JPEG logo for the cover and page footers (use only assets you are permitted to use)")
     o.add_argument("--demo", action="store_true", help="Use built-in sample data (no controller)")
+    ad = p.add_argument_group("security advisories")
+    ad.add_argument("--advisories", metavar="FILE", help="Advisory list to use instead of the advisories.json next to this script")
+    ad.add_argument("--check-advisories", action="store_true",
+                    help="Compare the advisory list with Broadcom's site, print what to review and exit. Needs internet access, "
+                         "not a controller. Exit code: 0 nothing to review, 1 something to review, 2 the check failed")
     r = p.add_argument_group("run control")
     r.add_argument("--workers", type=int, default=None,
                    help="Virtual services analyzed in parallel, 1 to 16 (default: automatic, 4 below 20 virtual "
@@ -6830,7 +7512,7 @@ def output_names(args, rtype: str) -> Tuple[str, List[str]]:
         names.append(f"{stem}.json")
     if "csv" in fmts:
         names += [f"{stem}_{n}.csv" for n in ("findings", "vs_inventory", "cipher_inventory", "certificates",
-                                               "api_inventory", "compliance_matrix")
+                                               "api_inventory", "waf_rule_matches", "waf_sources", "compliance_matrix")
                   + (("risk_register", "risk_policy_notes") if policy else ())
                   + (("history", "changes") if getattr(args, "_history_used", False) else ())]
     for ext in ("md", "html", "pdf"):
@@ -6865,11 +7547,12 @@ def estimate_run(client, args, sel: Dict[str, Any]) -> Dict[str, Any]:
         if ssl_on:
             tls_vs += 1
             analytics += 3  # TLS versions, ciphers, key exchange (field learned once)
-        analytics += 1 + (1 if v.get("waf_policy_ref") else 0) + 2  # DoS metric, WAF events, API discovery/URIs
+        analytics += 1 + (6 if v.get("waf_policy_ref") else 0) + 2  # DoS metric, WAF events, rules and sources, API discovery/URIs
     analytics += len(args.kex_log_field or KEX_LOG_FIELD_CANDIDATES) - 1 if tls_vs and not args.no_traffic else 0
     bulk = not args.no_prefetch and len(sel["sel_vs"]) > 1
     cfg = sum(min(len(u), -(-len(u) // PREFETCH_PAGE_SIZE) + 1) if bulk and len(u) >= PREFETCH_MIN_OBJECTS
               else len(u) for u in per_type.values())
+    cfg += 1 if sel["rtype"] else 0  # Service Engine versions
     cfg += 14 if sel.get("platform") else 0  # system settings, accounts, alerting, backup and Service Engines
     lat = sorted(client.latencies) or [0.2]
     med = lat[len(lat) // 2]
@@ -6887,6 +7570,7 @@ def dry_run_plan(client, args, sel: Dict[str, Any], ctxc: Dict[str, Any]) -> Tup
     earlier = find_history(args)
     found = len(earlier["runs"]) if earlier else 0
     args._history_used = bool(found or args.history)
+    chosen = getattr(args, "_baseline", None)
     est = estimate_run(client, args, sel)
     names = [n for b in sel.get("platform") or []
              for n in platform_module().output_names(sys.modules[__name__], args, b)[1]] + \
@@ -6901,7 +7585,7 @@ def dry_run_plan(client, args, sel: Dict[str, Any], ctxc: Dict[str, Any]) -> Tup
         ("Reports" if folders > 1 else "Report", selection_label(sel) + (f", {DURATIONS[sel['dkey']][0]}" if rtype else "")),
         *([("Profile", PROFILES[sel.get("profile", "custom")][0]),
            ("Frameworks", ", ".join(FRAMEWORKS[k] for k in fw_keys) +
-            f" ({len(checks_in_scope(REPORT_SCOPE[rtype], fw_keys))} checks)")] if rtype else []),
+            f" ({len(checks_in_scope(REPORT_SCOPE[rtype], fw_keys))} checks mapped; the score uses all security checks)")] if rtype else []),
         ("API calls", f"about {est['config_calls']} configuration" + (" (bulk loaded)" if est["bulk"] else "")
                       + f" + up to {est['analytics_calls']} analytics"
                       + (" (traffic analysis skipped: --no-traffic)" if args.no_traffic else
@@ -6912,6 +7596,7 @@ def dry_run_plan(client, args, sel: Dict[str, Any], ctxc: Dict[str, Any]) -> Tup
         ("Sanitize", "yes" if args.sanitize else "no"),
         ("Risk policy", f"{args._policy['rules']} rule(s)" if getattr(args, "_policy", None) else "none"),
         ("History", "off (--no-history)" if args.no_history else
+         f"baseline from {chosen['ts']:%Y-%m-%d %H:%M} UTC" if chosen else
          f"{found} earlier report(s) in {args.history or args.output_dir}; only comparable ones are used" if found
          else "no earlier reports found"),
         ("Would write", f"{len(names)} file(s) in {folders} folder(s) under {os.path.abspath(args.output_dir)}"),
@@ -6979,7 +7664,9 @@ def attach_history(args, report: dict) -> None:
     if h:
         LOG.info("History: compared with %d earlier report(s)%s", h["compared"],
                  "".join(f"; {n} skipped ({k})" for k, n in h["skipped"].items()))
-        if h["compared"] or args.history:  # a first run has nothing to show unless history was asked for
+        if h["baseline"] and not h["compared"]:
+            LOG.warning("The baseline cannot be compared with this report: %s", ", ".join(h["skipped"]))
+        if h["compared"] or args.history or h["baseline"]:  # a first run has nothing to show unless history was asked for
             report["history"] = h
     if not report["history"]:
         for f in report["risk"]["findings"]:
@@ -7133,14 +7820,15 @@ def run_assessment(client, args, sel: Dict[str, Any], ctxc: Dict[str, Any],
             "profile": sel.get("profile", "custom"), "profile_label": PROFILES[sel.get("profile", "custom")][0],
             "pqc_target": pqc_target(fw_keys), "pqc_in_report": "pqc" in scope,
             "framework_keys": fw_keys, "frameworks": [FRAMEWORKS[k] for k in fw_keys],
-            "checks_in_scope": sorted(c.cid for c in checks_in_scope(scope, fw_keys)),
+            "checks_in_scope": sorted(c.cid for c in checks_to_run(scope, fw_keys)), "score_basis": SCORE_BASIS,
             "generated_ts": utcnow().isoformat(timespec="seconds"), "rule_fingerprints": rule_fingerprints(ctx),
             "report_id": str(__import__("uuid").uuid4()),
             "generated_by": getattr(client, "username", None) or ("demo" if args.demo else "unknown"),
             "period_start": (utcnow() - dt.timedelta(seconds=dsec)).strftime("%Y-%m-%d"),
             "period_end": utcnow().strftime("%Y-%m-%d"),
             "report_title": args.report_title, "brand_logo": args.brand_logo}
-    report = build_report(meta, facts_list, findings, evals, list(client.gaps), governance)
+    software = platform_module().software_status(sys.modules[__name__], client, ctxc["version"])
+    report = build_report(meta, facts_list, findings, evals, list(client.gaps), governance, software)
     attach_history(args, report)
     sanitizer = None
     if args.sanitize:
@@ -7247,6 +7935,25 @@ def main(argv=None) -> int:
         if not os.path.isdir(args.history):  # say so before connecting; the reports are read when they are needed
             LOG.error("history folder not found: %s", args.history)
             return 2
+    try:
+        plat = platform_module()
+        plat.load_advisories(args.advisories)
+    except AviError as e:
+        LOG.error("%s", e)
+        return 2
+    except plat.AdvisoryError as e:
+        LOG.error("%s", e)
+        return 2
+    if args.check_advisories:
+        return plat.check_advisories(SCRIPT_VERSION)
+    if plat.stale_warning():
+        LOG.warning("%s Run --check-advisories, or get a newer advisories.json.", plat.stale_warning())
+    if args.baseline:
+        try:
+            args._baseline = load_baseline(args.baseline)
+        except HistoryError as e:
+            LOG.error("%s", e)
+            return 2
     if args.risk_policy:
         try:
             args._policy = load_risk_policy(args.risk_policy)
@@ -7277,9 +7984,9 @@ def main(argv=None) -> int:
         sel = run_selection(client, args, interactive)
         LOG.info("Reports: %s", selection_label(sel))
         if sel["rtype"]:
-            LOG.info("Profile: %s | Frameworks: %s (%d checks in scope)", PROFILES[sel["profile"]][0],
+            LOG.info("Profile: %s | Frameworks: %s (%d checks run)", PROFILES[sel["profile"]][0],
                      ", ".join(FRAMEWORKS[k] for k in sel["fw_keys"]),
-                     len(checks_in_scope(REPORT_SCOPE[sel["rtype"]], sel["fw_keys"])))
+                     len(checks_to_run(REPORT_SCOPE[sel["rtype"]], sel["fw_keys"])))
         if args.dry_run:
             print_dry_run(client, args, sel, ctxc)
             return 0

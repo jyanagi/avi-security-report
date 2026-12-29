@@ -110,6 +110,8 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/systemconfiguration":
             return self._send(200, MOCK.get_system_config())
         if u.path == "/api/analytics/logs":
+            if "groupby" not in q:
+                return self._send(200, {"count": 0, "results": []})
             try:
                 res = MOCK.logs_groupby(q["virtualservice"], self.headers.get("X-Avi-Tenant"), int(q["duration"]),
                                         q["groupby"], q.get("filter"))

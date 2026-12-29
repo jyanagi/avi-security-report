@@ -171,9 +171,9 @@ def test_only_comparable_reports_are_used():
         with open(os.path.join(h, name + ".json"), "w") as fh:
             fh.write(text)
     _, r, _ = run(folder(), 0, None, None, "--history", h)
-    assert r["history"]["compared"] == 1
+    assert r["history"]["compared"] == 2                        # the PCI-only run scored the same checks
     assert r["history"]["skipped"] == {
-        "copy of another report": 1, "dated after this run": 1, "different controller": 1, "different frameworks": 1,
+        "copy of another report": 1, "dated after this run": 1, "different controller": 1,
         "different report type": 1, "incomplete report": 1, "sanitized report": 1, "unreadable JSON": 1}
 
 
